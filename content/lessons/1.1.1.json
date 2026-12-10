@@ -71,76 +71,77 @@
     "questions": [
       {
         "id": "1.1.1-q1",
-        "prompt": "A team replaces a fixed Sunday restart script with a model that forecasts outages, but engineers still approve every restart. Which description best separates the changes?",
+        "prompt": "An identity assistant proposes adding a contractor to a project group. The reviewer sees the intended contractor and group and approves the exact membership change. The queued job stores the contractor's display name; after a directory change, the executor resolves that name to another account and adds it to the approved group. The model's proposal is unchanged, and the executor is legitimately allowed to manage both accounts. Which change most directly prevents this recurrence while retaining the approved workflow?",
         "options": [
-          "The forecast introduces an AI function; restart execution remains human-approved.",
-          "The forecast makes the system fully autonomous even without restart permissions.",
-          "The original schedule was already machine learning because it ran automatically.",
-          "The engineer’s approval prevents the forecasting component from being AI."
+          "Re-evaluate the model against ambiguous display names whenever directory accounts are renamed or reassigned.",
+          "Require a second reviewer to approve the displayed contractor name and group before the job is queued.",
+          "Bind approval to the immutable account and group identities, and verify those exact identities when executing the change.",
+          "Recheck that the executor has current permission to manage the resolved account and group before applying membership."
         ],
-        "correctIndex": 0,
-        "explanation": "The forecasting method and function changed, while the authority to perform a restart remains behind a human approval step.",
+        "correctIndex": 2,
+        "explanation": "The failure is a change in the target between approval and execution. Both accounts are within the executor's broad authority, so executor permission alone cannot establish that the specific account was the one approved.",
         "optionExplanations": [
-          "Correct: prediction and execution authority are different dimensions.",
-          "A model output does not grant the application execution permissions.",
-          "A fixed schedule is automation, not evidence that patterns were learned from data.",
-          "An AI component can support a decision that remains under human control."
+          "The model proposed the intended membership. Re-evaluation can find naming weaknesses but does not enforce the identity associated with a particular queued approval.",
+          "Both reviewers could approve the same valid displayed request. A later name-resolution change would still redirect the job unless approval binds the actual account identity.",
+          "Correct. A stable identity binding preserves the approved target across directory changes and lets execution reject a different account even when the executor could otherwise manage it.",
+          "The scenario already grants the executor authority over both accounts. This current permission check would succeed for the wrong account and does not establish approval of that specific change."
         ]
       },
       {
         "id": "1.1.1-q2",
-        "prompt": "A fraud service combines an ML risk score with explicit rules that require review above a transaction limit. What should the security review include?",
+        "prompt": "You are repairing case retrieval for an AI support assistant. An employee lost access to one case at 10:00 but received its accurate summary at 10:20. The shared search index and its entitlement snapshot were built overnight; the search service uses a workload identity allowed to read every case. Policy requires a case-access revocation to take effect on the user's next request. Which implementation satisfies that requirement?",
         "options": [
-          "Only the model artefact, because the rules cannot learn malicious behaviour.",
-          "Only the rule editor, because explicit policy cancels model risk.",
-          "Both the learned model/data dependencies and the integrity and authorisation of policy changes.",
-          "Only encryption of stored artefacts, without reviewing how the model and policy produce decisions."
+          "Check each retrieved case against the requesting user's current case entitlements before including it in model context.",
+          "Filter the shared index using its stored case entitlements and the requesting user's authenticated identity before building context.",
+          "Separate indexes by customer and verify the requesting user's current customer membership before selecting an index for retrieval.",
+          "Reauthorize the search workload identity against each case's current access policy before releasing its results to the model."
         ],
-        "correctIndex": 2,
-        "explanation": "This is a hybrid system. Changes to model behaviour or to explicit policy can change its decisions, and the integration also needs normal application controls.",
+        "correctIndex": 0,
+        "explanation": "The failure requires both the correct subject and current case-level authorization. A workload's broad access, customer membership, or stale entitlement snapshot does not enforce this user's case revocation on the next request.",
         "optionExplanations": [
-          "Rules can be changed maliciously or become incorrect even though they do not learn.",
-          "Policy does not remove risks in model inputs, training, or outputs.",
-          "Correct: both kinds of behaviour and their integration are security dependencies.",
-          "Storage encryption can protect confidentiality, but it does not establish correct model behaviour or authorised policy changes."
+          "Correct. A current case-level check for the requesting user enforces the stated revocation timing at the boundary where data would enter model context.",
+          "This uses the right user and case granularity but the wrong freshness. The overnight snapshot can still authorize the revoked case at 10:20.",
+          "Customer separation can prevent cross-customer retrieval, but membership in a customer does not establish access to every case within that customer. The stated revocation is case-specific.",
+          "This checks current policy for the wrong subject. The workload identity is explicitly allowed to read every case; its authorization does not establish the employee's permission."
         ]
       },
       {
         "id": "1.1.1-q3",
-        "prompt": "An assistant gives a correct recommendation for a test cluster, but its connected deployment tool applies it to production. Which investigation is most directly indicated?",
+        "prompt": "Your organization uses one provider's foundation model in two applications: a public FAQ assistant and an internal assistant that prepares infrastructure changes for approval. The provider proposes a model update with improved aggregate benchmarks; application code and permissions will stay unchanged. You own deployment approval. Which release decision is best supported?",
         "options": [
-          "Retrain the model until it avoids the word production.",
-          "Inspect target binding, the execution identity, and authorisation enforcement in the integration.",
-          "Classify the model as AGI because it can affect more than one cluster.",
-          "Increase the context window regardless of the execution request."
+          "Approve both applications after the provider confirms that the updated model retains the same interfaces and permission requirements.",
+          "Evaluate the infrastructure assistant, then apply its approval to the FAQ assistant because both applications share the updated model.",
+          "Approve the FAQ application immediately and defer testing of the infrastructure application until the first engineer-approved change.",
+          "Evaluate each application's relevant behavior and controls before release, using provider results as evidence within that assessment."
         ],
-        "correctIndex": 1,
-        "explanation": "The observed failure is between the intended target and the executed action. Inspect the integration and its permissions before attributing it to model quality.",
+        "correctIndex": 3,
+        "explanation": "A shared foundation model is a dependency within distinct systems. Its update can affect each use case differently; the deploying organization remains responsible for evaluating the resulting behavior and control boundaries.",
         "optionExplanations": [
-          "Text changes do not enforce which cluster a tool actually targets.",
-          "Correct: these controls bind the approved action to its authorised operational target.",
-          "Access to multiple clusters is a permission scope, not evidence of general intelligence.",
-          "More input capacity does not repair an incorrect or unauthorised execution target."
+          "Interface compatibility does not establish behavioral suitability. Unchanged permissions can still be exercised differently by the updated system.",
+          "The infrastructure application warrants strong evaluation, but its results do not cover the FAQ application's data, inputs, and consequences.",
+          "A public advisory application still has disclosure and misleading-output risks. The infrastructure application's first production approval is also too late to substitute for release evaluation.",
+          "Correct. Use-case-specific evaluation addresses both downstream contexts while retaining useful evidence from the provider. Outsourcing the model does not outsource deployment accountability."
         ]
       },
       {
         "id": "1.1.1-q4",
-        "prompt": "A supplier calls its fluent chatbot “general intelligence.” What is the strongest assessment response?",
+        "prompt": "Version 1 of a service uses a learned classifier to assign account-risk scores that analysts consider before deciding whether to suspend access. Version 2 keeps the same model but automatically suspends accounts above a configurable threshold; analysts can restore access afterwards. Management says no AI security reassessment is needed because the learned weights and scoring accuracy are unchanged. Which assessment best reflects the changed system?",
         "options": [
-          "Accept the claim because generating language demonstrates every kind of intelligence.",
-          "Reject all useful applications because category definitions vary.",
-          "Treat any model outperforming a human on one benchmark as superintelligent.",
-          "Ask for the definition, breadth, adaptability, and evaluation evidence, and assess deployment risks separately."
+          "Limit reassessment to threshold configuration because unchanged scoring behavior preserves the model-related consequences already assessed for version 1.",
+          "Classify version 2 as reinforcement learning because automatic suspensions affect future activity, and require a reward-model assessment before reviewing permissions.",
+          "Assess version 2 as an action-capable hybrid system because the learned score now feeds an explicit rule and executor; evaluate error consequences and action boundaries together.",
+          "Retain the prior advisory classification because analysts can restore access, and assess their restoration response time as the primary new authorization control."
         ],
-        "correctIndex": 3,
-        "explanation": "Capability claims require explicit criteria and evidence. Deployment permissions and risks still need assessment regardless of the category label.",
+        "correctIndex": 2,
+        "explanation": "A fixed learned classifier can become part of a materially different system when its scores drive automatic actions. The method is hybrid, and restoration after an action is not approval before it.",
         "optionExplanations": [
-          "Fluency is not evidence that broad, adaptable competence has been demonstrated.",
-          "Uncertain category labels do not prevent evaluating a specific useful task and its risks.",
-          "Exceptional narrow performance does not establish broad beyond-human capability.",
-          "Correct: evaluate the claim against defined criteria and still inspect the actual system."
+          "Threshold configuration matters, but the same scoring error now directly suspends access rather than merely informing an analyst. Unchanged weights do not preserve the previously assessed consequences.",
+          "Automatic action and environmental effects do not establish reward-based policy training. This classification adds an unsupported learning claim while overlooking the documented authority change.",
+          "Correct. The classifier, configurable rule, and executor jointly determine the resulting actions. Both the changed consequence of score errors and the actual delegated authority need assessment.",
+          "Restoration is a response and recovery capability. It does not show that an analyst approved each suspension beforehand or preserve the previous advisory execution path."
         ]
       }
-    ]
+    ],
+    "version": 2
   }
 }

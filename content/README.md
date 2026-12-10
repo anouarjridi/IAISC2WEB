@@ -4,6 +4,9 @@ The catalog and lessons are separate from the renderer in `prototype/`. Add
 content through these files without changing page templates. Follow the
 [lesson authoring contract](../docs/LESSON_TEMPLATE.md) for depth, scenarios,
 figures, revision summaries, and explained original questions.
+Quizzes follow the [advanced assessment standard](../docs/ASSESSMENT_STANDARD.md):
+realistic decisions, credible distractors, one defensible best answer, and
+feedback explaining every option.
 
 ## Provenance and current coverage
 
@@ -46,7 +49,7 @@ objectives: string[]
 prerequisites: string[]
 sections: [{ id: unique-lowercase-slug, title: string, html: string }]
 summary: string[]
-quiz: { questions: Question[] }
+quiz: { version: positive integer, questions: Question[] }
 ```
 
 A module quiz has `id`, `title`, `version`, and `questions`. Each question has:
@@ -64,6 +67,12 @@ Use the lesson's `version` and the topic's `contentVersion` consistently. Topic
 paths such as `content/lessons/1.1.1.json` are relative to the repository root;
 the objective's `quizPath` points to its module quiz. Editorial states are
 `planned`, `draft`, `review`, and `published`. Preserve stable IDs across edits.
+
+The lesson's `quiz.version` is independent of its reading-content version.
+Legacy files without it fall back to the lesson version. Increment only the
+assessment version when revising questions: existing reading completions remain
+valid, older quiz attempts stay in history, and current scores refer to the
+new assessment. Module quiz versions are already independent of lesson content.
 
 HTML sections contain trusted, reviewed repository content. The renderer is
 not a sanitizer for untrusted submissions. Do not insert scripts, event

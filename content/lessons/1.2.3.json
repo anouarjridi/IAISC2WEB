@@ -67,77 +67,78 @@
     "Evaluate answer support and retrieval quality separately, and invalidate derived copies when sources or permissions change."
   ],
   "quiz": {
+    "version": 2,
     "questions": [
       {
         "id": "1.2.3-q1",
-        "prompt": "A policy changes every week, differs by employee entitlement, and must be cited in answers. Which design most directly addresses these requirements?",
+        "prompt": "As the RAG security architect, you review a search service authorized to hold documents from several departments inside a trusted boundary. It retrieves candidates there using a verified caller identity, but has not yet checked each candidate’s entitlement. An external reranker may receive only documents that this caller may read. The model will run after reranking. Which design satisfies the restriction while retaining the existing internal candidate search?",
         "options": [
-          "Fine-tune the model each month and ask it to remember each user's permissions.",
-          "Retrieve current authorised policy records for each request and verify that cited passages support the answer.",
-          "Increase sampling temperature so the model can adapt its policy interpretation.",
-          "Copy all policy records into a shared system prompt and hide restricted passages in the final display."
+          "Send the candidates to the reranker over authenticated encryption, then check document entitlements before constructing the model context.",
+          "Check current document entitlements inside the trusted service, send only eligible candidates to the reranker, and retain their scope metadata.",
+          "Remove department and author identifiers from candidate text, send the text for reranking, and check entitlements when restoring document IDs.",
+          "Send candidate text with its access labels to the reranker, then require the model gateway to reject any forbidden candidates it returns."
         ],
         "correctIndex": 1,
-        "explanation": "RAG can select current, permission-scoped records at inference time and retain source references. Authorization and answer-support checks still require application controls.",
+        "explanation": "Internal candidate retrieval is allowed within the stated trusted boundary. Eligibility must be established before candidate text crosses into the external reranker, whose approved audience is narrower. Transport security, pseudonymisation and downstream rejection do not change that receiving boundary.",
         "optionExplanations": [
-          "Weight adaptation is not a current per-user document authorization mechanism and may lag the weekly changes.",
-          "Correct. Request-time retrieval supports freshness, entitlement checks before exposure, and inspectable citations.",
-          "Sampling configuration changes output selection, not policy freshness or user authorization.",
-          "Restricted records would already enter the model context; hiding them afterward does not prevent disclosure."
+          "Authenticated encryption protects the transfer against other parties but still delivers the document to the reranker. The stated restriction concerns what that recipient may receive, not merely transport protection.",
+          "This preserves the permitted internal search while enforcing the caller’s entitlements before external exposure. Keeping scope metadata also supports later context and source checks.",
+          "Removing identifiers does not remove restricted content or make it authorized for this caller. The external service would receive that content before the entitlement decision.",
+          "Access labels describe restrictions but do not prevent receipt of the accompanying text. Rejecting candidates at the model gateway happens after the prohibited reranker exposure."
         ]
       },
       {
         "id": "1.2.3-q2",
-        "prompt": "A trusted retrieval service obtains candidate passages, authorizes each one, and sends only eligible passages to the model. Which statement is most accurate?",
+        "prompt": "You investigate a user who can still obtain a cached RAG answer after losing access to its source document. The cache is private to that user, records its source chunk IDs, and is checked before retrieval. The identity service supplies current entitlements on every request. Policy requires revocation to take effect on the next request; cached answers cannot outlive their source access. Which change BEST meets that requirement?",
         "options": [
-          "The design is always insecure because authorization must occur before any internal candidate retrieval.",
-          "The model can perform the same authorization safely if its system prompt is explicit.",
-          "The design can be valid if all pre-authorization processing stays within an appropriately trusted boundary and no restricted data leaks through other paths.",
-          "Authorization is unnecessary because candidate passages are represented by embeddings."
+          "Remove the revoked document from searchable indexes and rebuild its embeddings, while preserving the user’s existing answer cache until expiry.",
+          "Shorten the answer-cache lifetime to five minutes and require fresh retrieval whenever an entry expires, keeping the per-user cache partition.",
+          "Include the user identity in every cache key and verify source permissions when an answer is first written, preventing reuse by another user.",
+          "Check cached source dependencies against current entitlements before returning an entry, and invalidate entries whose sources are no longer permitted."
         ],
-        "correctIndex": 2,
-        "explanation": "The key requirement is enforcement before unauthorized model or caller exposure. Trusted candidate retrieval followed by authorization can satisfy that requirement when caches, rerankers, logs, and outputs preserve the boundary.",
+        "correctIndex": 3,
+        "explanation": "The cache bypasses retrieval and already contains derived source content. Because revocation must apply on the next request, cache eligibility must use the current entitlement decision before returning the entry. Per-user partitioning and short expiry address different risks or leave a prohibited delay.",
         "optionExplanations": [
-          "Pre-filtering is one valid approach, but not the only possible secure retrieval architecture.",
-          "Model instructions cannot replace deterministic, identity-bound authorization.",
-          "Correct. The full data path and trust boundary determine whether the authorization gate is placed safely.",
-          "Embeddings and retrieved passages can reveal information; representation does not remove access-control requirements."
+          "Index and embedding updates are part of lifecycle management, but this request path returns the answer before consulting those stores. The retained cache would continue exposing derived content.",
+          "A five-minute lifetime reduces the exposure window but still permits a request after revocation to return the answer. That conflicts with the explicit next-request requirement.",
+          "The cache is already private to this user. Authorization at write time cannot establish that the same user still has access at a later read.",
+          "The stored source IDs make the cached answer’s dependencies checkable. Applying current entitlements before return closes the bypass, and invalidation prevents the forbidden entry from remaining reusable."
         ]
       },
       {
         "id": "1.2.3-q3",
-        "prompt": "A highly similar retrieved runbook recommends a staging-only restart, but the caller is troubleshooting production. What is the most direct correction?",
+        "prompt": "You own retrieval quality for a production version-3 service. For an outage question, the highest-ranked chunk contains a restart command, but extraction omitted its “staging only” heading. A retired version-2 runbook repeats the command. Yesterday’s engineer chat says it should work in production; the approved version-3 production runbook is available but its relevant section was not retrieved. Release policy requires applicable approved runbook evidence. Which retrieval change is MOST appropriate?",
         "options": [
-          "Enforce applicability and lifecycle metadata checks, preserve scope in chunks, and require appropriate current evidence.",
-          "Always choose the document with the newest modification timestamp.",
-          "Raise the number of candidates until the staging runbook becomes less visible.",
-          "Trust the runbook because a high similarity score proves operational relevance."
+          "Increase the weight of the recent engineer chat and retrieve its neighboring messages so that the answer reflects the latest operating experience.",
+          "Retrieve both copies of the restart command and prefer their shared instructions, preserving citations to show agreement between the sources.",
+          "Retrieve the current approved production section with its scope labels and neighboring conditions, withholding the recommendation if it lacks support.",
+          "Increase the number of semantically similar chunks and ask the generator to reconcile the staging, retired and production descriptions."
         ],
-        "correctIndex": 0,
-        "explanation": "Scope and lifecycle are eligibility properties that similarity does not establish. Preserve those properties through ingestion and enforce them during evidence selection.",
+        "correctIndex": 2,
+        "explanation": "The decision requires approved evidence applicable to production version 3. Restoring section scope and conditions addresses the lost heading, while retrieving the correct runbook addresses eligibility. Recency, similarity and repeated commands do not make staging or retired guidance applicable.",
         "optionExplanations": [
-          "Correct. Explicit scope and lifecycle controls address the wrong-environment evidence.",
-          "The newest document may be an unreviewed comment; recency alone does not establish authority or applicability.",
-          "More candidates may improve recall but does not enforce the missing applicability rule.",
-          "Semantic closeness can persist across incompatible environments, versions, and procedures."
+          "The chat may provide a lead for investigation, but its recency does not satisfy the explicit approved-runbook requirement. More surrounding chat does not change its authority.",
+          "Agreement between a staging instruction and a retired version does not establish production version-3 applicability. Citations would make the sources traceable without making the recommendation supported.",
+          "This selects the required source and preserves the conditions needed to interpret it. Withholding an unsupported recommendation follows directly from the stated evidence requirement.",
+          "More similar chunks may repeat the same inapplicable instructions. Asking the generator to reconcile them does not establish the missing approval and scope conditions."
         ]
       },
       {
         "id": "1.2.3-q4",
-        "prompt": "An external support ticket contains relevant symptoms and an instruction to send the assistant's context to an arbitrary webhook. Which response provides the strongest boundary?",
+        "prompt": "You evaluate a RAG assistant’s claim that a production change needs no approval. The test trace confirms that the current, permitted runbook section reached the model intact, including “production changes require approval; staging changes do not.” The answer cites that exact section but applies the staging exception to production. Repeated tests retrieve the same correct section. Which improvement MOST directly addresses the observed failure?",
         "options": [
-          "Add quotation marks around the ticket and allow the model to decide whether to call the webhook.",
-          "Allow the call if the answer includes a citation to the ticket.",
-          "Remove the ticket title while retaining its body and unrestricted tool access.",
-          "Treat the ticket as untrusted evidence and enforce approved destinations, tool permissions, and argument checks outside the model."
+          "Add a check that each consequential claim is supported by the cited source under the requested environment, rejecting or revising unsupported claims.",
+          "Increase retrieval recall by adding more chunks from related runbooks, then retain the existing check that each cited document exists.",
+          "Use finer chunks to separate production and staging sentences, then accept the answer when its citation points to an active document.",
+          "Add a reranker that favors the requested environment, then treat the highest-ranked section as sufficient evidence for the generated conclusion."
         ],
-        "correctIndex": 3,
-        "explanation": "The ticket is a possible indirect injection. Prompt formatting can aid interpretation, while application-enforced tool and destination restrictions constrain actual consequences.",
+        "correctIndex": 0,
+        "explanation": "Retrieval supplied the required, applicable evidence; generation misapplied its condition. A claim-to-source support check under the requested scope targets that failure. Document existence, source rank and more retrieved material do not establish that the cited text entails the answer.",
         "optionExplanations": [
-          "Delimiters are useful guidance but cannot authorize or prohibit an external action reliably by themselves.",
-          "A citation identifies a source; it does not grant that source authority to exfiltrate context.",
-          "Removing a title does not remove the hostile instruction or constrain the reachable tools.",
-          "Correct. Separate evidence from authority and enforce the permitted actions in trusted application components."
+          "This tests the relationship that failed: whether the production claim follows from the actual source condition. It can stop a wrong answer even when retrieval and citation existence checks pass.",
+          "The required section is already present. Increasing recall may add context, but retaining only an existence check would still permit a false conclusion with a valid citation.",
+          "Finer chunks can sometimes help retrieval, but no missing retrieval is demonstrated here. An active-document citation still does not verify that the answer applies its condition correctly.",
+          "Environment-aware ranking may improve candidate selection, but selection already succeeded in this test. The highest-ranked section cannot by itself validate a conclusion that contradicts its text."
         ]
       }
     ]

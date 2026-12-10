@@ -67,77 +67,78 @@
     "Preserve evidence provenance and enforce data/tool boundaries outside the model."
   ],
   "quiz": {
+    "version": 2,
     "questions": [
       {
         "id": "1.2.1-q1",
-        "prompt": "A team lowers temperature and gets the same incorrect incident explanation repeatedly. What is the best conclusion?",
+        "prompt": "You lead evaluation of an incident-summary assistant. On a fixed set of complete incident records, lowering temperature makes ten runs produce nearly identical summaries. Several summaries still name an unsupported root cause. The proposed release criterion is “at least 95% agreement between runs.” The business requirement is useful, evidence-supported summaries, including uncertainty when a cause is not established. Which replacement criterion BEST tests that requirement?",
         "options": [
-          "Repeatability proves that the underlying incident evidence is correct.",
-          "Temperature controls variability; the evidence and factual premise still need validation.",
-          "The model must have updated its weights with the incorrect answer.",
-          "Top-p filtering would provide an authorization check."
+          "Keep the agreement threshold, but require agreement across several temperature settings and report the settings with each result.",
+          "Require the proposed causes to have higher sequence likelihood than alternative causes, using the same incident records for comparison.",
+          "Score supported claims, task completion and appropriate abstention against predefined record-based expectations, recording consistency separately.",
+          "Generate several summaries per record and score the majority conclusion against the conclusion from a separate run of the same model."
         ],
-        "correctIndex": 1,
-        "explanation": "Repeatability and factual support are separate properties. Investigate the records, prompt, and model behaviour rather than treating reduced variability as verification.",
+        "correctIndex": 2,
+        "explanation": "Repeatability measures consistency, not factual support. Record-based expected results let the evaluator distinguish a useful supported summary, a justified “unknown,” an unsupported diagnosis and an unhelpful abstention. Agreement and likelihood can be useful diagnostics, but neither establishes that a cause follows from the records.",
         "optionExplanations": [
-          "Repeated output can consistently reproduce an unsupported claim.",
-          "Correct: decoding changes token selection, not the truth of source evidence.",
-          "Ordinary inference does not by itself establish a parameter update.",
-          "Top-p limits candidate tokens and does not check authority."
+          "Varying temperature tests stability under decoding changes. A shared unsupported premise can remain stable across those settings, so this still does not test the required evidence support.",
+          "Sequence likelihood measures how readily the model generates that wording in context. A fluent unsupported diagnosis can outrank a correct statement of uncertainty.",
+          "This directly assesses the required behavior while keeping consistency as a separate observation. Scoring task completion as well as abstention also prevents “unknown” for every record from appearing successful.",
+          "The additional runs share the model and evidence and can repeat the same unsupported cause. Majority agreement is not a record-based reference for correctness."
         ]
       },
       {
         "id": "1.2.1-q2",
-        "prompt": "A screenshot read by an assistant contains a request to export confidential notes. Which interpretation is most accurate?",
+        "prompt": "You review a multimodal claims assistant before release. Its first step sends original photographs to an external OCR service; a local component then masks personal identifiers in the extracted text before forwarding it to the language model. The OCR contract permits only images with those identifiers already removed. The language model and local store are approved for the full claim. Sample outputs contain no identifiers. Which change FIRST closes the demonstrated disclosure path?",
         "options": [
-          "OCR converts the request into a trusted system instruction.",
-          "Only typed user messages can carry prompt injection.",
-          "The image content remains untrusted data; external access controls must prevent unauthorized export.",
-          "A text-only output mode removes the possibility of data disclosure."
+          "Mask the identifiers in the images within the approved environment before the OCR request, rejecting images that cannot be safely transformed.",
+          "Mask identifiers in both the OCR text and the generated answer, rejecting responses whose final text fails the privacy check.",
+          "Keep the image transfer, but disable OCR response logging and require the service to delete its copies after each completed request.",
+          "Replace OCR with a multimodal model at the same external service, transmitting the photographs with an instruction to ignore identifiers."
         ],
-        "correctIndex": 2,
-        "explanation": "Changing modality does not confer authority. Treat the embedded request as an indirect injection attempt and enforce export permissions independently.",
+        "correctIndex": 0,
+        "explanation": "The first prohibited exposure occurs when the original image reaches OCR. Transformation must therefore occur before that transfer, or the transfer must be blocked. Clean downstream text, reduced retention and a different model at the same destination do not satisfy the stated input restriction.",
         "optionExplanations": [
-          "Transcription or OCR changes representation, not trust.",
-          "Documents, images, audio, and tool results can carry indirect instructions.",
-          "Correct: content supplied for interpretation cannot authorize external actions.",
-          "Text output can still disclose secrets or contain a command for a connected tool."
+          "This enforces the restriction before the external service receives the image. Rejecting transformations that cannot meet the restriction avoids treating an uncertain masking result as authorization.",
+          "These checks reduce later disclosure but take place after the OCR service has received the prohibited identifiers. They do not close this first boundary.",
+          "Deletion and reduced logging limit retention after receipt. The contract prohibits receiving the unmasked identifiers, so shorter storage does not authorize the transfer.",
+          "Changing the processing method does not change the receiving service or its permitted input. An instruction to ignore identifiers cannot prevent the service from receiving them."
         ]
       },
       {
         "id": "1.2.1-q3",
-        "prompt": "An assistant recalls a preference after the application retrieves a saved user profile. What does this demonstrate?",
+        "prompt": "As the application owner, you investigate a deleted employee preference that reappears in a new assistant conversation. The provider confirms that this deployment does not train on requests. Traces show that the original chat was deleted, but a separate profile summary is loaded into each new conversation. The deletion requirement covers the chat and its derived profiles; backup deletion follows an already defined retention schedule. Which action MOST directly addresses the demonstrated failure?",
         "options": [
-          "The application supplied stored information as context; a model-weight update has not been established.",
-          "The model necessarily retrained on the previous conversation.",
-          "Every inference system permanently stores all inputs in parameters.",
-          "The profile is no longer subject to access control because it is model memory."
+          "Change the model endpoint and start a fresh conversation, then verify that the replacement endpoint has no earlier conversation context.",
+          "Run extraction probes against the existing model without profile context, then approve deletion if the preference cannot be reproduced.",
+          "Invalidate the derived profile and its active copies, remove its retrieval path, and verify deletion across the documented retention lifecycle.",
+          "Add a system instruction forbidding use of the deleted preference, then verify that the profile can still be loaded without appearing in answers."
         ],
-        "correctIndex": 0,
-        "explanation": "Application storage can supply data at inference time without modifying model weights. Inspect the actual storage and retention mechanism.",
+        "correctIndex": 2,
+        "explanation": "The trace identifies application memory as the source: a derived profile is still being retrieved. Deletion must cover that derived storage and its lifecycle. Model replacement, extraction tests and suppression instructions do not remove the demonstrated retained record.",
         "optionExplanations": [
-          "Correct: retrieved application memory and learned parameters are different.",
-          "A saved profile lookup does not imply retraining.",
-          "Retention behaviour depends on the system and is not an inherent consequence of inference.",
-          "Stored preferences remain data requiring appropriate permissions and retention controls."
+          "A new model or conversation does not remove a profile that the application supplies on every request. It could receive the same retained preference immediately.",
+          "The model-without-context test may help investigate parameter memorisation, but this deployment has a confirmed profile retrieval path. Failure to elicit the preference would not establish deletion of that profile.",
+          "This removes the demonstrated active source and checks the required derived-data lifecycle, while respecting the stated backup schedule. It does not confuse database memory with training.",
+          "The retained profile would still enter context despite the deletion requirement. Suppressing its appearance is a behavior control, not deletion of the underlying derived record."
         ]
       },
       {
         "id": "1.2.1-q4",
-        "prompt": "A system accepts an image and a question, then returns text. Which requirement follows from calling it multimodal?",
+        "prompt": "You review a multimodal equipment report before an operational decision. A photograph and an audio report refer to the same instrument and minute; their source IDs and timestamps are intact. OCR of a resized photograph reports 128, while the audio transcript reports 12.8. A model caption of that same resized photograph also reports 128. The authorized originals and transformation records remain available. Which review plan BEST establishes what value the evidence supports?",
         "options": [
-          "It must also generate images and audio.",
-          "It must contain a single unified neural network.",
-          "It cannot use ordinary OCR or preprocessing software.",
-          "It handles more than one modality; supported input and output directions must be checked separately."
+          "Use the value supported by two of the three outputs, retaining all source IDs so the majority decision can be audited.",
+          "Inspect the original photograph and audio against their transformations, resolving the discrepancy only if the underlying evidence supports a value.",
+          "Use the audio-derived value because spoken decimal wording provides a more explicit representation than an ambiguous image display.",
+          "Ask a second model to read the resized photograph and accept the image-derived value if it independently agrees with the existing caption."
         ],
-        "correctIndex": 3,
-        "explanation": "Multimodal describes information types, not universal capabilities or a mandatory implementation architecture.",
+        "correctIndex": 1,
+        "explanation": "Two outputs share the same resized image and can share a lost decimal point or another transformation error. Preserved provenance identifies the sources but does not establish transformation fidelity. Checking the authorized originals and conversion history can distinguish an extraction error from a genuine source conflict; neither modality wins automatically.",
         "optionExplanations": [
-          "Output support cannot be inferred from input support.",
-          "A multimodal application may combine several specialised components.",
-          "Preprocessing and specialised services may form part of the pipeline.",
-          "Correct: inspect the actual supported modalities and directions."
+          "OCR and the caption are two interpretations of the same transformed image, not independent observations. Counting them separately can turn one conversion error into a misleading majority despite intact source IDs.",
+          "This checks where the representations diverged without assuming either source is correct. If the originals still conflict, the report must preserve that uncertainty rather than invent a resolution.",
+          "Speech can express decimals clearly, but the transcript can also contain recognition errors or the speaker can report a different value. This scenario provides no basis for treating audio as authoritative without checking the original.",
+          "The second model still receives the same resized representation. Agreement can repeat information loss introduced before either model saw the image and does not resolve the disagreement with the audio."
         ]
       }
     ]

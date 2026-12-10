@@ -61,22 +61,34 @@ def validate_manifest(path):
     if not manifest.get('courseVersion') or not isinstance(manifest.get('topics'), dict):
         raise ValueError('API content manifest is missing its course version or topics.')
     catalog = json.loads((ROOT / 'content/catalog.json').read_text())
-    expected_topics, expected_quizzes = set(), {}
+    if manifest['courseVersion'] != catalog['courseVersion']:
+        raise ValueError('API manifest course version differs from the catalog.')
+    expected_topics, expected_quizzes, expected_quiz_versions = {}, {}, {}
     for domain in catalog['domains']:
         for objective in domain['objectives']:
             for topic in objective['topics']:
                 if topic.get('lessonPath'):
-                    expected_topics.add(topic['id'])
+                    expected_topics[topic['id']] = topic['contentVersion']
                     lesson = json.loads(source_file(topic['lessonPath']).read_text())
                     expected_quizzes['lesson:' + topic['id']] = lesson['quiz']['questions']
+                    quiz_version = lesson['quiz'].get('version')
+                    expected_quiz_versions['lesson:' + topic['id']] = lesson['version'] if quiz_version is None else quiz_version
             if objective.get('quizPath'):
                 quiz = json.loads(source_file(objective['quizPath']).read_text())
                 expected_quizzes['module:' + objective['id']] = quiz['questions']
+                expected_quiz_versions['module:' + objective['id']] = quiz['version']
     quizzes = manifest.get('quizzes', {})
-    if set(manifest['topics']) != expected_topics or set(quizzes) != set(expected_quizzes):
+    if set(manifest['topics']) != set(expected_topics) or set(quizzes) != set(expected_quizzes):
         raise ValueError('API manifest does not match the available catalog topics and quizzes.')
+    for topic_id, version in expected_topics.items():
+        actual_version = manifest['topics'][topic_id].get('version')
+        if type(actual_version) is not int or actual_version != version:
+            raise ValueError(f'API manifest lesson version differs from the catalog: {topic_id}')
     count = 0
     for quiz_id, expected in expected_quizzes.items():
+        actual_version = quizzes[quiz_id].get('version')
+        if type(actual_version) is not int or actual_version != expected_quiz_versions[quiz_id]:
+            raise ValueError(f'API manifest quiz version differs from the canonical assessment: {quiz_id}')
         questions = quizzes[quiz_id].get('questions')
         count += validate_questions(questions, quiz_id, 1)
         if questions != expected:

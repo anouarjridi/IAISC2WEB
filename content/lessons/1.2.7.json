@@ -63,77 +63,78 @@
     "Validate conclusions against current authorised records and inspect what actually reached the model."
   ],
   "quiz": {
+    "version": 2,
     "questions": [
       {
         "id": "1.2.7-q1",
-        "prompt": "A toy query q=(1,0) is compared with A=(4,3) and B=(3,4) using cosine similarity. Which interpretation is justified?",
+        "prompt": "A retrieval engineer reviews an optimisation that removes document-vector normalisation while retaining raw dot-product search. The prior system normalised both query and document vectors and therefore ranked by cosine. For this test, q=(1,0), A=(6,8) and B=(3,1), and no other transformations apply. Which review finding is MOST strongly supported?",
         "options": [
-          "A ranks first with 0.8, but the score does not establish that its contents are correct.",
-          "A is 80% likely to be the correct answer.",
-          "B ranks first because its second coordinate is larger.",
-          "Both score 5 because both passage vectors have length 5."
+          "Approve the change: normalising q is sufficient to preserve the ranking, and A’s larger dot product reflects its better directional match.",
+          "Reject the equivalence claim: cosine ranks B above A, while the proposed raw dot product ranks A above B because vector magnitude now affects ranking.",
+          "Approve after changing the score threshold: cosine and raw dot product rank A first here, but use different numeric scales.",
+          "Reject the equivalence claim: cosine ranks A above B, while the raw dot product ranks B above A because B has the shorter vector."
         ],
-        "correctIndex": 0,
-        "explanation": "Cosine gives 4/5=0.8 for A and 3/5=0.6 for B. These are geometric comparisons, not probabilities of correctness.",
+        "correctIndex": 1,
+        "explanation": "A has cosine 6/10 = 0.6. B has cosine 3/√10 ≈ 0.949. Raw dot products are 6 and 3, reversing that ranking. Unit-normalising only q does not remove document magnitude. This comparison establishes a ranking change, not which passage is factually correct.",
         "optionExplanations": [
-          "Correct: A has greater alignment with the query under the specified metric.",
-          "Cosine is not a calibrated probability of factual correctness.",
-          "The query has zero in its second coordinate, so this coordinate does not increase its dot product.",
-          "The length is part of the denominator, not the similarity score."
+          "q already has unit length, but document lengths still differ. A’s larger dot product is influenced by its magnitude and does not indicate the better directional match.",
+          "Correct: B is more aligned with q under cosine, whereas A wins under raw dot product. The optimisation changes the retrieval contract and needs evaluation rather than an equivalence claim.",
+          "The ordering reverses, so rescaling a threshold cannot preserve the original ranking. A threshold adjustment addresses admission scores, not this change in relative order.",
+          "This recognises that the metrics can differ but reverses both results. A’s shorter first-coordinate ratio gives lower cosine; its larger first coordinate gives higher raw dot product."
         ]
       },
       {
         "id": "1.2.7-q2",
-        "prompt": "A replacement query encoder produces the same 768 dimensions as the document encoder already used in an index. What must be established before relying on retrieval?",
+        "prompt": "During a deployment review, an engineer finds that a gateway is sending query-encoder Q1 vectors to document index D2. The approved pairs Q1/D1 and Q2/D2 each passed relevance tests, but cross-pair compatibility was never established; all vectors have 768 dimensions. D2 contains current access metadata. The available D1 rollback snapshot predates several access revocations. The routing change is the only identified configuration error. Which correction is BEST supported?",
         "options": [
-          "That the generator can accept more than 768 tokens.",
-          "That the query and document vectors occupy a compatible embedding space with the intended metric.",
-          "That every vector coordinate is positive.",
-          "That the search service sorts scores in descending order."
+          "Restore Q1/D1 from the rollback snapshot and resume traffic, then replay the newer access revocations once retrieval quality is stable.",
+          "Keep Q1/D2 and unit-normalise the query vectors, then resume traffic if vector dimensions and score ranges match the approved pair.",
+          "Keep Q1/D2 and increase the candidate count, then resume traffic if reviewers find the expected passage among the expanded results.",
+          "Restore the approved Q2/D2 routing, then verify representative relevance and access cases before resuming the affected traffic."
         ],
-        "correctIndex": 1,
-        "explanation": "Equal dimensions permit the arithmetic but do not establish useful semantic comparison. Encoder compatibility, preprocessing and metric must be verified.",
+        "correctIndex": 3,
+        "explanation": "The identified fault is a mismatch between query and document representations. Restoring the already approved Q2/D2 pair repairs that fault while retaining D2’s current access metadata. Equal dimensions, normalisation and a larger candidate set do not establish cross-pair compatibility. A rollback must also preserve revocations.",
         "optionExplanations": [
-          "Embedding dimensions do not specify generator context capacity.",
-          "Correct: compatible representations and comparisons are required.",
-          "Positive coordinates are neither a general requirement nor proof of compatibility.",
-          "Sorting cannot repair comparisons between unrelated spaces."
+          "This restores a matched embedding pair but exposes a snapshot with stale permissions before revocations are replayed. A safe rollback would need current access enforcement before serving traffic.",
+          "Normalisation can change magnitude effects, but does not establish a shared semantic space between Q1 and D2. Matching shapes and score ranges are insufficient release evidence.",
+          "Oversampling may occasionally recover an expected result, but does not validate comparisons between incompatible representations. It leaves the known routing error in place.",
+          "Correct: this restores the validated representation pair and retains current access data. Focused relevance and access checks verify the repaired configuration before service resumes."
         ]
       },
       {
         "id": "1.2.7-q3",
-        "prompt": "A shared 8192-token window reserves 1024 for output, with 1536 fixed input tokens and 512 tool-result tokens. How much capacity remains for retrieved text and its labels?",
+        "prompt": "A user asks whether to restart a production Pod described as Pending. A change adviser must ground its recommendation in current observations and the applicable procedure. Its shared window is 8,192 tokens, with 1,024 reserved for output, 3,072 fixed input tokens and 512 tool-definition tokens. Passage sizes include labels; there are no other tokens or separate caps. Authorised candidates are A: archived staging procedure, score 0.96, 1,600 tokens; B: current production procedure referring Pending cases to a separate exception, score 0.79, 1,700 tokens; C: that current exception, score 0.74, 620 tokens; D: current Pod UID and scheduling event, score 0.68, 480 tokens; E: generic memory-troubleshooting guide, score 0.91, 1,100 tokens. Which assembly BEST supports the decision within the budget?",
         "options": [
-          "6144 tokens, because output is generated later.",
-          "5120 tokens.",
-          "8192 tokens, because retrieved text is external storage.",
-          "1024 tokens, because retrieval and output share the same reservation."
+          "Include B, C and D for 2,800 tokens, leaving 784 tokens of the retrieval allowance unused.",
+          "Include A and B for 3,300 tokens, using the old procedure as a comparison for the current recommendation.",
+          "Include B, C and E for 3,420 tokens, using the generic guide to frame the incident diagnosis.",
+          "Include B, D and E for 3,280 tokens, preserving direct incident evidence and broader troubleshooting guidance."
         ],
-        "correctIndex": 1,
-        "explanation": "The remaining capacity is 8192−1024−1536−512=5120 tokens, subject to any separate endpoint limits.",
+        "correctIndex": 0,
+        "explanation": "The retrieval allowance is 8,192 − 1,024 − 3,072 − 512 = 3,584 tokens. B+C+D uses 1,700+620+480 = 2,800 and preserves the governing production procedure, its applicable Pending exception and current incident evidence. Higher similarity does not make archived staging or generic guidance a substitute. The other sets fit but omit evidence needed for this decision.",
         "optionExplanations": [
-          "Output reservation must be included in this shared-window assumption.",
-          "Correct: all stated allocations are subtracted before adding retrieved content.",
-          "Text supplied to the model consumes context even if stored elsewhere originally.",
-          "Output reservation and retrieved input are separate allocations."
+          "Correct: the current procedure, its Pending exception and the incident evidence all fit, leaving 3,584 − 2,800 = 784 tokens. This supports applying the governing rule to the actual Pod despite these passages having lower similarity scores.",
+          "The 3,300-token set fits, but comparing procedures does not supply the referenced Pending exception or current incident observations. The higher-scoring archived staging procedure does not govern this production decision.",
+          "The 3,420-token set fits and includes the governing documents, but omits current Pod identity and scheduling evidence. A generic memory guide cannot verify the user’s description or establish the incident’s actual state.",
+          "The 3,280-token set fits and retains direct observations, but omits the separate exception to which the current procedure refers Pending cases. Higher-scoring generic guidance cannot replace that applicable constraint."
         ]
       },
       {
         "id": "1.2.7-q4",
-        "prompt": "A high-scoring runbook was retrieved, but the answer lacks its critical production exception. What is the most useful first evidence check?",
+        "prompt": "A production answer recommends an operation prohibited by an exception in an approved runbook. The retrieval log lists the correct runbook ID and revision. Between retrieval and generation, an assembler reranks, deduplicates and truncates excerpts; its logs currently record IDs but not retained spans. The incident reviewer has a controlled, authorised reproduction path. What is the MOST useful first check before attributing the error to the generator?",
         "options": [
-          "Assume the model ignored the exception because the retriever found it.",
-          "Increase embedding dimensions immediately.",
-          "Compare the original record with the exact authorised excerpt assembled into the model request.",
-          "Remove the exception from the runbook to make answers consistent."
+          "Repeat retrieval with more candidates and verify that the approved runbook remains in the first page of results.",
+          "Ask the generator to analyse the full runbook alone and compare whether its answer now mentions the exception.",
+          "Compare the approved source with the exact authorised excerpt assembled in a controlled reproduction, including retained spans and revision.",
+          "Increase the generator’s context limit and repeat the original query, keeping the current passage-selection and logging configuration."
         ],
         "correctIndex": 2,
-        "explanation": "Retrieval and prompt assembly are separate stages. The exception might have been omitted or truncated before the model received the passage.",
+        "explanation": "A correct retrieval ID establishes that the record was found, not that the exception reached the model. Inspecting the actual authorised content at the retrieval-to-generation handoff can distinguish omitted or truncated evidence from a generator error. Use the controlled reproduction without creating unrestricted sensitive prompt logs.",
         "optionExplanations": [
-          "The retriever finding a record does not prove its complete text reached the model.",
-          "Dimension changes do not diagnose missing prompt content.",
-          "Correct: compare provenance and actual included text before attributing the error.",
-          "Removing a valid exception destroys evidence and can make guidance unsafe."
+          "This tests candidate discovery, which the existing log already supports. It does not show whether the assembler retained the decisive exception in the generator’s input.",
+          "This can test whether the model handles the exception in isolation, but changes the evidence and context. It does not establish what the production request actually supplied.",
+          "Correct: this directly tests the unobserved handoff and can locate loss during assembly before blaming model reasoning. IDs, revisions and retained spans make the comparison meaningful.",
+          "A larger window may help capacity pressure, but reranking or deduplication can still omit the exception. Changing capacity without inspecting the handoff does not identify the demonstrated failure."
         ]
       }
     ]

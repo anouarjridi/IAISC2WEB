@@ -67,77 +67,78 @@
     "Check the representation actually consumed, minimise data exposure and enforce tool authority outside the model."
   ],
   "quiz": {
+    "version": 2,
     "questions": [
       {
         "id": "1.2.6-q1",
-        "prompt": "A search pipeline lowercases and removes punctuation from every Kubernetes event field. An image lookup for reg.internal/api:v2.4-RC1 now fails. Which repair best preserves both search and operations?",
+        "prompt": "A release assistant receives a signed deployment record containing alias Straße-Prod and artifact tag Build-A7. Three contracts apply: signature verification uses the exact received bytes; the deployment directory requires a Unicode-case-folded lookup key for its case-insensitive alias search; the artifact registry uses case-sensitive tags. The operator is authorised to inspect this release. Which processing plan BEST satisfies all three contracts?",
         "options": [
-          "Keep validated exact image fields and build a separate derived search representation.",
-          "Require the registry to accept the search-normalised image string.",
-          "Use a larger language model to guess the original tag.",
-          "Remove the original fields after storing the search index."
+          "Verify the raw record; use straße-prod as the directory key and preserve Build-A7 for the artifact lookup.",
+          "Verify a case-folded record; use strasse-prod as the directory key and preserve Build-A7 for the artifact lookup.",
+          "Verify the raw record; use strasse-prod as the directory key and preserve Build-A7 for the artifact lookup.",
+          "Verify the raw record; use strasse-prod as the directory key and derive build-a7 for the artifact lookup."
         ],
-        "correctIndex": 0,
-        "explanation": "Exact identifiers and search representations have different contracts. Preserve parsed operational values and apply appropriate transformations to separate search fields.",
+        "correctIndex": 2,
+        "explanation": "Different fields and consumers require different representations. Case folding maps Straße-Prod to strasse-prod, whereas lowercasing leaves the sharp s in straße-prod. The derived directory key must not replace the bytes checked by the signature verifier or change the case-sensitive artifact tag.",
         "optionExplanations": [
-          "Correct: the exact reference remains available while search can use suitable normalisation.",
-          "A text-search transformation does not change the registry’s reference syntax or comparison rules.",
-          "Guessing cannot reliably reconstruct information erased by a transformation.",
-          "Deleting the original fields removes evidence needed for exact lookup and audit."
+          "The signature and artifact inputs are preserved, but straße-prod is the lowercased form, not the required Unicode-case-folded key. Under the stated directory contract, that transformation is insufficient.",
+          "The lookup values are appropriate, but verification against a transformed record violates the explicit exact-byte signature contract. Preserve the received record and derive lookup representations separately.",
+          "Correct: this checks the signature against the received bytes, applies the required caseless equivalence only to the alias lookup key, and retains the registry tag’s exact case.",
+          "The signature input and directory key are appropriate, but build-a7 is a different tag under the stated case-sensitive registry contract. A useful alias transformation cannot be applied indiscriminately to another field."
         ]
       },
       {
         "id": "1.2.6-q2",
-        "prompt": "An engineer claims that Unicode case folding is just lowercasing and NFKC converts every script to ASCII. Which assessment is accurate?",
+        "prompt": "A security engineer reviews a pipeline that stores signed source records unchanged, separates exact operational IDs from free-text notes, checks the raw notes, then applies NFKC and template decoding before model input. A synthetic test shows that template decoding introduces a blocked sequence after the check. The signature and exact-ID contracts must remain valid. Which change BEST closes this demonstrated gap?",
         "options": [
-          "Both claims are true for every language.",
-          "Case folding may perform additional caseless mappings; NFKC applies compatibility mappings without universal ASCII conversion.",
-          "NFKC guarantees visually similar characters become identical.",
-          "Case folding authenticates whether two account names belong to the same person."
+          "Move the note check immediately after NFKC, and retain the separate exact-ID path and existing tool-permission checks.",
+          "Check the final transformed notes before model input, and retain the original records, exact-ID path and independent tool-permission checks.",
+          "Normalise and decode the entire stored record before checking it, and use that single representation for signatures, IDs and model input.",
+          "Check raw and case-folded notes before NFKC, and retain the original records, exact-ID path and existing tool-permission checks."
         ],
         "correctIndex": 1,
-        "explanation": "Case folding supports caseless matching and can differ from lowercasing. NFKC handles compatibility equivalence, not general transliteration, visual identity or authentication.",
+        "explanation": "The demonstrated bypass occurs after NFKC, during decoding. The relevant semantic check must therefore cover the final note representation consumed by the model. This derived representation must not replace signed bytes or exact operational IDs. Closing this gap does not make keyword checks a complete prompt-injection defence.",
         "optionExplanations": [
-          "Examples such as the German sharp s distinguish case folding from lowercasing; many NFKC results remain non-ASCII.",
-          "Correct: each operation has a defined scope and does not provide identity or security guarantees.",
-          "Some visually confusable characters remain distinct after NFKC.",
-          "Text comparison does not authenticate a person or establish ownership of an account."
+          "This is closer to the consumer, but the stated decoder still runs after the check and can introduce the blocked sequence. It leaves the demonstrated ordering defect intact.",
+          "Correct: checking after all stated note transformations covers the demonstrated mismatch while preserving fields whose exact representation is part of their contract.",
+          "A common representation simplifies processing but violates the explicit signature and exact-ID requirements. Transforming prose does not justify changing all stored fields.",
+          "Two checks are not sufficient if neither observes the representation that the decoder produces. Case folding also does not replace compatibility normalisation or decoding."
         ]
       },
       {
         "id": "1.2.6-q3",
-        "prompt": "A generic NER service reports no sensitive entities in a support note, but the organisation uses a proprietary customer identifier format. What is the strongest next design decision?",
+        "prompt": "Before allowing redacted support notes into an external model, a privacy engineer must demonstrate at least 99% recall for customer identifiers on a representative, adjudicated test set. The set contains 1,000 identifier occurrences. Internal NER flags 900 spans: 891 are real identifiers and nine are false positives. Some missed identifiers use a proprietary format. Which release decision is BEST supported?",
         "options": [
-          "Treat a zero-detection result as proof the note is public.",
-          "Send the unredacted note externally and inspect the response for leakage.",
-          "Combine representative evaluation, structured-field rules, minimisation and destination access controls with NER.",
-          "Replace all entity checks with a POS tagger."
+          "Release the pipeline: 891 of 900 flagged spans are correct, so the 99% requirement is met; review missed cases during the pilot.",
+          "Release after raising the NER threshold: removing the nine false positives will improve the measure used by the release gate.",
+          "Keep the threshold and add external-model redaction: combine both stages’ detections before evaluating the final answer against the gate.",
+          "Hold external release: recall is 89.1%; add internal domain-specific detection or minimisation and retest against the same gate."
         ],
-        "correctIndex": 2,
-        "explanation": "A model can miss unfamiliar entities. Layered detection and enforceable handling controls reduce dependence on any single prediction.",
+        "correctIndex": 3,
+        "explanation": "The detector finds 891 of 1,000 actual identifier occurrences, so recall is 89.1% and 109 are missed. Its 99% precision answers a different question. The stated gate must be met before transmission; domain-specific rules and minimisation can complement NER, but require representative reevaluation.",
         "optionExplanations": [
-          "No detections can include false negatives; it is not a classification or disclosure authorisation.",
-          "Checking after transmission cannot undo disclosure to the destination.",
-          "Correct: this addresses model limitations and constrains what data is exposed.",
-          "POS describes grammatical roles and does not replace sensitive-entity detection or data-handling rules."
+          "891/900 = 99% is precision, not recall. The release gate concerns missed identifiers, and the proposed pilot would transmit notes before that gate is satisfied.",
+          "Removing false positives can improve precision, but does not demonstrate that the 109 missed identifiers are found. Raising a threshold can also reduce recall; the required measure remains unproven.",
+          "Redaction by the external model occurs after the data transfer that the gate controls. A clean final answer cannot establish that the external destination received adequately redacted input.",
+          "Correct: 891/1,000 = 89.1% is below the explicit gate. Addressing proprietary identifiers internally and reevaluating preserves both the measurement requirement and its enforcement point."
         ]
       },
       {
         "id": "1.2.6-q4",
-        "prompt": "A filter checks raw annotations, then a later stage applies compatibility normalisation before model input. A malicious annotation passes the filter. Which response addresses the gap without overstating the defence?",
+        "prompt": "A search owner proposes replacing stemming with a POS-assisted lemmatiser for incident-note retrieval. Exact operational IDs already use a separate schema-aware path. The candidate scores 97% on grammatical English word-form labels; the incumbent scored 90% on a different set of terse incident notes. Production includes mixed-language notes and domain jargon, and the release objective is to reduce misleading matches without losing relevant incidents. Which evaluation would BEST support the change?",
         "options": [
-          "Check only whether the model produces grammatical English.",
-          "Remove normalisation from every system regardless of field requirements.",
-          "Trust the annotation after a POS tagger labels it as a noun phrase.",
-          "Validate the consumed representation and retain tool-access controls because keyword filtering is not complete injection protection."
+          "Compare both pipelines on the same grammatical English labels, accepting the candidate if its POS and lemma accuracy exceed the incumbent’s.",
+          "Compare both pipelines on the same representative incident queries and notes, judging relevant retrieval and harmful merges by language and jargon category.",
+          "Compare each pipeline with its published benchmark, accepting the candidate if its accuracy lead survives a larger English sample.",
+          "Compare both pipelines on production notes for index size and search latency, accepting the candidate if it produces fewer distinct word forms."
         ],
-        "correctIndex": 3,
-        "explanation": "Security checks need to cover the representation the consumer actually interprets. That consistency closes a specific gap, while application permissions remain necessary against broader injection techniques.",
+        "correctIndex": 1,
+        "explanation": "The reported percentages use different datasets and intermediate tasks, so they do not establish an improvement in the intended retrieval workflow. A paired evaluation on representative production language and terminology tests whether normalisation helps find relevant incidents without merging distinctions that matter.",
         "optionExplanations": [
-          "Output grammar does not establish that instructions were safe or authorised.",
-          "Field-specific normalisation can be useful; indiscriminate removal does not solve all interpretation gaps.",
-          "A grammatical label conveys neither trust nor authority.",
-          "Correct: it fixes the transformation-order problem and preserves independent security boundaries."
+          "A paired label test is useful for diagnosing the NLP component, but grammatical English labels do not establish incident retrieval quality across the stated production population.",
+          "Correct: this uses a comparable test population and measures the stated end-to-end objective, including the language and jargon failure modes present in production.",
+          "A larger sample does not make unlike tasks and datasets comparable. The proposed English-only evidence also leaves the mixed-language and jargon risks unresolved.",
+          "Size and latency matter operationally, but fewer word forms may reflect harmful overmerging. These measurements do not show whether relevant incidents remain distinguishable and retrievable."
         ]
       }
     ]

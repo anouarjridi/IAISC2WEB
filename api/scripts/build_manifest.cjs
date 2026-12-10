@@ -126,7 +126,8 @@ function buildManifest(root = REPO_ROOT) {
         manifest.topics[topic.id] = {id: topic.id, title: topic.title, version, domainId: domain.id, objectiveId: objective.id};
         const quizId = 'lesson:' + topic.id;
         requireValue(!Object.hasOwn(manifest.quizzes, quizId), `duplicate quiz ID ${quizId}`);
-        manifest.quizzes[quizId] = {id: quizId, version, topicId: topic.id, objectiveId: objective.id,
+        const quizVersion = positiveVersion(lesson.quiz?.version ?? version, `${topic.id} lesson quiz version`);
+        manifest.quizzes[quizId] = {id: quizId, version: quizVersion, topicId: topic.id, objectiveId: objective.id,
           questions: questions(lesson.quiz?.questions, quizId, questionIds)};
       }
       if (objective.quizPath) {

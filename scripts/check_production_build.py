@@ -14,7 +14,7 @@ import zipfile
 
 from build_production import (ROOT, OWNER_FILE, ANSWER_FIELDS, build, collect_sources,
                               public_questions, sha256, validate_public_bundle)
-from build_api import API_OWNER_FILE, build_api, validate_api_bundle, write_api_zip
+from build_api import API_OWNER_FILE, build_api, validate_api_bundle, validate_manifest, write_api_zip
 from deploy_azure import (ARM_API_VERSION, backend_upload_settings, function_resource_id,
                           read_function_settings, validate_backend_mode, validate_linked_backend)
 
@@ -246,6 +246,27 @@ class ProductionBuildTests(unittest.TestCase):
             self.assertEqual(stat.S_IMODE(path.stat().st_mode), expected, str(path))
         self.assertEqual({path: stat.S_IMODE(path.stat().st_mode) for path in self.api_source_modes},
                          self.api_source_modes, 'Building must not change source or configuration permissions.')
+
+    def test_api_manifest_rejects_stale_reading_and_assessment_versions(self):
+        canonical = json.loads((self.api_output / 'content-manifest.json').read_text())
+        topic_id = next(iter(canonical['topics']))
+        quiz_id = 'lesson:' + topic_id
+        destination = self.directory / 'version-mismatch.json'
+        for field in ['course', 'reading', 'quiz', 'boolean-reading', 'float-quiz']:
+            changed = deepcopy(canonical)
+            if field == 'course':
+                changed['courseVersion'] += '-stale'
+            elif field == 'reading':
+                changed['topics'][topic_id]['version'] += 1
+            elif field == 'boolean-reading':
+                changed['topics'][topic_id]['version'] = True
+            elif field == 'float-quiz':
+                changed['quizzes'][quiz_id]['version'] = float(changed['quizzes'][quiz_id]['version'])
+            else:
+                changed['quizzes'][quiz_id]['version'] += 1
+            destination.write_text(json.dumps(changed))
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'version differs'):
+                validate_manifest(destination)
 
     def test_api_rejects_unreadable_files_and_untraversable_directories(self):
         for relative, mode, message in [('.', 0o700, 'directory'),

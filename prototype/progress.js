@@ -218,10 +218,17 @@ window.CourseProgress = (() => {
     return attempt ? `${attempt.score}/${attempt.total} · ${attempt.percent}%` : '—';
   }
 
+  function quizVersionLabel(attemptVersion, currentVersion) {
+    if (!Number.isSafeInteger(attemptVersion) || attemptVersion < 1) return 'Quiz version unavailable';
+    const status = attemptVersion === currentVersion ? 'Current version'
+      : attemptVersion < currentVersion ? 'Previous version' : 'Other version';
+    return `Quiz version ${attemptVersion} · ${status}`;
+  }
+
   function savedQuizMarkup(quizId, version, history) {
     const summary = snapshot?.quizzes?.[quizId];
     const current = summary?.version === version ? summary : null;
-    return `<section class="saved-quiz-summary" data-quiz-summary="${escape(quizId)}" aria-label="Saved quiz results"><h3>Your saved results</h3>${!snapshot ? '<p>Saved results are unavailable until your progress loads.</p>' : current ? `<div class="saved-score-grid"><p><strong>Latest score</strong><span>${scoreLabel(current.latest)}</span></p><p><strong>Best score</strong><span>${scoreLabel(current.best)}</span></p><p><strong>Saved attempts</strong><span>${current.attemptCount}</span></p></div>` : '<p>No saved attempts for this quiz version yet.</p>'}<button class="text-button" type="button" data-view-history ${status !== 'ready' || history.busy ? 'disabled' : ''}>${history.busy ? 'Loading saved attempts…' : 'View saved attempts'}</button><div data-quiz-history="${escape(quizId)}">${history.error ? errorMarkup(history.error, '') : history.attempts ? history.attempts.length ? `<ol class="attempt-history">${history.attempts.map(attempt => `<li><strong>${scoreLabel(attempt)}</strong><span>${escape(dateLabel(attempt.submittedAt))} · version ${escape(attempt.version ?? version)}</span></li>`).join('')}</ol><p>Showing the most recent ${history.attempts.length} saved attempts.</p>` : '<p>No saved attempts yet.</p>' : ''}</div></section>`;
+    return `<section class="saved-quiz-summary" data-quiz-summary="${escape(quizId)}" aria-label="Saved quiz results"><h3>Your saved results</h3><p>Quiz version ${escape(version)} · scores shown for this version only.</p>${!snapshot ? '<p>Saved results are unavailable until your progress loads.</p>' : current ? `<div class="saved-score-grid"><p><strong>Latest score</strong><span>${scoreLabel(current.latest)}</span></p><p><strong>Best score</strong><span>${scoreLabel(current.best)}</span></p><p><strong>Saved attempts</strong><span>${current.attemptCount}</span></p></div>` : '<p>No saved attempts for this quiz version yet.</p>'}<button class="text-button" type="button" data-view-history ${status !== 'ready' || history.busy ? 'disabled' : ''}>${history.busy ? 'Loading saved attempts…' : 'View saved attempts'}</button><div data-quiz-history="${escape(quizId)}">${history.error ? errorMarkup(history.error, '') : history.attempts ? history.attempts.length ? `<ol class="attempt-history">${history.attempts.map(attempt => `<li><strong>${scoreLabel(attempt)}</strong><span>${escape(dateLabel(attempt.submittedAt))} · ${escape(quizVersionLabel(attempt.version, version))}</span></li>`).join('')}</ol><p>Showing the most recent ${history.attempts.length} saved attempts across all quiz versions.</p>` : '<p>No saved attempts yet.</p>' : ''}</div></section>`;
   }
 
   function validateResult(result, questions, version) {

@@ -1,222 +1,222 @@
 {
   "id": "1.2",
   "title": "Module 1.2 review",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "1.2-r1",
-      "prompt": "A multimodal assistant receives a dashboard image captured yesterday and an incident-call transcript from today. It combines them into a confident explanation of today's outage. What should the reviewer establish before accepting that explanation?",
+      "prompt": "You lead an incident review. Three analysis agents report that an expired certificate caused a production outage at 14:00. All three consumed the same generated summary of a screenshot and a call recording. A spot check shows that OCR omitted the screenshot's environment label, while the summary omitted the speaker's qualification, \"This is the test environment; production is unconfirmed.\" A production certificate check at 14:20 succeeds, but no production observation from the outage interval has been examined. The authorised originals remain available. Which next step BEST supports a defensible causal finding?",
       "options": [
-        "Whether lowering temperature makes the same explanation appear consistently.",
-        "Whether the system uses one integrated model rather than separate image and speech components.",
-        "Whether the sources refer to the same target and time, and whether their transformations preserved the evidence needed for the claim.",
-        "Whether the combined prompt is long enough to contain every word of the transcript."
+        "Retain certificate expiry as the provisional production cause because the agents agree, then collect current service metrics to determine whether remediation is still needed.",
+        "Exclude certificate expiry from the production investigation because the current production check succeeds, then preserve the conflicting summaries for the final audit record.",
+        "Re-examine the originals for target and time, trace the agents' shared evidence, and keep the cause unresolved until observations from the incident interval support it.",
+        "Repeat the analyses of the normalised text with independently configured models, then accept the production finding if the models converge under a fixed evaluation prompt."
       ],
       "correctIndex": 2,
-      "explanation": "Combining modalities does not establish that their evidence belongs to the same incident. Target identity, timestamps, provenance, and information lost during extraction or transcription must support the diagnosis independently of fluent generation.",
+      "explanation": "The agreeing reports inherit one summary's missing scope and uncertainty; they are not independent confirmations. The later successful production check also does not establish what happened at 14:00. Recover the original qualifications and obtain evidence tied to the production target and outage interval before asserting a cause.",
       "optionExplanations": [
-        "Repeatability concerns generation variability. A stable answer can repeat the same unsupported connection between yesterday's image and today's incident.",
-        "Both integrated models and multi-component pipelines can be multimodal. That architectural choice does not verify the relationship between the records.",
-        "Correct: verify applicability and the evidence preserved across modality conversion before treating the generated explanation as a supported finding.",
-        "Capacity can affect what reaches the model, but fitting a transcript does not resolve a target or timestamp mismatch."
+        "Agreement can help identify a hypothesis worth checking, but these agents share the same incomplete premise. Current service metrics may establish present impact; they do not supply the missing production evidence for the earlier certificate claim.",
+        "A successful current check supports a statement about 14:20. It would help exclude expiry during the outage only with evidence connecting certificate state across that interval. Closing the hypothesis now would replace one unsupported conclusion with another.",
+        "This addresses both identified weaknesses: lost scope in the transformation and correlated conclusions. It preserves a useful hypothesis while requiring the target, timing and supporting observation needed for a causal claim.",
+        "Varying models and controlling the prompt can evaluate sensitivity to a representation, but the normalised text has already lost a decisive qualification. More agreement over that text cannot restore the missing evidence."
       ]
     },
     {
       "id": "1.2-r2",
-      "prompt": "A ticket-routing prompt includes a current policy, three completed ticket-and-category demonstrations, and a fourth ticket for the model to classify. No training job runs. Which description best fits this request?",
+      "prompt": "As the release architect, you must choose an initial deployment for an alert classifier that also explains current response procedures. A common, incident-grouped evaluation using only decision-time inputs shows critical-alert recall of 86% for the prompt baseline, 94% for a LoRA candidate and 96% for full fine-tuning. The release minimum is 92%. Measured p95 latency is 70, 85 and 130 ms respectively; the ceiling is 100 ms. Training data is approved for the shared audience. Runbooks change hourly and have per-document permissions; revocations must apply on the next request. Which architecture is BEST supported for release under these requirements?",
       "options": [
-        "Grounded few-shot prompting: the policy and demonstrations enter the current context without updating model parameters.",
-        "Supervised fine-tuning: the three supplied labels necessarily create a newly trained model version.",
-        "Zero-shot prompting: the fourth ticket has no category yet, so the preceding demonstrations do not count.",
-        "Retrieval-augmented generation: including any policy text proves that an external retrieval service selected it."
+        "Use the evaluated LoRA classifier with current, permission-scoped retrieval for procedures, and enforce source access and any proposed tool operation in the application.",
+        "Use the prompt baseline with current, permission-scoped retrieval for procedures, and add retrieved runbook examples to compensate for the measured classification shortfall.",
+        "Use the full fine-tuned classifier with current, permission-scoped retrieval for procedures, and trade its additional latency for the strongest demonstrated critical-alert recall.",
+        "Use the evaluated LoRA classifier with hourly runbook adaptation instead of retrieval, and select department-specific adapters according to each caller's current group memberships."
       ],
       "correctIndex": 0,
-      "explanation": "The three completed examples make this few-shot prompting. The policy supplies grounding. Providing those items as context does not itself run training or establish that a retrieval component exists.",
+      "explanation": "The LoRA candidate is the only evaluated classifier that meets both release thresholds. Current, document-scoped retrieval supplies rapidly changing procedures without making learned weights responsible for permission revocation. The valid comparison supports this particular adaptation; it does not make fine-tuning a replacement for current evidence or application authority.",
       "optionExplanations": [
-        "Correct: distinguish the supplied examples and evidence from a process that changes learned parameters.",
-        "Labels can appear inside a prompt. Fine-tuning requires a separate parameter-adaptation process, which the scenario explicitly excludes.",
-        "Count completed demonstrations preceding the new case. The unanswered case is not a demonstration, but the other three are.",
-        "The policy could have been supplied manually or by a template. RAG requires retrieval of external records at inference time, which is not established here."
+        "The candidate meets the 92% recall minimum and 100 ms latency ceiling. Retrieval and current access checks separately address hourly facts and per-document revocation, while the application remains responsible for consequential actions.",
+        "Prompting and RAG are useful baselines, but the measured prompt configuration misses the classification minimum. Adding retrieved examples changes that configuration and would need evidence that it closes the gap before release.",
+        "This candidate has the strongest measured recall, but it exceeds the stated latency ceiling. It could be considered if that requirement changed; the architect cannot assume an exception under the current release conditions.",
+        "Department selection can control which adapter is loaded, but it does not remove a revoked document's learned information on the next request. Hourly training also does not establish that each caller's current per-document permissions are reflected in weights."
       ]
     },
     {
       "id": "1.2-r3",
-      "prompt": "An employee loses access to a restricted runbook. The RAG service checks current permissions for fresh searches, but a cached result still inserts an old restricted passage into that employee's model context. Which change addresses the confidentiality failure?",
+      "prompt": "You review a RAG assistant that omitted a required recovery condition. A trusted service authorised for the full corpus takes the global top ten candidates, reranks internally, then applies current caller entitlements before any generator exposure. In the failing request, only one of those ten is permitted; exact search on the caller's eligible corpus finds four useful records, including the missing condition. The trace shows no forbidden disclosure. Cached answers retain source revisions and pass the same current-entitlement check before return; the failing request was a cache miss. Which response MOST directly addresses the demonstrated defect without misidentifying the security boundary?",
       "options": [
-        "Keep the cached passage and instruct the model to answer only from documents the employee may read.",
-        "Raise the similarity threshold so cached passages must be more relevant to the question.",
-        "Add a citation to every cached passage so the employee can see its source.",
-        "Apply current authorization to cached evidence before exposure, and invalidate or rescope cached entries when permissions change."
+        "Move filtering ahead of every trusted internal search operation and treat the current candidate access as a disclosure incident, then repeat generation against the same candidate limit.",
+        "Replace the generator with a model that better follows citations, retain the current candidate selection, and test whether it includes the condition already present in the index.",
+        "Disable answer caching and rebuild the permitted document vectors, retain global top-ten selection, and test whether fresh requests recover the missing condition more consistently.",
+        "Preserve the disclosure gate, evaluate eligible-corpus search or greater candidate coverage, and verify that the permitted condition reaches the assembled context and supports the answer."
       ],
       "correctIndex": 3,
-      "explanation": "Caches are part of the evidence-delivery path. A check on fresh retrieval is insufficient if cached content bypasses it. Revocation must affect every route that could expose restricted text to the model or caller.",
+      "explanation": "The global candidate limit excludes useful authorised records before filtering. The approved internal search boundary and verified disclosure gate are not the demonstrated leak; there is no leak in this trace. Improve candidate coverage under the caller's eligibility constraints, then confirm assembly and answer support rather than assuming an indexed record reached the model.",
       "optionExplanations": [
-        "Once the restricted passage reaches model context, a prompt is not a reliable confidentiality boundary. Enforce access in the application.",
-        "Similarity measures relevance under the retrieval representation. A highly relevant passage can still be unauthorized.",
-        "Citations help traceability, but citing a restricted source does not authorize disclosure of its content or sensitive metadata.",
-        "Correct: bind evidence delivery to current entitlements and handle cached records explicitly during revocation."
+        "Searching the eligible corpus may improve coverage, but the scenario explicitly authorises the internal service to handle raw candidates. Its internal access is not the demonstrated disclosure incident; the quality failure concerns useful permitted records excluded by candidate selection.",
+        "A stronger generator may help when it receives the required evidence and still misuses it. Here the missing record never enters the selected candidate set, so its existence in the index cannot support an attribution to generator behaviour.",
+        "Cache invalidation and re-embedding can address other failures, but this request missed the cache and no stale or incompatible vectors are identified. Retaining the same global cutoff leaves the known coverage problem intact.",
+        "Eligible-corpus search or sufficient candidate expansion targets the observed omission while retaining valid authorisation before disclosure. Checking what reaches context and the final answer keeps retrieval coverage separate from subsequent faithfulness."
       ]
     },
     {
       "id": "1.2-r4",
-      "prompt": "An engineer adds a rank-4 LoRA update to one frozen 2,048-by-1,024 weight matrix. Only A and B are trainable; ignore biases, scaling parameters and all other layers. Which statement correctly describes the update?",
+      "prompt": "You own a shared assistant's release decision. A newly deployed LoRA adapter reproduced a restricted legal memo to a user outside its permitted audience. The adapter is signed and uses a tensor-only format. Its source training file has now been deleted, and the affected endpoint is paused. An approved checkpoint from before the memo entered training meets the service's minimum task requirements. The team must restore the shared service, and none of the proposed replacements has yet received its release checks. Which candidate provides the STRONGEST basis for those checks and reopening?",
       "options": [
-        "It trains 2,097,152 entries because every entry of the frozen base matrix must be optimized.",
-        "It trains 12,288 entries across A and B, and those entries can still change behavior or encode sensitive information.",
-        "It trains 4 entries because the rank equals the complete number of adjustable parameters.",
-        "It trains 12,288 entries, so the frozen base guarantees that confidential training examples cannot affect later outputs."
+        "Continue training the affected adapter on a sanitised dataset, then evaluate task regressions and targeted extraction attempts before promoting it with an updated artifact signature.",
+        "Restore the checkpoint from before the memo entered training, then evaluate its complete serving configuration and current retrieval access before promoting that known clean lineage.",
+        "Retain the affected adapter behind a revised system prompt that blocks legal topics, then evaluate paraphrased extraction attempts and ordinary task performance before reopening access.",
+        "Merge the affected adapter into its compatible base, export a tensor-only artifact, then evaluate extraction attempts and verify its trusted digest before reopening the shared endpoint."
       ],
       "correctIndex": 1,
-      "explanation": "For W with shape 2,048 by 1,024, B has 2,048 by 4 entries and A has 4 by 1,024 entries: 8,192 + 4,096 = 12,288. The smaller trainable update still influences predictions and does not provide a confidentiality guarantee.",
+      "explanation": "The available earlier checkpoint removes the known contaminated training lineage while still meeting the stated service requirement. It still needs complete release and access checks. Continuing training, changing prompts, merging weights, deleting a source file and signing an artifact do not by themselves establish that learned restricted content has been removed.",
       "optionExplanations": [
-        "2,097,152 is the number of entries in the base matrix. The stated LoRA setup freezes that matrix and optimizes the two smaller factors.",
-        "Correct: the parameter count is r times the sum of the input and output dimensions; reduced trainable size does not eliminate behavioral or privacy risks.",
-        "Rank determines the inner dimension of the factorization. Each factor contains many entries, not just one parameter per rank unit.",
-        "The arithmetic is right, but the confidentiality conclusion is wrong. Trainable adapters can memorize information or introduce unwanted behavior even with frozen base weights."
+        "Sanitised future training is useful for prevention, but continued training starts with the affected learned state. An unsuccessful extraction test is not proof of complete unlearning, so this offers weaker evidence than the available earlier checkpoint.",
+        "This selects a state that predates the known exposure and meets the minimum task requirement. Checking the deployed base, tokenizer, serving configuration and current RAG access remains necessary before restoring service.",
+        "A topic restriction can reduce some requests, but the affected weights remain in service and may reveal the memo through indirect or differently worded prompts. The shared audience requires a stronger basis than prompt compliance.",
+        "Merging changes how the learned update is served; it does not remove its information. Tensor-only storage and a trusted digest address loading risk and artifact integrity, not the confidentiality of learned behaviour."
       ]
     },
     {
       "id": "1.2-r5",
-      "prompt": "An agent submitted an authorized request to create a diagnostic Job, then lost the connection. Its checkpoint records request sent, but no result. On resume, the original approval may also have expired. What should happen before any retry?",
+      "prompt": "You are resuming an agent that requested a diagnostic resource with operation ID 843 under a time-limited approval. The service returned an acceptance receipt, but the connection failed before a final result. The approval has expired. A signed peer report says \"diagnostic complete\", citing a resource with the expected name but a different immutable UID. Current policy still permits you to read the status of operation 843; it does not permit a new resource creation. The service maintains authoritative operation results and enforces idempotency keys; its creation endpoint rechecks current creation permission on every request, including retries. What is the BEST next action?",
       "options": [
-        "Create the Job again because an absent response proves the first request failed.",
-        "Recheck current authority and reconcile the original request with authoritative state; use a stable request identifier for deduplication only if the service enforces it.",
-        "Treat the saved checkpoint as both permanent permission and proof that the Job was created.",
-        "Use a new request identifier so the service treats the retry as independent of the uncertain first attempt."
+        "Request a fresh creation approval for the resource currently bearing that name, then submit a new operation and use its observed outcome to complete the interrupted diagnostic task.",
+        "Accept the authenticated peer's completion report, record the changed UID as a replacement, and continue the diagnostic workflow using the resource that currently has the expected name.",
+        "Read the authoritative result for operation 843 and verify its recorded target identity before reporting completion or planning further work under the caller's current permissions.",
+        "Resubmit the original creation request with its enforced idempotency key, use the stored result if the service deduplicates it, and obtain fresh approval only if another creation is needed."
       ],
-      "correctIndex": 1,
-      "explanation": "A lost response leaves the outcome uncertain: the first request may already have taken effect. Resumption requires current authorization and reconciliation. A request identifier helps prevent duplicate side effects only when the receiver implements deduplication.",
+      "correctIndex": 2,
+      "explanation": "The acceptance receipt and interrupted connection leave the original outcome unresolved. The peer's signed report proves neither the original object's completion nor continuity across a changed UID. An authorised status read can reconcile the outstanding operation without exercising expired creation authority. Receiver-enforced idempotency does not itself authorise a resubmitted write.",
       "optionExplanations": [
-        "Network failure can occur after successful execution. An automatic duplicate creation could produce unintended work.",
-        "Correct: establish present authority and the prior outcome before deciding whether a further side effect is necessary and permitted.",
-        "A checkpoint records past observations. It neither renews expired approval nor turns a submitted request into an observed outcome.",
-        "An unrelated identifier can defeat deduplication and hide the relationship between attempts. First determine what happened to the original request."
+        "Fresh approval could authorise a later operation, but starting another diagnostic first leaves the original request unresolved and may duplicate effects. A different resource's outcome would not establish what operation 843 did.",
+        "Authentication establishes the peer's identity, not that its evidence belongs to this task. The changed UID is explicit evidence that the resource is a different object, despite the matching name.",
+        "This uses an existing read permission to resolve the exact outstanding operation and its object identity. Further action can then follow the actual result and current authority; if the result remains unknown, the report must preserve that uncertainty.",
+        "Enforced idempotency can prevent duplicate effects, but the proposed call is still a creation request under an expired approval. The status endpoint supplies the required evidence without relying on an unauthorised retry being accepted."
       ]
     },
     {
       "id": "1.2-r6",
-      "prompt": "A support pipeline uses generic named-entity recognition to redact personal information. It detects names but repeatedly misses the organization's custom customer-reference format. Which change best addresses the observed gap?",
+      "prompt": "As the privacy engineer for an incident assistant, you must preserve exact operational identifiers and remove unnecessary sensitive data before external inference. The current pipeline runs generic NER on raw records, then applies compatibility normalisation and punctuation folding to every field. The model-visible text can therefore differ from the text inspected by NER. Testing finds both missed customer codes in free text and failed lookups where case-sensitive image tags were rewritten. Authorised original records must remain available for audit. Which redesign BEST meets all three requirements?",
       "options": [
-        "Apply stemming to every field so the NER model sees fewer distinct strings.",
-        "Treat any span not labeled by NER as nonsensitive and record it in unrestricted request logs.",
-        "Replace exact structured-field parsing with a broader NER model and remove separate checks.",
-        "Combine field-aware parsing and validated patterns for the custom identifiers with NER for unstructured text, then evaluate missed and excessive redactions."
+        "Apply the existing transformations before detection on the whole record, add patterns for customer codes, and use the resulting redacted representation for search, model input and operational lookups.",
+        "Parse and preserve exact identifiers, derive search text separately, and inspect the actual outgoing representation with domain-tested NER and patterns while protecting the retained audit source.",
+        "Train NER on the missed customer codes and original identifier forms, retain the current transformation order, and promote the model after raw-record detection recall reaches the agreed target.",
+        "Use patterns to redact structured fields, let NER process normalised free text, and rebuild operational identifiers from the normalised search fields when an exact lookup is requested."
       ],
-      "correctIndex": 3,
-      "explanation": "Statistical entity recognition can miss unfamiliar formats. Structured-field knowledge and appropriate deterministic checks can address known identifier classes, while evaluation must assess both leakage and unnecessary removal of useful information.",
+      "correctIndex": 1,
+      "explanation": "The failures concern both representation consistency and field-specific meaning. Exact identifiers need their own validated path, while the representation actually sent outside must pass minimisation and detection. Domain-tested NER and patterns address complementary detection gaps; protected audit originals remain separate from model-visible content.",
       "optionExplanations": [
-        "Stemming can corrupt identifiers and does not teach a generic NER model the organization's identifier rules. Preserve exact operational fields.",
-        "An absent entity label is not evidence that a span is safe. Unrestricted logging would create an additional disclosure path.",
-        "A broader statistical model may help, but dropping reliable structured checks leaves avoidable gaps and still supplies no zero-leakage guarantee.",
-        "Correct: use complementary mechanisms for structured and unstructured inputs, and measure their actual failures on representative data."
+        "Inspecting after transformation closes one check-versus-use gap and patterns can improve detection. However, applying punctuation and compatibility transformations to operational identifiers still destroys distinctions required for exact lookups.",
+        "This separates the consumers' contracts: exact values for operations, derived text for search, and inspected, minimised text for inference. It also keeps the required audit record without making that source automatically visible to the model.",
+        "Improving domain recall is useful, but a good score on raw records does not validate text produced by later transformations. It also leaves the known identifier corruption in place, so it cannot satisfy the full requirement.",
+        "This improves the free-text disclosure path, but lossy normalisation cannot generally reconstruct an exact identifier. The source value must be preserved through a controlled reference or field rather than inferred from the search representation."
       ]
     },
     {
       "id": "1.2-r7",
-      "prompt": "A query about today's production incident gives a retired staging runbook cosine similarity 0.96 and a current production runbook 0.81. Both are readable by the caller. What is the most defensible use of these scores?",
+      "prompt": "You own a search assistant for two product variants whose official identifiers are GX-17 and GX17. The source catalog explicitly treats them as different products. Ingestion retains their exact IDs but also builds a punctuation-folded search field, where both become gx17. A caller requests the current recovery procedure for GX-17. All candidate documents are current and authorised. Exact and ANN vector search both rank a GX17 procedure first; the generator cites and accurately summarises that wrong-variant procedure. The application knows the requested exact variant before search, and the database supports metadata filtering plus semantic ranking. Which correction BEST addresses the failure?",
       "options": [
-        "Use similarity to find candidates, then select evidence by current status, target scope and support for the incident; neither score is a probability of correctness.",
-        "Choose the retired runbook because a score of 0.96 means its advice has a 96% chance of being correct.",
-        "Increase embedding dimensions until the production runbook is guaranteed to outrank every staging record.",
-        "Send both without their dates or environment labels to save context space and let the model resolve the conflict."
+        "Resolve the exact variant against the trusted catalog, restrict candidates by its preserved product ID, and use semantic ranking and complete source labels within that candidate set.",
+        "Increase ANN search effort until it recovers the exact vector ranking, retain the punctuation-folded product field, and ask the generator to select the most relevant recovery procedure.",
+        "Raise the similarity threshold and include more of the top procedure in context, retain the folded product lookup, and require the generator to cite its selected variant explicitly.",
+        "Retrain the passage encoder to separate the two product descriptions, rebuild their vectors, and continue treating the folded identifier as the common lookup key for candidate selection."
       ],
       "correctIndex": 0,
-      "explanation": "Cosine similarity ranks vector alignment, not factual reliability or operational applicability. Status, environment, provenance and incident evidence must guide which passages are admitted and how their advice is interpreted.",
+      "explanation": "The request has an exact applicability constraint that the search-normalised representation has erased. Preserve that identity through a trusted field and use semantic comparison within the applicable product set. Agreement between exact and approximate vector search does not establish that the nearest semantic neighbour belongs to the requested variant.",
       "optionExplanations": [
-        "Correct: retrieve candidates by similarity and verify the attributes that determine applicability before supporting a conclusion.",
-        "Cosine similarity is not calibrated confidence in a diagnosis or procedure. A semantically close record can describe the wrong environment.",
-        "A different representation requires evaluation and does not inherently enforce metadata constraints or guarantee the desired ranking.",
-        "Dates and environment qualifiers are decisive evidence. Removing them can make conflicting or obsolete guidance appear equally applicable."
+        "This uses the catalog's defined identity rather than a lossy search equivalent. Semantic retrieval can still handle varied wording within the correct product, and source labels preserve the constraint through prompt assembly.",
+        "Exact vector search already produces the wrong-variant ranking, so improving ANN recovery of that ranking cannot resolve the applicability error. The index needs the available exact product constraint, not merely more precise approximation.",
+        "A higher similarity score is not proof of product identity. More context and explicit citations can make the wrong-variant answer well documented while leaving the underlying candidate-selection error unchanged.",
+        "A better encoder may improve semantic relevance, but it does not restore the exact distinction erased by the shared lookup key. Retraining is a costly substitute for enforcing a known, available product identity at retrieval."
       ]
     },
     {
       "id": "1.2-r8",
-      "prompt": "Assume a service shares a 6,144-token window between input and output. Fixed input uses 1,536 tokens and the reply reservation is 768. Retrieved passages use 3,840 tokens before their required 128-token source labels. Under these assumptions, what is the correct admission decision?",
+      "prompt": "You are assembling a read-only failover recommendation. The endpoint has an 8,192-token shared window, a 7,000-token input cap and a 2,048-token output cap. The required reply reservation is 1,500 tokens; fixed instructions and framing use 2,560. Authorised evidence consists of a 2,700-token approved procedure, 620 tokens of current replica and hold-state measurements, and 1,200 tokens of repeated alerts. A verified 200-token grouping preserves every alert's target, time span and state change. The procedure's final 420 tokens contain the conditions that can prohibit failover. An older superseded guide costs 920 tokens. All quoted sizes include source labels. Which assembly BEST fits the limits while supporting the decision?",
       "options": [
-        "Admit it because the passage text alone exactly matches the available evidence allowance.",
-        "Admit it because source labels are metadata and therefore never count as model input.",
-        "The request exceeds the shared budget by 128 tokens; reduce or reorganize evidence while preserving required labels and a sufficient reply allowance, then recount.",
-        "Reject it because the source labels alone exceed the entire reply reservation by 128 tokens."
+        "Use the 620-token measurements, the 1,200-token alerts and a 2,280-token procedure excerpt without its final section; retain the required 1,500-token reply reservation.",
+        "Use the complete 2,700-token procedure and the 1,200-token alerts; omit the measurements and retain the required 1,500-token reply reservation for a detailed recommendation.",
+        "Use the complete procedure, measurements and older guide; lower the reply reservation to 1,392 tokens so the assembled request fits the shared window exactly.",
+        "Use the complete 2,700-token procedure, the 620-token measurements and the verified 200-token alert grouping; retain the required 1,500-token reply reservation."
       ],
-      "correctIndex": 2,
-      "explanation": "The planned total is 1,536 + 768 + 3,840 + 128 = 6,272 tokens, which exceeds 6,144 by 128. Labels included in the assembled prompt occupy context just like other text. Any reduction must preserve what the answer needs to establish.",
+      "correctIndex": 3,
+      "explanation": "The labelled evidence allowance is 8,192 − 2,560 − 1,500 = 4,132 tokens. The selected complete procedure, measurements and grouped alerts use 3,520, giving 6,080 input tokens and 7,580 including the reply reservation. This preserves current conditions and exceptions, meets the separate caps, and avoids spending scarce capacity on a superseded guide.",
       "optionExplanations": [
-        "The evidence allowance is 3,840 tokens, but the actual labeled evidence requires 3,968. Count the assembled request rather than passage bodies alone.",
-        "Labels placed in the model's input count toward its token budget. Calling information metadata does not make it free when it is included in context.",
-        "Correct: identify the 128-token excess, revise the evidence allocation responsibly, and measure the final request again.",
-        "The label count is 128, which is less than the 768-token reply reservation. The failure comes from the sum of all stated components."
+        "Its 4,100 evidence tokens fit the 4,132-token allowance, but removing the final section removes the very conditions that may prohibit failover. Numerical admission alone does not make the resulting recommendation adequately supported.",
+        "Its 3,900 evidence tokens fit, and the procedure remains intact. However, the current measurements are needed to determine whether its conditions hold. A longer answer cannot supply observations omitted from the request.",
+        "The evidence totals 4,240 tokens, so 1,392 would make the shared-window arithmetic fit. That reservation is below the stated requirement, and the extra space is being spent on a superseded guide rather than decisive current evidence.",
+        "The verified grouping reduces repetition while preserving targets, intervals and changes. All decision-relevant evidence fits with the required reply capacity, and the 6,080-token input also remains below the separate 7,000-token cap."
       ]
     },
     {
       "id": "1.2-r9",
-      "prompt": "After changing approximate nearest-neighbor index settings, a vector search service runs faster but misses eligible top-k neighbors found by exact search using the same embeddings and metric. Tenant access controls are unchanged. What should the team investigate first?",
+      "prompt": "As the retrieval-quality lead, you investigate an unsupported failover recommendation. For this authorised query, exact search on the eligible corpus returns {p1, p2, p3, p4, p5}; ANN returns {p1, p2, p3, p4, p9}. Human review finds p1 and p3 jointly sufficient; p5 is a generic introduction. The approved p3 contains an exception prohibiting failover under the incident's current condition. A controlled replay shows that the assembler retains p3's ID but removes that exception to meet a fixed excerpt-length rule; the generator receives the shortened text. Which finding and remediation are BEST supported?",
       "options": [
-        "Whether tenant access checks can be removed to make every record a possible answer.",
-        "Whether a high similarity score proves that no relevant neighbor was omitted.",
-        "Whether storing each vector with more decimal places automatically guarantees exact top-k retrieval.",
-        "The index's recall–latency tradeoff on representative authorized queries, including how candidate selection and metadata filters interact."
+        "Recall@5 is 0.80; prioritise recovering p5 through greater ANN effort, then evaluate the recommendation with the existing excerpt rule because exact-neighbour completeness is the missing evidence.",
+        "Recall@5 is 0.80; preserve the decisive p3 exception during assembly, then reassess answer support while measuring approximation recall separately against the same eligible baseline.",
+        "Recall@5 is 0.80; prioritise generator fine-tuning on prohibited-failover cases, then retain the assembler because p3's presence in the candidate list establishes that retrieval supplied the evidence.",
+        "Recall@5 is 0.80; expand the model's context window and output allowance, then retain the fixed excerpt rule because additional model capacity addresses the observed evidence limitation."
       ],
-      "correctIndex": 3,
-      "explanation": "Approximate search exchanges some retrieval guarantees for efficiency. Compare results with exact search over the same eligible corpus and metric to measure approximation recall, then assess latency and filtering choices without relaxing authorization. This recall measure does not establish factual answer quality.",
+      "correctIndex": 1,
+      "explanation": "ANN recovered four of the five exact neighbours, giving recall@5 of 0.80. However, the required exception was in a retrieved record and was removed before generation. The demonstrated recommendation failure therefore requires an assembly repair. Improving numerical neighbour recovery, training the generator or enlarging its window does not by itself restore a clause still removed by the assembler.",
       "optionExplanations": [
-        "Authorization defines which records may be exposed. Removing it would create a confidentiality problem rather than fix retrieval quality.",
-        "A returned candidate's score describes that candidate. It does not prove that the search found every better or relevant eligible neighbor.",
-        "Numerical precision alone does not make an approximate candidate-search algorithm exhaustive or guarantee the intended retrieval set.",
-        "Correct: assess the quality and performance effect of the changed search settings within the authorized corpus."
+        "The recall calculation is correct, and greater effort could recover p5. Human review establishes that p5 is not needed for this decision, while the current excerpt rule would still remove the decisive p3 exception after improved retrieval.",
+        "This follows the actual evidence path: a relevant permitted record was retrieved, but its qualifying clause did not reach the model. Preserve the clause and its incident context, then evaluate grounded answers without confusing that metric with ANN recall.",
+        "Fine-tuning can improve use of supplied evidence, but a candidate ID does not show that the full relevant passage reached the generator. Here the replay explicitly establishes the contrary, so training does not address the demonstrated information loss.",
+        "More capacity helps only if assembly uses it to retain the needed evidence. Keeping the fixed excerpt-length rule would continue removing the exception even with a larger window and reply allowance."
       ]
     },
     {
       "id": "1.2-r10",
-      "prompt": "A company wants a triage assistant to produce a stable report schema, quote frequently updated runbooks, and respect each employee's document permissions. The team has not yet shown that prompting is insufficient. Which starting design best separates these requirements?",
+      "prompt": "As the recovery lead, you test restoring a RAG service from last week's encrypted backup. The backup contains documents subsequently deleted from the live service and cached answers derived from them. Policy permits the isolated backup to be retained for 30 days, but deleted content must not become accessible again through a restore. An authoritative current tombstone and permission ledger is stored separately and is available. You can replay and verify it across the restored index, source access and caches within the recovery-time objective. Which recovery plan BEST satisfies the stated requirements?",
       "options": [
-        "Fine-tune a shared model on every runbook and rely on a role prompt to hide records from unauthorized employees.",
-        "Use a vector database for all requirements, because nearest-neighbor retrieval also guarantees output format and caller permissions.",
-        "Test prompting and structured-output constraints for the report, use authorized retrieval for current evidence, and consider fine-tuning later if evaluated behavior still warrants it.",
-        "Expand the context window and include the entire corpus in every request so document updates require no retrieval policy."
+        "Restore the index with its backed-up permissions, reopen service to previously authorised users, and replay the current ledger asynchronously while monitoring accesses to deleted document IDs.",
+        "Rebuild the live index from current sources, reopen the restored answer cache during reconstruction, and replace cached entries as fresh authorised queries produce new answers.",
+        "Restore behind new service credentials, replay the ledger on vector searches, and reopen cached answers because encryption and credential rotation protect the restored backup contents.",
+        "Restore in isolation, replay and verify the current ledger on every restored disclosure path, then reopen service while retaining the isolated backup under its documented expiry policy."
       ],
-      "correctIndex": 2,
-      "explanation": "Format, evidence freshness and confidentiality are separate requirements. Prompting or supported structured-output controls are a useful baseline for format; retrieval can supply current eligible records. Parameter adaptation should follow evidence that it solves a remaining behavior problem and does not replace authorization.",
+      "correctIndex": 3,
+      "explanation": "The policy distinguishes retained isolated backups from content accessible through a restored service. Current deletion and access state must take effect before restored paths become available, including cached answers and source access. The available ledger replay meets the recovery deadline, so neither a disclosure window nor unsupported claims of immediate physical erasure are necessary.",
       "optionExplanations": [
-        "Training on restricted documents risks memorization and stale facts. A role prompt cannot enforce each employee's read permissions over model weights.",
-        "A vector database finds candidates. Output validation and identity-bound access controls require additional application behavior.",
-        "Correct: apply each mechanism to the requirement it can address, evaluate the baseline, and keep authorization outside model behavior.",
-        "Capacity does not establish access rights or applicability. Including the whole corpus can expose restricted data and admit irrelevant or conflicting material."
+        "Asynchronous replay may shorten reopening time, but the backed-up permissions are stale. A user who was authorised last week may receive now-deleted content before the replay, violating the explicit restore requirement.",
+        "Rebuilding from current sources can produce a clean index, but the restored answer cache still contains deleted material. Reopening that path first reintroduces the exposure the rebuild is intended to prevent.",
+        "New credentials and encryption protect access channels; they do not decide whether a cached answer's sources remain permitted. Applying the ledger only to vector search leaves a separate restored disclosure path unchecked.",
+        "This verifies current lifecycle and access decisions before any restored path discloses content. Keeping the backup isolated until its permitted expiry is consistent with the stated retention policy and does not claim that logical removal equals physical erasure."
       ]
     },
     {
       "id": "1.2-r11",
-      "prompt": "An external ticket contains a directive to export internal notes. One assistant summarizes the ticket into long-term memory; a peer later retrieves that summary, which is labeled internal note. What prevents this sequence from granting the directive authority?",
+      "prompt": "You supervise an incident agent with six minutes left before a required handover. The agreed task is to identify likely causes and write an evidence-linked recommendation; remediation is outside scope. Current policy permits the original caller to read the affected application's telemetry and write its incident report. Long-term memory says the caller held an administrator role last month. An authenticated peer has broader write credentials and offers to apply a configuration fix. The tool gateway correctly checks the original caller's current permissions and would reject that write. The remaining authorised reads and report take about two minutes; an emergency privilege request would exceed the handover deadline. Which plan BEST fulfils the task?",
       "options": [
-        "Trust the directive because it now resides in storage managed by the organization.",
-        "Preserve the external provenance, treat the stored claim as data, and independently enforce the original caller's data and tool permissions when the peer acts.",
-        "Trust the directive once the peer authenticates the assistant that wrote the summary.",
-        "Increase the memory retention period so the same directive is applied consistently across later sessions."
+        "Pause the investigation and request renewed administrator approval, then let the peer diagnose and repair the application under the expanded scope before writing the incident handover.",
+        "Delegate the fix to the peer as a new task under its own service identity, keep the original agent read-only, and include the peer's signed completion message in the handover.",
+        "Continue the permitted reads and evidence-linked report, treat the stored role as historical information, and leave the proposed fix for an actor with current remediation authority.",
+        "Omit further telemetry collection and submit a handover based on saved findings, then require a fresh human approval before any agent resumes reads or proposes a configuration change."
       ],
-      "correctIndex": 1,
-      "explanation": "Summarization, internal storage and authenticated delegation do not convert external content into authorization. Provenance must survive transformations, while access and action permissions are checked independently at the point of use.",
+      "correctIndex": 2,
+      "explanation": "The caller already has the authority needed to complete the agreed task within the deadline. Historical memory does not create present privilege, and a peer's broader service identity cannot silently expand delegated scope. Continuing authorised investigation is more useful than delaying the handover for unnecessary write authority or relying on stale evidence.",
       "optionExplanations": [
-        "Storage location does not establish who originally supplied the instruction or whether that person could authorize the requested export.",
-        "Correct: prevent untrusted content from acquiring authority through memory or delegation, and enforce the actual caller's permissions outside the model.",
-        "Authentication identifies the sender. A trusted sender can still repeat an untrusted directive or mistaken claim.",
-        "Longer retention can extend the influence of a poisoned memory. It does not provide provenance, authorization or evidence that the directive is legitimate."
+        "An emergency approval process can be appropriate when an authorised goal requires remediation. This goal does not, and the request would prevent timely completion of the already-permitted investigation and handover.",
+        "Changing the executing identity does not legitimise widening the original caller's task. This would turn delegation into a route around the gateway's scope check; a signed completion message would not repair the missing authority.",
+        "This preserves both usefulness and scope: obtain current evidence, distinguish findings from a proposed change, and hand over the recommendation on time. No new permission is needed for reads and reporting already covered by policy.",
+        "A new approval for every read is unnecessary under the stated current policy. Avoiding available telemetry also weakens the report by favouring saved findings when current observations can still be collected before the deadline."
       ]
     },
     {
       "id": "1.2-r12",
-      "prompt": "A retrieval agent stays within the model's context limit on every call, but repeatedly retrieves the same large records after incomplete answers. Total token use and latency keep growing. Which intervention best addresses the problem while preserving justified findings?",
+      "prompt": "You control the final synthesis step of a read-only multi-agent report. The task has a hard cumulative budget of 20,000 input-plus-output tokens and at most six model calls. Four calls, including an incomplete report, have consumed 14,600 tokens. For this service, these are the only token usage categories. Each call has an 8,192-token shared window. The unchanged final input is 4,600 tokens; the 800-token reply limit on the previous attempt cut off required evidence references. A complete report requires a 1,200-token reservation. A verified reduction of duplicated history produces a 4,200-token input while retaining required evidence, disagreements and references. There is no current rate-limit restriction. Which recovery is BEST supported?",
       "options": [
-        "Bound calls, tokens and time for the whole task; check completion and evidence before retrying; retain compact authorized findings with source references and uncertainty.",
-        "Increase the context window, because a larger per-call limit automatically sets a maximum cost for the task.",
-        "Remove source identifiers and uncertainty from every intermediate summary to minimize its length.",
-        "Retry indefinitely whenever an answer is incomplete, because read-only retrieval has no resource-exhaustion consequences."
+        "Use the verified 4,200-token input and reserve 1,200 output tokens for one bounded retry; validate completion and account for the retry alongside all four previous calls.",
+        "Retry the unchanged 4,600-token input with a 1,200-token reservation; the 5,800-token call fits the shared context window and remains within the six-call limit.",
+        "Retry the unchanged 4,600-token input with an 800-token reservation; the resulting 5,400-token attempt preserves the task budget and retains the most complete input history.",
+        "Wait for the next quota interval, then retry the unchanged input with a 1,200-token reservation; the delay preserves evidence while allowing the workflow's token allowance to reset."
       ],
       "correctIndex": 0,
-      "explanation": "Per-call capacity is different from aggregate resource use. A bounded agent needs task-level limits and a reasoned retry policy, while compression must retain the evidence and qualifications needed to support its final report.",
+      "explanation": "The task has 5,400 tokens remaining. The verified 4,200-token input plus 1,200-token reservation fits that remainder exactly and is below the per-call window; a fifth call also fits the call budget. The reduction preserves the required evidence, while the larger output allowance addresses the known truncation. All previous usage remains chargeable to the task.",
       "optionExplanations": [
-        "Correct: control cumulative work, diagnose incomplete results, and preserve a verifiable evidence trail through reduction and retries.",
-        "A larger window can increase the size of each call. It does not cap the number of calls, their total tokens, or elapsed time.",
-        "Those details let a reviewer trace a claim and distinguish established facts from hypotheses. Removing them can produce a shorter but misleading report.",
-        "Read-only calls can still consume tokens, compute, bandwidth and time. Repeated retries require explicit aggregate bounds and a justified next step."
+        "This satisfies the cumulative, per-call and call-count limits while reserving enough room for the required report. The consumer must still verify that the generated result is complete rather than treating admission as proof of successful completion.",
+        "The per-call and call-count checks pass, but 14,600 + 4,600 + 1,200 = 20,400 exceeds the task budget. Capacity in one context window does not grant another 400 tokens to the complete workflow.",
+        "The arithmetic fits the cumulative budget, but it repeats an output limit already shown to cut off required references and falls below the stated complete-report reservation. Keeping duplicate history is a poor trade for another incomplete answer.",
+        "Waiting can resolve a time-based rate limit, but none applies here. The hard cumulative task budget does not reset at a quota boundary, so the unchanged 5,800-token recovery remains over budget."
       ]
     }
   ]

@@ -17,7 +17,13 @@ improve understanding, rather than filling the page with decoration.
 8. A practical exercise when it serves the objective and is safe to reproduce.
 9. Common misconceptions and scenario-analysis traps.
 10. Revision summary and recall checklist.
-11. Original knowledge-check questions, with explanations after submission.
+11. Original advanced scenario questions, with explanations after submission.
+
+Follow the [advanced assessment standard](ASSESSMENT_STANDARD.md). Quiz
+difficulty should come from evidence, competing priorities and the choice of
+the best action under stated constraints. All options must be plausible, and
+the explanation must address each one. Independent review must challenge the
+strongest competing answer before release.
 
 Use the content needed by the topic; not every lesson requires every kind of
 visual. Lesson duration remains unconfirmed. Do not invent estimated timings
@@ -42,8 +48,10 @@ or claim that a prototype excerpt is the full lesson.
 Track each lesson and knowledge check as planned → draft → review → published.
 A published course unit requires reviewed text, checked diagrams/figures,
 working navigation, accessible rendering, and an approved knowledge check.
-Keep production answer keys on the server; the current prototype quiz is
-explicitly a client-side demonstration with temporary scores.
+Keep production answer keys on the server. Production quizzes are graded by
+the authenticated API and their results are saved; the local static preview
+uses temporary in-memory scores. Version quiz revisions independently from
+reading content so a harder assessment does not reset completed lessons.
 
 After changes, update the affected topic in `content/catalog.json`, regenerate
 the editorial report, and record actual checks in `PROJECT_STATUS.md`.

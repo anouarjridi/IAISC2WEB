@@ -205,6 +205,53 @@ test('version changes preserve earlier completion and quiz records without count
   assert.equal(saved.value.quizVersions['lesson:1.1.1'][1].attemptCount, 1);
 });
 
+test('a quiz-only release preserves reading completion and history while starting new score summaries', async () => {
+  const first = fixture();
+  await lesson(first.request);
+  const originalAttempt = attempt();
+  const originalResult = await first.request('POST', '/api/progress/attempts', originalAttempt);
+  const before = (await first.request('GET', '/api/progress')).jsonBody;
+  assert.equal(originalResult.jsonBody.score, 2);
+
+  const nextManifest = structuredClone(manifest);
+  nextManifest.courseVersion = '2026-12-10.2';
+  nextManifest.quizzes['lesson:1.1.1'].version = 2;
+  const next = fixture({repository: first.repository, manifest: nextManifest});
+  const released = (await next.request('GET', '/api/progress')).jsonBody;
+  assert.deepEqual(released.lessons['1.1.1'], before.lessons['1.1.1']);
+  assert.equal(released.lessons['1.1.1'].version, nextManifest.topics['1.1.1'].version);
+  assert.equal(released.lessons['1.1.1'].completed, true);
+  assert.equal(released.quizzes['lesson:1.1.1'], undefined);
+
+  const replay = await next.request('POST', '/api/progress/attempts', originalAttempt);
+  assert.deepEqual(replay.jsonBody, originalResult.jsonBody);
+  assert.equal((await next.request('POST', '/api/progress/attempts', attempt())).status, 409);
+  assert.equal((await next.request('GET', '/api/progress')).jsonBody.quizzes['lesson:1.1.1'], undefined);
+
+  const currentResult = await next.request('POST', '/api/progress/attempts', attempt([0, 1], {version: 2}));
+  assert.equal(currentResult.status, 200);
+  assert.equal(currentResult.jsonBody.score, 0);
+  const after = (await next.request('GET', '/api/progress')).jsonBody;
+  assert.deepEqual(after.lessons['1.1.1'], before.lessons['1.1.1']);
+  const summary = after.quizzes['lesson:1.1.1'];
+  assert.equal(summary.version, 2);
+  assert.equal(summary.attemptCount, 1);
+  assert.equal(summary.latest.score, 0);
+  assert.equal(summary.best.score, 0);
+  const history = await next.request('GET', '/api/progress/attempts', undefined,
+    {query: {quizId: 'lesson:1.1.1', limit: '20'}});
+  assert.equal(history.jsonBody.attempts.length, 2);
+  for (const result of [originalResult, currentResult]) {
+    const {feedback, persisted, ...record} = result.jsonBody;
+    assert.deepEqual(history.jsonBody.attempts.find(item => item.version === record.version), record);
+  }
+  const key = principalFromHeaders(headers(), config).learnerKey;
+  const saved = await next.repository.readState(key);
+  assert.deepEqual(Object.keys(saved.value.lessonVersions['1.1.1']), ['1']);
+  assert.equal(saved.value.quizVersions['lesson:1.1.1'][1].best.score, 2);
+  assert.equal(saved.value.quizVersions['lesson:1.1.1'][2].best.score, 0);
+});
+
 test('responses never include database partition metadata and disable caching', async () => {
   const {request} = fixture(); await lesson(request);
   const r = await request('GET', '/api/progress');

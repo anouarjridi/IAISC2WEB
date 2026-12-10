@@ -67,76 +67,77 @@
     "questions": [
       {
         "id": "1.1.4-q1",
-        "prompt": "A standard convolution receives a 32 × 32 RGB image and uses 16 filters of size 3 × 3, stride 1, padding 1, dilation 1, no grouping, and one bias per output channel. Which pair is correct?",
+        "prompt": "A real-time incident classifier must decide after each new event. For evaluation, the team centers a 100-event window on the event being classified, including 49 events that happened afterwards. A bidirectional encoder classifies the entire supplied window. The proposed repair replaces it with a causal decoder but still produces the classification from the final position of the same window. Which review finding is correct?",
         "options": [
-          "Output 32 × 32 × 16; 448 learned parameters.",
-          "Output 32 × 32 × 16; 16,384 learned parameters.",
-          "Output 30 × 30 × 16; 448 learned parameters.",
-          "Output 32 × 32 × 3; 144 learned parameters."
+          "The repair is sufficient because causal masking prevents the final classification position from consulting events that occurred after the event being classified.",
+          "The window must first end at the actual decision point; either architecture can process that already observed context, subject to appropriate evaluation.",
+          "The encoder should be retained only if its attention weights show that the later events contribute little to the classification on most test examples.",
+          "The window can remain centered if incidents are separated between training and test sets, because the resulting independence removes the future-information bias."
         ],
-        "correctIndex": 0,
-        "explanation": "Padding preserves each spatial dimension. Each of the 16 filters has 27 weights across RGB plus one bias: 16 × 28 = 448.",
+        "correctIndex": 1,
+        "explanation": "At the final position of the centered window, a causal decoder can attend to all earlier positions in that supplied window, including events that occurred after the real decision deadline. The input window must reflect what existed at the actual decision time.",
         "optionExplanations": [
-          "Correct: output shape and parameter count follow the stated standard-convolution assumptions.",
-          "16,384 is the number of output activations, not the number of learned parameters.",
-          "A 30 × 30 result would fit the unpadded stride-one case, not padding 1.",
-          "The 16 filters determine 16 output channels; the calculation also omits input-channel weights and biases."
+          "Causal masking uses sequence positions, not the historical deadline of the event being classified. The final position is later than the 49 future events, so the mask still permits them.",
+          "Correct. Ending the window at the decision point repairs the availability boundary. Bidirectional processing of that completed historical window is not itself future leakage, and a causal arrangement can also be evaluated on it.",
+          "Small attention weights are not a validated guarantee of non-use, and the unavailable events should not be supplied at all for a real-time performance estimate.",
+          "Separating incidents addresses dependence across datasets, not future information inside each example. Even an independent incident can include inputs unavailable at its stated decision time."
         ]
       },
       {
         "id": "1.1.4-q2",
-        "prompt": "A streaming event detector carries an LSTM state between requests. A shared worker accidentally reuses that state for another customer. What is the most direct concern?",
+        "prompt": "An engineer estimates storage for a CNN stage processing 48 × 48 inputs with four channels. The stage uses 12 standard 5 × 5 filters, stride 2, padding 2, dilation 1, no grouping, and one bias per output channel. It is followed by 2 × 2 max pooling with stride 2 and no padding. You need the learned parameter count for the stage and the number of activation values after pooling for one input. Which pair is correct?",
         "options": [
-          "The weights are automatically retrained on every request.",
-          "The second customer gains access to the operating-system kernel.",
-          "Runtime state crosses the intended customer boundary and can contaminate predictions.",
-          "The forget gate guarantees that previous customer information was erased."
+          "1,212 learned parameters and 6,912 activation values after pooling.",
+          "1,212 learned parameters and 3,456 activation values after pooling.",
+          "1,212 learned parameters and 1,728 activation values after pooling.",
+          "1,260 learned parameters and 1,728 activation values after pooling."
         ],
         "correctIndex": 2,
-        "explanation": "Recurrent state is application data. Sequence identity, isolation and reset rules must prevent unrelated customers from sharing it.",
+        "explanation": "Convolution produces floor((48 + 2×2 − 5)/2) + 1 = 24 positions per side and learns 12×(5×5×4 + 1) = 1,212 parameters. Pooling yields 12×12×12 = 1,728 activations and adds no learned filter parameters.",
         "optionExplanations": [
-          "Inference-state updates do not necessarily update learned weights.",
-          "The scenario establishes state mixing, not an operating-system privilege escalation.",
-          "Correct: reuse mixes information across customer boundaries and may affect confidentiality and prediction integrity.",
-          "A numerical forget gate is not proof of secure erasure or tenant isolation."
+          "The parameter count is correct, but 24×24×12 = 6,912 is the convolution output before pooling. The requested output is after the spatial dimensions are both halved.",
+          "The parameter count is correct, but dividing the convolution output count by two accounts for only one spatial dimension. This pooling operation divides its spatial area by four.",
+          "Correct. The filters span all four input channels, each has one bias, and ordinary max pooling reduces output dimensions without learning additional weights.",
+          "The activation count is correct, but adding 12×2×2 pooling parameters is incorrect. Ordinary max pooling performs fixed aggregation rather than learning another bank of filters."
         ]
       },
       {
         "id": "1.1.4-q3",
-        "prompt": "A classifier decides at 12:30 using an already observed 12:00–12:30 incident window. Which evaluation input is compatible with that decision deadline?",
+        "prompt": "Two customers send independent event streams through the same pretrained LSTM service. Each stream spans multiple requests; retaining context within that stream is required for validated detection quality. Requests are correctly authenticated and routed, and weights never change. The service reuses a worker's hidden and cell states across requests regardless of customer. One customer's predictions now change depending on which customer used that worker immediately beforehand. Which remediation targets the demonstrated cause?",
         "options": [
-          "A resolution note written at 13:15 because it concerns the same incident.",
-          "A bidirectional representation using only events already observed within the completed window.",
-          "The following hour of telemetry, provided the model uses a causal mask.",
-          "Investigation labels copied into the input to increase measured accuracy."
+          "Train separate weight copies for each customer while retaining the worker's existing state-carrying behavior across requests.",
+          "Reset all recurrent state before every request, including requests that continue the same authorized stream.",
+          "Key recurrent state to the authorized stream identity and reset it at defined boundaries between independent sequences.",
+          "Replace the LSTM with a GRU while preserving request routing, because removing the separate cell state removes the cross-customer dependency."
         ],
-        "correctIndex": 1,
-        "explanation": "Bidirectional processing is compatible with a completed historical window. Leakage concerns information unavailable at the decision time or target information entering the input.",
+        "correctIndex": 2,
+        "explanation": "The hidden and cell states are runtime application data. Reusing them across independent customers creates an unintended information path despite correct request routing and unchanged weights.",
         "optionExplanations": [
-          "That note was unavailable at 12:30 and leaks future information.",
-          "Correct: both directions can be used within evidence already observed by the decision deadline.",
-          "A causal mask does not make later observations available at an earlier real-world decision time.",
-          "Labels belong in the supervised evaluation target, not as leaked answers in the input."
+          "Separate learned weights do not eliminate cross-customer runtime state if the service continues to carry that state across identities. State ownership must be corrected.",
+          "This would remove cross-request state transfer but also discard the within-stream context explicitly required for validated detection quality. State must follow authorized stream boundaries, not every request boundary.",
+          "Correct. Per-stream state ownership preserves useful context within an authorized stream while preventing unrelated sequences from inheriting each other's runtime context.",
+          "A GRU still carries hidden state. Changing recurrent architecture while preserving the shared-state lifecycle retains the demonstrated isolation defect."
         ]
       },
       {
         "id": "1.1.4-q4",
-        "prompt": "A generative assistant attends strongly to an attacker-controlled retrieved document. The developer claims its causal attention mask makes the document safe to use. What should the security reviewer conclude?",
+        "prompt": "A transformer classifier uses standard dense self-attention over completed incident windows. A proposal doubles the number of event positions while holding all other dimensions fixed. Its justification says the longer context will double attention cost and provide a causal explanation whenever one event receives a high attention weight. What should the architecture review conclude?",
         "options": [
-          "A high attention weight authenticates the document.",
-          "The mask prevents cross-tenant retrieval and malicious instructions automatically.",
-          "Attention keys are cryptographic credentials and can establish trust.",
-          "The mask limits position-to-position connections; retrieval access and action authority need separate controls."
+          "Pairwise attention interactions grow fourfold; measure actual system cost, and validate causal claims separately from attention visualizations.",
+          "Pairwise attention interactions grow twofold; measure actual system cost, and validate causal claims separately from attention visualizations.",
+          "Pairwise attention interactions grow fourfold; high attention weights can establish which events caused the decision if positional information is present.",
+          "Pairwise attention interactions stay constant; shared projection weights absorb the added positions, and repeated high attention establishes causal influence."
         ],
-        "correctIndex": 3,
-        "explanation": "Computational masking does not authenticate content, enforce document permissions or grant authority to act. Treat untrusted content as data and control the surrounding system.",
+        "correctIndex": 0,
+        "explanation": "With standard dense attention, doubling n makes n² pairwise interactions four times as large. This is not a universal fourfold runtime prediction, and attention weights alone are not validated causal explanations.",
         "optionExplanations": [
-          "Attention weights describe information mixing, not source authenticity.",
-          "Causal masks control computational connections, not application-level authorisation or prompt-injection handling.",
-          "Attention keys are numerical representations, not cryptographic keys.",
-          "Correct: apply access checks before retrieval and enforce permissions and approvals outside the model."
+          "Correct. The computational interaction count follows the stated attention arrangement; measured end-to-end costs and causal validation remain separate evidence requirements.",
+          "This correctly rejects the causal explanation claim but treats dense pairwise interactions as linear in sequence length. Doubling both query and key positions makes the count fourfold.",
+          "The scaling conclusion is correct, but positional information represents order, not proof of causality. A high mixing weight alone does not establish a causal explanation.",
+          "Projection parameters can be shared while the number of position pairs grows. Stable or repeated attention patterns also do not independently establish causality."
         ]
       }
-    ]
+    ],
+    "version": 2
   }
 }

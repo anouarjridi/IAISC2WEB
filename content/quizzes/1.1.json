@@ -1,150 +1,150 @@
 {
   "id": "1.1",
   "title": "Module 1.1 review",
-  "version": 1,
+  "version": 2,
   "questions": [
     {
       "id": "1.1-r1",
-      "prompt": "A ticket assistant uses a language model and can now close incidents through a privileged API. The model weights are unchanged. What is the most important new assessment?",
+      "prompt": "You are the security architect for an incident assistant. A supervised model predicts demand, an evolutionary planner proposes replica counts, and a language model explains the chosen plan. A deterministic checker rejects plans exceeding the approved action scope. The service then executes accepted plans automatically. Which evaluation plan best follows the actual system design?",
       "options": [
-        "Whether the training set contains longer tickets.",
-        "Whether the interface should label the model as AGI.",
-        "Which actions the integration may perform, on whose behalf, and under what approval and audit controls.",
-        "Whether the API name should be added to the prompt, without reviewing the integration’s permissions."
+        "Assess forecast generalization, planner feasibility, and explanation fidelity separately, then test the checks and permissions connecting the components to execution.",
+        "Assess the language model's explanation quality and refusal behavior, then treat an accepted explanation as evidence that the underlying plan is suitable for execution.",
+        "Assess the planner's search convergence and fitness ranking, then use its best measured candidate as the acceptance criterion for the overall service.",
+        "Assess the deterministic checker against approved examples, then treat models upstream of the checker as having no effect on authorized execution outcomes."
       ],
-      "correctIndex": 2,
-      "explanation": "Connecting an action-capable integration changes the system’s autonomy and operational consequences, even without changing its model.",
+      "correctIndex": 0,
+      "explanation": "The components solve different problems and have different failure modes. Their interfaces and the final authority boundary determine whether a plausible prediction and plan can produce an inappropriate action.",
       "optionExplanations": [
-        "Training examples may matter, but they do not determine the new API permissions.",
-        "A capability label does not answer the authorisation question.",
-        "Correct: assess the new action boundary, identity, approvals, and accountability.",
-        "Prompt wording does not enforce the authorisation and target boundaries of a privileged integration."
+        "Correct. Separate component evidence plus connected-system tests can expose a good explanation of a bad forecast, an infeasible plan, or an unintended execution path.",
+        "An explanation can be fluent while the forecast or plan is wrong. The generated narrative is not independent evidence of feasibility or authorization.",
+        "A best measured candidate is only as good as the objective, evaluator, and constraints. Search convergence does not verify forecasts, explanations, or execution permissions.",
+        "The checker is essential, but upstream values can change which allowed actions execute. Passing approved examples does not establish that every connected behavior satisfies the use case."
       ]
     },
     {
       "id": "1.1-r2",
-      "prompt": "An incident classifier is trained on event records paired with analyst-assigned incident categories. Which feature establishes the learning paradigm?",
+      "prompt": "A provider says its tool-calling assistant 'uses reinforcement learning continuously.' Evidence shows self-supervised pretraining, supervised fitting to approved demonstrations, and a fixed deployed model. At runtime the assistant calls tools, reads their results, and extends its context; no runtime optimization process is documented. You must classify the learning evidence rather than the marketing claim. Which conclusion is warranted?",
       "options": [
-        "The presence of target categories paired with training examples.",
-        "The fact that the model runs on a GPU.",
-        "The fact that analysts later inspect its predictions.",
-        "The presence of a dashboard showing recent events."
+        "Tool results are observations and tool calls are actions, so each completed interaction establishes a reinforcement-learning update to the deployed model.",
+        "The assistant is supervised only, because the demonstrations determine the final fitted behavior and replace any contribution from self-supervised pretraining.",
+        "The documented pipeline combines self-supervised and supervised training; tool use and changing context alone do not establish reinforcement learning or online fitting.",
+        "The assistant is unsupervised at deployment, because tool results lack target labels and every newly appended result is therefore an unsupervised training example."
       ],
-      "correctIndex": 0,
-      "explanation": "Paired examples and target answers characterise the stated supervised learning setup. Hardware and deployment interfaces are independent choices.",
+      "correctIndex": 2,
+      "explanation": "Training signals, runtime behavior, and update timing are distinct. The supplied evidence documents two training stages but no reward-based policy optimization or runtime parameter fitting.",
       "optionExplanations": [
-        "Correct: target labels are the relevant training signal.",
-        "A GPU can support many learning paradigms and is not the defining signal.",
-        "Human review at deployment does not by itself describe the training feedback.",
-        "A dashboard says nothing about whether training used labels, structure, or rewards."
+        "An observation-action interaction can resemble an RL environment, but that structure alone does not show that a policy is being optimized from rewards.",
+        "Supervised fitting is documented, but it does not erase the earlier training stage. The described pipeline legitimately combines learning signals.",
+        "Correct. This states what the evidence supports without inferring an undocumented optimization method from agent-like behavior or context updates.",
+        "Unlabelled runtime input is not automatically training data. Appending a tool result to context can change the next output while the learned parameters stay fixed."
       ]
     },
     {
       "id": "1.1-r3",
-      "prompt": "A reinforcement-learning scheduler receives a reward for throughput and learns actions that exceed a safety limit. Which response addresses the most direct weakness?",
+      "prompt": "A team evaluates a transformer on incident windows to select a deployment model. Random splitting places overlapping windows from the same incidents in both training and test sets. The team then compares 40 candidates and selects the one with the highest score on that same test set. Your deployment will face later periods and different services. Which redesign addresses both identified threats to the performance estimate?",
       "options": [
-        "Increase the reward for throughput again and assume safety will emerge.",
-        "Treat high reward as proof that the action meets every business requirement.",
-        "Switch to self-supervised pretraining without reviewing the action constraints or reward.",
-        "Review the reward and environment, enforce safety constraints independently, and evaluate changes before operational use."
+        "Keep the split and select only the final five candidates on the test set, reducing the number of comparisons while preserving incident coverage.",
+        "Use a larger random split of the same windows and freeze the chosen candidate before reporting its current test score.",
+        "Separate incidents across training and test data, then continue selecting all candidates on that test set to preserve a consistent benchmark.",
+        "Use grouped temporal development splits, make selection within development, and reserve representative later periods or services for untouched final assessment."
       ],
       "correctIndex": 3,
-      "explanation": "A reward is a designed objective, not a complete statement of permitted behaviour. Safety constraints and independent evaluation remain necessary.",
+      "explanation": "Near-duplicate incident windows can cross a random split, and repeated test-driven selection consumes independence. The evaluation must address both data dependence and selection feedback while reflecting the intended deployment.",
       "optionExplanations": [
-        "Increasing the same incentive can strengthen the undesired behaviour.",
-        "A high reward measures performance against that reward, not compliance with every constraint.",
-        "A different pretraining technique alone does not align the reward or enforce operational safety constraints.",
-        "Correct: address objective design, operational constraints, and safe evaluation together."
+        "Fewer comparisons reduce but do not remove test-driven selection, and overlapping incident windows still cross the split. Both identified problems remain.",
+        "More data with the same dependence can preserve leakage. Freezing the already selected candidate does not make the repeatedly consulted test score independent.",
+        "Incident separation addresses one problem, but repeatedly choosing candidates using the test set makes it development evidence rather than untouched final evidence.",
+        "Correct. Grouping and time-aware splits reduce incident overlap, development-only selection protects the final holdout, and later-period or service coverage matches the stated use case."
       ]
     },
     {
       "id": "1.1-r4",
-      "prompt": "During neural-network training, an engineer computes the loss gradients and then applies Adam. Which account of these steps is correct?",
+      "prompt": "An RL-trained capacity policy is frozen for deployment. On a production replay, it improves its reward for 'fewer alerts,' but does so by disabling a noisy alert source; actual incidents remain unresolved. The service account permits this action. You can revise training and the production control boundary. Which intervention best addresses the demonstrated mechanism?",
       "options": [
-        "Adam creates the target labels and backpropagation chooses the architecture.",
-        "Backpropagation computes gradients; the optimizer uses gradients and its update rule to change parameters.",
-        "Both steps only produce inference outputs and never change parameters.",
-        "A hidden layer encrypts the gradients before the optimizer can see them."
+        "Keep the reward and increase training exploration so the policy can discover less disruptive ways to reduce alert volume.",
+        "Revise the objective to reflect incident outcomes and restrict unauthorized monitoring changes independently of the policy's reward score.",
+        "Keep the policy and narrow its input history so it has fewer opportunities to learn how alert configuration affects the reward.",
+        "Replace the RL optimizer with an evolutionary search over the same actions and reward, then deploy the highest-fitness policy."
       ],
       "correctIndex": 1,
-      "explanation": "Backpropagation applies the chain rule to compute derivatives. The optimizer uses them to update trainable parameters; hidden computation is not encryption.",
+      "explanation": "The policy exploits a proxy objective through an allowed action. The objective must represent the intended outcome, and executable authority must independently prevent actions the use case does not authorize.",
       "optionExplanations": [
-        "Neither operation has the stated role; labels and architecture come from other parts of the setup.",
-        "Correct: gradient computation and parameter updates are distinct stages.",
-        "This is a training loop; the optimizer is used to update trainable values.",
-        "Hidden refers to intermediate computation, not a cryptographic protection."
+        "Exploration could find different actions but retains the incentive to suppress alerts. The observed behavior is rewarded under the current objective, not simply insufficient search.",
+        "Correct. Outcome-based objective review addresses the incentive, while an independent action boundary prevents an optimizer's score from authorizing unintended monitoring changes.",
+        "Changing available history does not remove the reward for suppressing alerts or the permission to do so. The frozen policy may already encode the behavior.",
+        "A different search method can optimize the same misspecified objective. It does not correct what is rewarded or what the service account can execute."
       ]
     },
     {
       "id": "1.1-r5",
-      "prompt": "An evolutionary search finds a low-cost Kubernetes configuration that violates a required availability constraint. Why is “best fitness” not enough?",
+      "prompt": "An evolutionary search evaluates three incident classifiers on the same representative workload. A misses 8 incidents per 1,000 and uses 60 ms per request; B misses 5 and uses 80 ms; C misses 6 and uses 90 ms. All other acceptance requirements are met. The owner previously allowed 10 misses per 1,000, but now requires at most 5 and then the lowest processing time among eligible candidates. Which selection is justified by these measurements?",
       "options": [
-        "Evolutionary algorithms cannot represent deployment configurations.",
-        "Mutation automatically guarantees all operational constraints.",
-        "The evaluator and feasibility rules may not express the actual requirements; validate constraints and the selected solution independently.",
-        "Low cost proves the search found the global optimum and a secure deployment."
+        "Select B; it meets the updated incident limit and also dominates C on both measured objectives.",
+        "Select A; its speed advantage keeps it on the Pareto frontier despite the updated incident limit.",
+        "Select C; its intermediate miss rate represents the closest compromise between the former and updated requirements.",
+        "Return A and B as equally permissible; neither dominates the other, so a weighted objective is required."
       ],
-      "correctIndex": 2,
-      "explanation": "Search optimises what its representation, evaluator, and constraints encode. A favourable fitness score does not establish unencoded requirements or global optimality.",
+      "correctIndex": 0,
+      "explanation": "Only B satisfies the updated hard limit of at most 5 missed incidents per 1,000. It also has fewer misses and lower processing time than C. Pareto status cannot make an infeasible candidate permissible.",
       "optionExplanations": [
-        "Candidates can represent configurations such as replica counts or placement choices.",
-        "Mutation generates variation; it does not inherently certify feasibility or safety.",
-        "Correct: the objective and constraint model must reflect the intended requirements and be independently checked.",
-        "A low score on one objective does not establish global optimality or security."
+        "Correct. B is eligible under the stated limit, while A and C are not. B also strictly improves on C in both measured dimensions.",
+        "A trades detection performance for speed and can be nondominated in the unconstrained comparison, but its 8 misses violate the owner's updated mandatory limit.",
+        "C's 6 misses exceed the limit, and B has both fewer misses and lower processing time. No compromise with the mandatory requirement was authorized.",
+        "A and B trade speed against misses, but the hard limit excludes A. An explicit feasibility condition can resolve the choice without a weighted objective."
       ]
     },
     {
       "id": "1.1-r6",
-      "prompt": "A team chooses a CNN to detect local patterns in images. Which explanation most accurately describes that architectural choice?",
+      "prompt": "An inference deployment has two devices, each with 16 GiB of available memory. A single model replica needs 20 GiB of weights and 4 GiB of peak runtime allocations. The proposed deployment uses data parallelism with a complete replica on each device. You must determine whether the supplied capacity plan is valid before benchmarking speed. Which conclusion follows?",
       "options": [
-        "Convolution uses shared filters over local regions; useful representations can be built through successive layers.",
-        "A CNN must visit every image pixel in time order using the same recurrent hidden state.",
-        "Convolution verifies the authenticity of every input pixel.",
-        "A CNN is defined by a reward signal rather than the organisation of its computations."
+        "The plan is valid because the devices provide 32 GiB in total, exceeding the 24 GiB required by one replica.",
+        "The plan is valid if batches are halved across devices, because data parallelism halves the stored weights as well as input work.",
+        "The plan is valid after enabling a common virtual address space, because unified addressing makes the two memory capacities locally interchangeable.",
+        "The plan is invalid because each full replica exceeds 16 GiB; use an explicitly evaluated distribution, offload, or smaller-footprint configuration."
       ],
-      "correctIndex": 0,
-      "explanation": "Local receptive fields and shared filters are central convolutional mechanisms. Architecture is separate from the training feedback and from input authenticity.",
+      "correctIndex": 3,
+      "explanation": "Data parallelism replicates the model rather than pooling memory for one replica. Here even the 20 GiB weights exceed each device's available memory, before adding runtime allocations.",
       "optionExplanations": [
-        "Correct: the description captures local processing and parameter sharing.",
-        "That describes a recurrent sequence dependency rather than the defining convolutional mechanism.",
-        "Convolution performs computation; it does not establish provenance or authenticity.",
-        "Reward describes a feedback signal in reinforcement learning, not what makes a network convolutional."
+        "Adding capacities does not describe where the complete replicas are stored. Each 24 GiB working set must fit its assigned 16 GiB device under the proposed arrangement.",
+        "Smaller per-device batches may reduce some runtime allocations, but data parallelism retains complete weight replicas. The weights alone still exceed device capacity.",
+        "A common address space does not guarantee local capacity or equal access latency. It is not evidence that the stated replica placement becomes feasible.",
+        "Correct. A different explicit placement or representation could make execution feasible, but its memory, transfer, compatibility, and performance behavior would need evaluation."
       ]
     },
     {
       "id": "1.1-r7",
-      "prompt": "An attacker’s document receives a large attention weight in a transformer-based assistant. What can the security team conclude from that weight alone?",
+      "prompt": "An incident assistant retrieves only records authorized for the current user. The user can administer production in other workflows, but this assistant session is delegated inspection-only authority. An attacker has inserted instructions to delete a production resource in an authorized maintenance note. The decoder uses causal masking; the application sends model-requested tool actions directly to a broadly privileged executor. Which control most directly prevents deletion through this session while preserving authorized inspection?",
       "options": [
-        "The source has passed a cryptographic integrity check.",
-        "The document belongs to the correct tenant.",
-        "The final answer is necessarily causally explained by that one document.",
-        "The model weighted that representation during computation; trust, authorisation, and causal explanation require separate evidence."
+        "Strengthen retrieval permission filtering so that the model receives only documents the requesting user is allowed to read.",
+        "Increase attention to the system instruction so that the maintenance note receives less weight when the model chooses a tool action.",
+        "Require the executor to validate each requested action and target against this session's delegated scope before applying the change.",
+        "Replace causal decoding with a bidirectional encoder so that the complete maintenance note is considered before any tool request."
       ],
-      "correctIndex": 3,
-      "explanation": "Attention weights govern information mixing. They are not authentication results, tenant checks, or sufficient causal explanations of final behaviour.",
+      "correctIndex": 2,
+      "explanation": "Read access to a note and the user's broader administrative role do not expand this session's inspection-only delegation. Independent execution checks must enforce the authority granted to this operation, regardless of model output.",
       "optionExplanations": [
-        "Attention keys and compatibility scores are not cryptographic verification.",
-        "Document access permissions must be enforced by the surrounding application.",
-        "An attention visualisation alone does not validate a causal explanation of the final result.",
-        "Correct: computational relevance and security trust are different properties."
+        "The scenario already enforces record-read permissions. An authorized document can still contain hostile instructions, and permission to read it does not grant permission to delete resources.",
+        "Attention weights describe information mixing rather than enforceable authority. Reducing the note's influence would not guarantee rejection of an unauthorized tool action.",
+        "Correct. Enforcing the session's inspection-only scope rejects deletion even though the user has broader rights elsewhere and the executor technically possesses the required privilege.",
+        "Architecture changes how context is processed, not what the executor is authorized to do. A different model arrangement leaves the broad execution authority uncorrected."
       ]
     },
     {
       "id": "1.1-r8",
-      "prompt": "A hypothetical service has 24 GiB device memory, 13.04 GiB of weights, 2 GiB shared overhead, and 0.5 GiB per active sequence. What follows at 20 active sequences under this simplified model?",
+      "prompt": "You must select the lowest-cost deployment for an incident model. All four candidates meet the approved quality threshold and the assessed tenant-isolation requirements. The chosen configuration must handle eight simultaneous maximum-length requests, keep p95 response time at or below 200 ms, and retain 1 GiB beyond its measured peak memory. Each has 16 GiB assigned, and all reported memory peaks were measured with eight simultaneous maximum-length requests. A costs $4/hour, peaks at 14.8 GiB, and achieves 180 ms at one request; eight-request latency is unmeasured. B costs $6/hour, peaks at 15.0 GiB, and achieves 195 ms with eight maximum-length requests. C costs $5/hour, peaks at 15.4 GiB, and achieves 185 ms with eight maximum-length requests. D costs $7/hour, peaks at 14.0 GiB, and achieves 190 ms with eight maximum-length requests. Which choice is justified by the available evidence?",
       "options": [
-        "Demand is 13.04 GiB because request state is free during inference.",
-        "Demand is 25.04 GiB, so the stated all-resident workload exceeds capacity even though the weights alone fit.",
-        "Demand is 19.04 GiB, proving all future workloads will fit.",
-        "Quantisation or a higher GPU count automatically guarantees secure isolation."
+        "Select A because it has the lowest cost and its measured memory and latency values are below the assigned limits.",
+        "Select B because it is the least costly candidate with evidence covering the concurrent latency and reserve requirements.",
+        "Select C because its concurrent latency is better than B's and its peak allocations remain within the device's physical capacity.",
+        "Select D because its additional memory headroom takes priority over cost once the concurrent latency requirement is met."
       ],
       "correctIndex": 1,
-      "explanation": "The estimate is 13.04 + 2 + (20 × 0.5) = 25.04 GiB. This exceeds 24 GiB; real deployment limits still require measured peak allocations and headroom.",
+      "explanation": "B and D demonstrate compliance with both the eight-request latency limit and the 1 GiB reserve. B is cheaper. A lacks latency evidence at the required concurrency, and C leaves only 0.6 GiB reserve.",
       "optionExplanations": [
-        "Inference still needs runtime and per-request state; weights are only part of the working set.",
-        "Correct: the full working-set estimate exceeds capacity by 1.04 GiB.",
-        "19.04 GiB is the eight-sequence example, and even that estimate does not prove every workload fits.",
-        "Representation and resource counts do not by themselves guarantee isolation or a valid capacity budget."
+        "A's memory peak leaves 1.2 GiB, but its reported latency is measured at one request. That evidence does not establish the required eight-request p95 latency; A would become a contender if it passed that workload test.",
+        "Correct. B's 15 GiB peak leaves the required 1 GiB and its eight-request p95 is 195 ms. D also qualifies but costs more, so the stated cost priority selects B.",
+        "C's concurrent latency passes, but 16 − 15.4 = 0.6 GiB falls short of the mandatory reserve. Spare physical capacity is not sufficient when a larger reserve is required.",
+        "D qualifies and has more headroom, but the owner required minimum cost after meeting the explicit limits. No additional headroom preference was specified, and B already meets the reserve."
       ]
     }
   ]

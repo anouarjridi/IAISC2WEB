@@ -63,77 +63,78 @@
     "Validate completion and required fields; count retries and keep execution authorisation independent."
   ],
   "quiz": {
+    "version": 2,
     "questions": [
       {
         "id": "1.2.8-q1",
-        "prompt": "A shared window has 4096 tokens. Fixed input uses 1184 and output reservation is 512. Raw evidence uses 2680. Which admission decision is correct?",
+        "prompt": "A platform engineer must admit a diagnostic request under three endpoint constraints: an 8,192-token shared window, a 6,500-token input cap and a 1,200-token output cap. The complete measured input is 6,700 tokens. Tests show the required response needs an output reservation of at least 900 tokens. Each proposed input reduction below preserves decisive evidence, and all counts include framing. Which adjustment is the ONLY one that meets every stated constraint?",
         "options": [
-          "Admit it because evidence alone is below 4096.",
-          "Admit it by ignoring message framing.",
-          "Reduce or split evidence: only 2400 tokens remain, so raw evidence exceeds the allowance by 280.",
-          "Reserve zero output tokens and request a full report."
+          "Keep 6,700 input tokens and reserve 900 output tokens, producing a combined allocation of 7,600 tokens.",
+          "Reduce input by 150 tokens and reserve 1,100 output tokens, producing a combined allocation of 7,650 tokens.",
+          "Reduce input by 400 tokens and reserve 800 output tokens, producing a combined allocation of 7,100 tokens.",
+          "Reduce input by 200 tokens and reserve 1,000 output tokens, producing a combined allocation of 7,500 tokens."
         ],
-        "correctIndex": 2,
-        "explanation": "All allocations count under the stated shared-window assumption. The evidence allowance is 4096−1184−512=2400.",
+        "correctIndex": 3,
+        "explanation": "The successful request has 6,500 input tokens and reserves 1,000 output tokens: input meets its cap, output lies between the required 900 and permitted 1,200, and the combined 7,500 fits the shared window. Passing the shared-window calculation alone is insufficient.",
         "optionExplanations": [
-          "Evidence is only part of the complete request.",
-          "Framing must be counted according to the endpoint rules.",
-          "Correct: 2680−2400=280 tokens must be addressed without losing decisive evidence.",
-          "A useful report requires output capacity; zero reservation does not satisfy the task."
+          "7,600 fits the shared window and 900 meets the response requirement, but 6,700 exceeds the separate 6,500-token input cap. Reducing output cannot repair that violation.",
+          "The combined 7,650 and output reservation are acceptable, but input remains 6,550: still 50 tokens over its separate cap.",
+          "Input falls to 6,300 and the combined allocation fits, but 800 is below the stated minimum output reservation for the required response. A technically small request does not meet the task contract.",
+          "Correct: 6,700 − 200 = 6,500; 6,500 + 1,000 = 7,500. All capacity constraints and the response requirement are satisfied."
         ]
       },
       {
         "id": "1.2.8-q2",
-        "prompt": "A quota permits 10 requests and 6000 actual input-plus-output tokens per minute. Four requests each use 1800 input and 200 output tokens. What happens under this stated accounting rule?",
+        "prompt": "A read-only reporting task has a hard cumulative budget of 5,600 actual input-plus-output tokens, including failed attempts. Its provider allows 10 requests and 6,000 such tokens per minute. In the current minute, three unsuccessful attempts used 1,800, 1,900 and 1,800 tokens. A complete retry requires 1,100 input and 400 output tokens; no further reduction meets the report requirements. What should the orchestrator do NEXT under the existing budget?",
         "options": [
-          "Both quotas are respected because four is below ten.",
-          "The token quota is exceeded even though the request-count quota is respected.",
-          "Only output tokens count, so total usage is 800.",
-          "A larger context window automatically increases the per-minute quota."
+          "Stop automatic retries and report the incomplete task, since waiting for a new minute will not replenish the task’s remaining 100 tokens.",
+          "Queue the 1,500-token retry for the next minute, since a fresh provider allowance resolves the limiting resource constraint.",
+          "Retry now with a 100-token output cap, since the fourth request remains below the request-count allowance and limits additional output.",
+          "Retry through a discounted cache path, since reducing the billed price of repeated input creates room in the cumulative token budget."
         ],
-        "correctIndex": 1,
-        "explanation": "The four requests use 8000 tokens. Per-call context capacity, request count and token rate are independent constraints.",
+        "correctIndex": 0,
+        "explanation": "Usage is 1,800 + 1,900 + 1,800 = 5,500 tokens. Only 100 remain in the task budget and 500 in the current minute’s token allowance. The required 1,500-token retry exceeds both. A minute reset addresses the rate limit but not the hard task budget; an explicitly changed task budget would be a separate decision.",
         "optionExplanations": [
-          "The request count passes, but the token total exceeds 6000.",
-          "Correct: 4×(1800+200)=8000 tokens.",
-          "The scenario explicitly counts both input and output.",
-          "Context capacity does not automatically change a rate-limit allocation."
+          "Correct: the task’s cumulative limit remains binding after the rate window resets. Record every attempt and return an incomplete outcome rather than automatically exceeding the authorised resource budget.",
+          "Waiting would restore the provider’s per-minute allowance, but the task would still have only 100 tokens remaining. The complete retry would take cumulative usage to 7,000.",
+          "Request count is not the binding limit. Even 1,100 input plus 100 output would exceed the remaining task and minute allowances, and 100 output tokens cannot meet the stated report requirement.",
+          "The budget is explicitly measured in actual tokens, not price. A billing discount does not erase the tokens already consumed or supply the required additional task allowance."
         ]
       },
       {
         "id": "1.2.8-q3",
-        "prompt": "Eleven readiness observations report HTTP 503; the last reports HTTP 200 for the same Pod UID. Which compression preserves the evidence?",
+        "prompt": "An incident analyst must compress readiness observations while preserving resource identity, transitions and uncertainty. Between 09:00 and 09:11, Pod UID U1 reports eleven HTTP 503 observations; at 09:12 it reports HTTP 200. At 09:13 the same Pod name belongs to a replacement, UID U2, which reports HTTP 503. There are no Pod-condition or container-restart records. Each proposed summary fits the token limit and retains source references. Which summary is BEST supported?",
         "options": [
-          "Summarise all twelve as failures to save tokens.",
-          "Drop the UID because the status codes carry the diagnosis.",
-          "Group the eleven matching failures and retain the successful observation separately with times and source references.",
-          "Report that the container restarted and recovered."
+          "For the shared Pod name, record twelve HTTP 503 observations and one HTTP 200; describe the successful probe as recovery followed by a relapse.",
+          "For current UID U2, record the latest HTTP 503 and omit U1’s observations; describe the earlier HTTP 200 as irrelevant to the replacement history.",
+          "For U1, group eleven HTTP 503 observations and retain the later HTTP 200 separately; record U2’s HTTP 503 separately and leave recovery and restart unproven.",
+          "For U1, group eleven HTTP 503 observations and retain the later HTTP 200 separately; describe U2’s HTTP 503 as a container restart that failed to restore readiness."
         ],
         "correctIndex": 2,
-        "explanation": "Grouping equivalent observations is useful, but a status transition must remain visible. Further Pod-condition evidence is needed before declaring recovery.",
+        "explanation": "The summary must retain the successful observation without merging two resource identities. U1’s HTTP 200 is a probe result, not proof of the current U2 state or complete recovery. A new Pod UID establishes a replacement, not a container restart within that Pod. The available observations do not support either broader conclusion.",
         "optionExplanations": [
-          "This erases a material transition and states a false count.",
-          "Identity is necessary to associate observations with the correct resource.",
-          "Correct: preserve the change, identity, timing and provenance.",
-          "Readiness observations alone establish neither restart nor complete recovery."
+          "The counts are numerically correct across both UIDs, but grouping by name obscures replacement. Calling the HTTP 200 recovery and U2’s failure a relapse overstates what a single probe and different identity establish.",
+          "This describes the latest observation but drops a material transition in the requested history. U1’s observations can be retained as a separate group without attributing them to U2.",
+          "Correct: this compresses repeated observations while preserving the success transition, the UID boundary and the limits of the evidence. It does not promote probe observations into unsupported lifecycle claims.",
+          "The grouping is sound, but the conclusion is not. A replacement UID does not establish a container restart, and no restart records are available to support that interpretation."
         ]
       },
       {
         "id": "1.2.8-q4",
-        "prompt": "A model response hits its length limit halfway through a required JSON array of evidence references. What should the application do?",
+        "prompt": "An assistant is authorised to restart one specified service through a tool gateway. The gateway returns a request ID, but the workflow has not yet checked whether execution completed. The model’s final report then hits its output limit midway through a required evidence array. Retrying the whole workflow can issue another restart; duplicate execution is not automatically suppressed. Which response should the orchestrator take FIRST?",
         "options": [
-          "Execute the proposed action using the fields received so far.",
-          "Treat the response as complete because its total token use was capped.",
-          "Silently repair missing references by guessing likely IDs.",
-          "Reject the incomplete result, use bounded recovery if appropriate, and record usage for every attempt."
+          "Reject the partial report and reconcile the existing request’s execution state before deciding whether any action retry is needed.",
+          "Reject the partial report and retry the full workflow with a larger output reservation, recording both attempts against the resource budget.",
+          "Regenerate only the report and mark the restart complete from the returned request ID, since the original action was authorised.",
+          "Close the incomplete array and accept the populated fields, then defer execution-state verification to the next scheduled health check."
         ],
-        "correctIndex": 3,
-        "explanation": "A resource cap does not establish a complete valid result. The consumer must verify completion and required content before relying on it.",
+        "correctIndex": 0,
+        "explanation": "The report is incomplete, and the action’s outcome is unknown. First reject the incomplete result and consult authoritative execution state for the existing request. Any later action retry needs duplicate-prevention or action-state controls; a report-generation failure alone is not grounds to repeat a consequential action.",
         "optionExplanations": [
-          "Partial generation is insufficient for a consequential action; independent authorisation is also required.",
-          "Length control limits volume, not completeness or correctness.",
-          "Invented references destroy auditability.",
-          "Correct: validate completion, recover deliberately and account for retries."
+          "Correct: this separates report completeness from action state and resolves the uncertainty that makes a repeated restart unsafe. Recovery can then be bounded and account for all attempts.",
+          "A larger output allowance and complete accounting can help a read-only generation retry, but here the full workflow can repeat a consequential action whose outcome is unknown.",
+          "Regenerating only the report avoids another tool call, but a request ID is not evidence that execution completed. Authorisation to act also does not prove that the action succeeded.",
+          "Syntactic repair does not restore missing evidence or establish execution state. Accepting the partial result would rely on information that the workflow has not obtained."
         ]
       }
     ]

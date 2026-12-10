@@ -15,6 +15,9 @@ been resolved.
 - Preserve the LaTeX book; keep web development in `anouarjridi/IAISC2WEB`.
 - Include editable diagrams and useful figures with titles, captions, text
   explanations and sources where external; see `docs/LESSON_TEMPLATE.md`.
+- Original advanced quizzes should demand CCSP/CISSP-like judgment, with
+  credible alternatives and rationales for every option. Follow
+  `docs/ASSESSMENT_STANDARD.md`; official difficulty equivalence is not measured.
 
 ## Delivery ledger
 
@@ -29,6 +32,7 @@ been resolved.
 | Entra sign-in and role enforcement | Owner sign-in confirmed | Owner confirmed course display after login on 2026-12-10; assignment required and anonymous protection verified; unassigned/external-user tests remain unperformed |
 | Persistent learner progression | Owner-confirmed save/reload | `helpme@jridi.org` confirmed lesson 1.1.1 completion persisted after reload on 2026-12-10; cross-device check remains unperformed |
 | Production quiz scoring | Owner-confirmed saved score | Owner submitted the lesson quiz and confirmed the score persisted after reload; production browser JSON omits answer material |
+| Advanced assessment revision | Deployed; signed-in transition check pending | All 76 questions rewritten and independently reviewed; version 2 preserves reading and earlier attempts; see `docs/ASSESSMENT_REVIEW.md` |
 | Convert module 1.1 | Available for review | Five complete lessons, ten editable SVG figures, 20 lesson questions and eight module review questions |
 | Convert module 1.2 | Available for review | Nine lessons, eighteen SVG figures, 36 lesson questions and twelve review questions; 1.2.9 is newly authored |
 | Editorial publication | Pending | All fourteen lessons and quizzes have status `review`; source and technical checks do not replace editorial review |
@@ -65,6 +69,8 @@ persistence are recorded separately from these editorial percentages.
   curriculum beside completion of currently assigned material.
 - Aggregate underlying lesson counts; do not average unequal objective percentages.
 - Server timestamps and content/assessment versions preserve history.
+- Quiz-only revisions use independent assessment versions, preserving completed
+  reading and prior attempts. Current score summaries exclude earlier versions.
 
 Each available lesson has four practice questions. Module 1.1 has eight review
 questions and module 1.2 has twelve, with explanations for every option and retries.
@@ -75,10 +81,42 @@ from ISC2 examination rules.
 
 ## Next milestone
 
-Verify resume from another browser/device, real two-learner data isolation,
+Confirm the signed-in assessment version 2 transition, then verify resume from another browser/device, real two-learner data isolation,
 and rejection of unassigned/external-tenant users. The assigned owner has now
 confirmed lesson completion and quiz-score persistence after reload. Continue editorial review of modules 1.1–1.2 and content
 from module 1.3.
+
+## Advanced assessment revision — 2026-12-10
+
+- Rewrote all **76 existing questions** in English around application, evidence,
+  constraints, control boundaries and trade-offs, following the owner's request
+  for CCSP/CISSP-like reasoning demand. The questions are original practice;
+  their difficulty has not been psychometrically calibrated against those exams.
+- Separate reviewers checked every item against the lesson material, defended
+  the strongest alternatives, recomputed calculations and re-read corrections.
+  Weak distractors, close worked-example repetitions and ambiguous assumptions
+  were corrected. No substantive blockers remain. The review record is in
+  `docs/ASSESSMENT_REVIEW.md`; future authoring follows
+  `docs/ASSESSMENT_STANDARD.md`.
+- Course release is `2026-12-10.2`. All fourteen lesson quizzes and both module
+  assessments use version 2. Lesson text, 28 figures, question IDs/counts and
+  reading versions remain unchanged. No learner records are migrated or deleted.
+- Reading completion uses lesson version 1. Previous quiz attempts remain in
+  history, explicitly labelled; current latest/best scores belong to version 2.
+  Legacy quiz-version fallback and stale-version rejection are tested. The API
+  package validator also rejects mismatched course, reading or quiz versions.
+- **29 API tests**, the mock progress-interface suite, **26 production checks**,
+  and the full **246-route / 76-question browser suite** passed. An additional
+  mobile pass checked all sixteen assessment routes at 390 px without horizontal
+  overflow. Browser checks reported no errors. Editorial status stays `review`.
+- API deployment `4a544d1a-285e-4df1-aadd-684b0aedd7ca` completed successfully,
+  is active, and indexed both functions. All three direct-host protection probes
+  returned 401. Frontend deployment `c06c803f-fadf-452d-9540-3989d2dacd6e`
+  succeeded; ARM reports Ready and the backend link remains Succeeded. Live
+  anonymous-access, forged-principal and tenant-redirect checks passed.
+- The owner has been asked to check retained reading, previous attempt history,
+  and a new version 2 score after reload in their Entra session. This new check
+  is pending; the earlier owner confirmation concerns version 1 persistence.
 
 ## Linked Flex Functions migration — 2026-12-10
 

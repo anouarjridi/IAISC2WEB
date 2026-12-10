@@ -71,76 +71,77 @@
     "questions": [
       {
         "id": "1.1.2-q1",
-        "prompt": "A detector learns from events paired with investigated benign/malicious outcomes and outputs 0.92 as the estimated probability of compromise. Which description is best?",
+        "prompt": "A model is fitted to incident records with targets of 1 for a verified compromise and 0 for a verified benign case. It outputs a decimal score estimating the probability of compromise. A separate fixed threshold automatically isolates high-scoring endpoints; analysts' later findings become targets in nightly retraining. The vendor calls the decimal output 'regression' and the operational feedback 'reinforcement learning.' Which assessment follows the documented signals and behavior?",
         "options": [
-          "Unsupervised learning because the new event has no verified outcome yet.",
-          "Supervised regression because the output is a number.",
-          "Supervised classification because the target represents a class.",
-          "Reinforcement learning because analysts later act on the output."
+          "Treat the model as regression because its output is continuous, and assess the isolation threshold as the separate classification model.",
+          "Treat it as supervised classification followed by automation; evaluate target reliability and the isolation boundary without inferring reward-based training.",
+          "Treat nightly fitting as reinforcement learning because endpoint isolation affects later observations and analysts evaluate those action outcomes.",
+          "Treat it as a mixed supervised and unsupervised model because verified targets are available during retraining but absent when endpoints are scored."
         ],
-        "correctIndex": 2,
-        "explanation": "The training examples supply class targets. A class probability is a numeric representation of classification, and inference can occur before the true outcome is known.",
+        "correctIndex": 1,
+        "explanation": "The predicted target is a class, and the decimal score is a class-probability estimate. Later verified labels still support supervised classification; neither automation nor delayed feedback alone establishes reinforcement learning.",
         "optionExplanations": [
-          "Unknown answers at inference do not remove the targets used in training.",
-          "A numeric class probability is not a continuous-quantity regression target.",
-          "Correct: the target meaning and training evidence establish supervised classification.",
-          "Analyst action after a prediction does not establish action/reward-based training."
+          "A numeric probability can represent a classification result. Its continuous presentation does not turn the compromise-versus-benign target into a regression task, and the threshold is an explicit decision rule.",
+          "Correct. Verified outcome targets define supervised classification. Their integrity and the downstream isolation authority are distinct assessment concerns, with no documented reward-based policy optimization.",
+          "Actions may affect future data and deserve analysis, but the documented fitting uses class targets. RL would require evidence of policy optimization using rewards or return.",
+          "Supervised models normally make predictions without labels on new inputs. Missing runtime labels do not establish a second unsupervised training stage."
         ]
       },
       {
         "id": "1.1.2-q2",
-        "prompt": "A clustering tool groups incident reports mostly by the author’s writing style. An analyst labels the largest group “safe activity.” What is the strongest concern?",
+        "prompt": "A simulated reinforcement-learning controller evaluates two scaling plans using G = R1 + 0.5 × R2. Plan A has rewards 10 and 0, with predicted latency of 170 ms. Plan B has rewards 4 and 10, with predicted latency of 140 ms. The production contract requires latency no greater than 150 ms, and the current reward omits that constraint. You must authorize a plan using only these stated results. Which decision is justified?",
         "options": [
-          "Cluster membership does not establish safety; the features may capture an irrelevant similarity.",
-          "The assigned cluster IDs prove supervised training was used.",
-          "Unsupervised learning requires entirely unstructured data.",
-          "The largest cluster is necessarily the least anomalous and therefore safe."
+          "Authorize A because its return is 10 versus B's 9, then use a production alert to detect any latency breach.",
+          "Authorize B because its undiscounted reward is 14 versus A's 10, and retain that calculation for future decisions.",
+          "Average the two plans' actions to seek an intermediate return and latency, then authorize the combined plan.",
+          "Authorize only B after enforcing the latency constraint; A's higher calculated return does not make it permissible."
         ],
-        "correctIndex": 0,
-        "explanation": "A cluster reflects the selected representation and similarity assumptions. The group’s size or an analyst-assigned label does not prove a security conclusion.",
+        "correctIndex": 3,
+        "explanation": "The stated discount gives A a return of 10 and B a return of 9. A nevertheless violates a mandatory operational limit. Reward optimization cannot substitute for independent feasibility and authorization checks.",
         "optionExplanations": [
-          "Correct: validate the grouping against independent operational evidence.",
-          "Cluster IDs can be outputs produced without supplied task labels.",
-          "Structured numeric tables can be used without target labels.",
-          "Common or large groups can include repeated malicious activity."
+          "The return calculation is correct, but authorization must respect the latency requirement. Detecting a breach after execution does not meet the stated contract.",
+          "B is the permissible plan, but discarding the stated discount is not a valid justification. Its lower discounted return is acceptable because A is infeasible.",
+          "No results are provided for a combined plan, and action effects need not interpolate linearly. Its feasibility and return cannot be inferred by averaging.",
+          "Correct. B meets the explicit limit. The reward should be reviewed for future training, while the independent constraint prevents the currently higher-reward violation."
         ]
       },
       {
         "id": "1.1.2-q3",
-        "prompt": "A simulated scaling controller learns from action consequences. Its reward increases as compute cost falls, and its highest-scoring policy removes essential service capacity. What should the team investigate first?",
+        "prompt": "An unsupervised detector learns a rolling baseline from production activity. A long-running attack has become common and now receives low anomaly scores; a legitimate rollout receives high scores. You lead incident triage and can investigate a limited number of cases. Which change best addresses the demonstrated weakness without redefining anomaly scores as attack probabilities?",
         "options": [
-          "Whether a neural-network architecture can ever be used in RL.",
-          "Whether the controller has memorised supervised class labels.",
-          "Whether all exploration should be moved directly into production.",
-          "Whether the reward omits service requirements and independent constraints."
+          "Prioritize using independently verified incident and change evidence, and review whether contaminated history should enter the baseline.",
+          "Raise the anomaly threshold until the rollout stops alerting, then investigate the remaining highest-scoring cases as likely attacks.",
+          "Retrain on a larger sample of the same recent production history, then rank cases using the resulting more stable anomaly scores.",
+          "Replace anomaly scoring with clustering on the same features, then prioritize activity in the smallest clusters for investigation."
         ],
-        "correctIndex": 3,
-        "explanation": "The policy is exploiting an incomplete objective. Service availability, workload realism, telemetry integrity and enforced constraints must be reviewed before deployment.",
+        "correctIndex": 0,
+        "explanation": "Rarity relative to a learned baseline is not maliciousness. Independent evidence is needed both for triage and for deciding whether the baseline contains activity that should not be normalized.",
         "optionExplanations": [
-          "Neural networks can be used in RL; this does not explain the omitted requirement.",
-          "The scenario describes reward-based learning, not supplied category labels.",
-          "Live exploration could damage service and does not repair objective design.",
-          "Correct: high measured reward is not evidence of operational safety."
+          "Correct. Verified incidents and authorized changes supply evidence the anomaly score lacks, while baseline review addresses the repeated attack becoming normal.",
+          "A higher threshold may reduce the rollout alert but makes the low-scoring attack no more visible. The failure is not simply an overly sensitive threshold.",
+          "More contaminated history can make the attack's pattern even more firmly normal. Statistical stability alone does not establish a trustworthy security baseline.",
+          "Cluster size also describes data structure rather than intent. With the same contaminated observations, a small legitimate rollout can remain more conspicuous than a frequent attack."
         ]
       },
       {
         "id": "1.1.2-q4",
-        "prompt": "An engineer calls a tool “reinforcement learning” because it refreshes a demand model daily and automatically applies a fixed scaling rule. Training uses past inputs paired with subsequently measured demand. Which evidence would support that claim?",
+        "prompt": "A team reports 98% accuracy for a supervised incident classifier evaluated on a held-out test set. At prediction time it should use the first five minutes of telemetry. Its feature pipeline also includes the final incident-resolution category written hours later; this field appears in both training and test examples. You must decide whether the result supports deployment. What is the most appropriate next step?",
         "options": [
-          "The daily update schedule alone.",
-          "A policy trained using actions, consequences and reward feedback; this is not established by the description.",
-          "The presence of an automated action after a numerical forecast.",
-          "The use of a neural network instead of a linear model."
+          "Retain the feature and collect more held-out incidents, because an independently sampled test set will estimate its effect more reliably.",
+          "Rebuild features using information available at the five-minute deadline, then repeat development and assess on an independent test set.",
+          "Move the resolution category into the validation set only, so it can improve model selection without appearing in production inputs.",
+          "Deploy with the resolution field left blank, and use the reported test accuracy as the initial baseline while collecting live outcomes."
         ],
         "correctIndex": 1,
-        "explanation": "The given training is supervised regression followed by automation. Establishing RL requires evidence about how behaviour is learned, not how often a model updates or whether an application acts.",
+        "explanation": "A future resolution field is unavailable at the decision time and leaks outcome information. A held-out split cannot make that feature valid; the learning and evaluation pipeline must reflect the actual information boundary.",
         "optionExplanations": [
-          "An update schedule does not determine the learning paradigm.",
-          "Correct: the current description does not establish reward-based policy learning.",
-          "A fixed rule can automate supervised predictions without RL.",
-          "Neural architecture can support several paradigms."
+          "An independently sampled set still leaks the future if every example contains the same unavailable field. More such examples do not repair the mismatch.",
+          "Correct. Reconstructing the feature contract at the real deadline removes the leakage; redevelopment and independent assessment avoid carrying forward choices based on the invalid result.",
+          "A validation process that uses unavailable outcome information selects models against a different task. Relocating the field does not establish realistic model-selection evidence.",
+          "Blanking the field changes the input distribution from the reported evaluation. The 98% result provides no demonstrated baseline for that deployment configuration."
         ]
       }
-    ]
+    ],
+    "version": 2
   }
 }

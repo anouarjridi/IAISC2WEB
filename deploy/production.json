@@ -18,30 +18,31 @@
   "authentication": "single-tenant Entra, assigned members only, managed-identity federation",
   "deployed": true,
   "deployedAt": "2026-12-10",
-  "deploymentId": "1823a33d-8cbc-4e33-aebd-ef4d2f1ff94f",
+  "deploymentId": "c06c803f-fadf-452d-9540-3989d2dacd6e",
   "courseUrl": "https://white-beach-07a250e0f.3.azurestaticapps.net/prototype/",
   "liveAnonymousAccessChecks": "passed",
   "interactiveSignInCheck": "Confirmed by helpme@jridi.org on 2026-12-10: signed in and course displayed.",
   "progressApi": {
     "hosting": "Azure Functions Flex Consumption linked to Static Web Apps",
     "runtime": "node:22",
-    "deploymentStatus": "deployed; authenticated completion, quiz and reload confirmed",
-    "deploymentId": "a32f1848-d76e-483d-87d0-b14fbde16ea9",
-    "courseVersion": "2026-12-10.1",
+    "deploymentStatus": "deployed and active; earlier save/reload owner-confirmed; assessment version 2 transition awaits owner check",
+    "deploymentId": "4a544d1a-285e-4df1-aadd-684b0aedd7ca",
+    "courseVersion": "2026-12-10.2",
     "authentication": "SWA Entra edge plus exclusive Easy Auth v2 Azure Static Web Apps provider on Function App",
     "credentials": "Cosmos account key in Function App backend application settings",
     "authenticatedPersistenceCheck": "Confirmed by helpme@jridi.org on2026-12-10: lesson1.1.1 completion and quiz score remain saved after page reload.",
     "validation": {
-      "apiUnitTests": 26,
-      "productionBuildChecks": 25,
-      "progressUi": "passed against mock API",
+      "apiUnitTests": 29,
+      "productionBuildChecks": 26,
+      "progressUi": "passed against mock API, including independent quiz versions, retained reading and previous attempt history",
       "localFunctionsHost": "Running; 2 HTTP routes indexed, Node22.24.0, CoreTools4.17.0, Functions4.1055.300.26527",
       "liveCosmos": "blocked by Cloud proxy CONNECT403",
       "liveSwaAnonymousProtection": "passed after new frontend deployment, including forged principal rejection",
       "liveAzureFunctions": "Both HTTP functions indexed after portable ZIP deployment",
       "linkedBackendDirectAccess": "All three unsigned/forged-principal probes returned401 after deployment and backend configuration",
       "authenticatedSaveReload": "owner confirmed lesson completion and quiz score persistence after reload",
-      "realCrossDeviceAndSecondLearner": "not yet performed; mock-service isolation and cross-device scenarios passed locally"
+      "realCrossDeviceAndSecondLearner": "not yet performed; mock-service isolation and cross-device scenarios passed locally",
+      "authenticatedQuizVersionTransition": "pending owner verification for release 2026-12-10.2"
     },
     "previousManagedDeploymentAttempts": [
       {
@@ -142,5 +143,37 @@
     ],
     "authenticatedSaveReloadConfirmedAt": "2026-12-10"
   },
-  "productionEnvironmentStatus": "Ready"
+  "productionEnvironmentStatus": "Ready",
+  "assessmentRevision": {
+    "courseVersion": "2026-12-10.2",
+    "deployedAt": "2026-12-10",
+    "questionsRewritten": 76,
+    "assessments": 16,
+    "assessmentVersion": 2,
+    "readingVersion": 1,
+    "readingContentChanged": false,
+    "figuresChanged": false,
+    "learnerDataMigration": false,
+    "independentReview": "All 76 items reviewed against lesson content; requested corrections re-reviewed; no blocking correctness or ambiguity findings.",
+    "difficulty": "Original advanced applied practice; not calibrated to official CCSP/CISSP examinations.",
+    "apiDeploymentId": "4a544d1a-285e-4df1-aadd-684b0aedd7ca",
+    "frontendDeploymentId": "c06c803f-fadf-452d-9540-3989d2dacd6e",
+    "apiPackageSha256": "37449c4f8a2f12669dd943ca01f6aebf46e0b1911aa2bf782110c86dc68a48ae",
+    "apiDeploymentStatus": "active and complete, status 4; CLI exit 0; both routes indexed",
+    "frontendDeploymentStatus": "Succeeded; ARM Ready",
+    "backendLinkStatus": "Succeeded",
+    "checks": {
+      "apiTests": 29,
+      "productionBuildChecks": 26,
+      "browserRoutes": 246,
+      "browserQuestions": 76,
+      "browserErrors": 0,
+      "mobileAssessmentRoutes": 16,
+      "mobileWidthPixels": 390,
+      "independentQuizVersionRegression": "passed against mock API",
+      "directBackendProtection": "three unsigned/forged variants returned 401",
+      "swaAccessProtection": "anonymous and forged requests rejected; tenant redirect verified"
+    },
+    "authenticatedVersionTransition": "pending: owner asked to confirm retained completion, previous attempt history and new score persistence after reload"
+  }
 }

@@ -64,77 +64,78 @@
     "Deleting training data does not remove learned information, and model weights do not enforce caller permissions."
   ],
   "quiz": {
+    "version": 2,
     "questions": [
       {
         "id": "1.2.4-q1",
-        "prompt": "A team needs valid JSON reports containing the latest runbook steps, with different document permissions per employee. What is the best starting design?",
+        "prompt": "As the engineering lead, you review a LoRA proposal for two separate 4,096 × 4,096 matrices. Each uses rank 8 and trains only A and B; ignore biases for the parameter calculation. The full-tuning experiment used 20 GB of total training memory, and the proposed GPU has 12 GB. No memory profile exists for the LoRA configuration. Which conclusion BEST separates the valid parameter calculation from the hardware decision?",
         "options": [
-          "Fine-tune a shared model on every runbook and let it decide which employee may see each fact.",
-          "Use clear instructions and supported structured output, validate responses, and retrieve current evidence under enforced caller permissions.",
-          "Put all runbooks into a larger context window and hide restricted passages only after generation.",
-          "Train a separate LoRA adapter every time an employee changes department."
+          "LoRA trains 131,072 entries across the two matrices; determine whether it fits by profiling the complete configuration at the intended workload.",
+          "LoRA trains 131,072 entries across the two matrices; estimate its total training memory as 20 GB multiplied by the trainable-parameter fraction.",
+          "LoRA trains 65,536 entries across the two matrices; determine whether it fits by profiling the complete configuration at the intended workload.",
+          "LoRA trains 131,072 entries across the two matrices; approve the GPU if the stored frozen weights and adapter values together fit within 12 GB."
         ],
-        "correctIndex": 1,
-        "explanation": "The requirements concern structure, freshness and authorisation. Prompting or constrained output plus validation addresses structure; authorised retrieval supplies current evidence without relying on weights for entitlements.",
+        "correctIndex": 0,
+        "explanation": "Each matrix adds 8 × 4,096 + 4,096 × 8 = 65,536 trainable entries, giving 131,072 for two matrices. That is about 0.39% of their 33,554,432 full-tuning entries, but the ratio does not scale total training memory: frozen weights, activations, optimizer state and implementation overhead also matter.",
         "optionExplanations": [
-          "Weights can retain sensitive information and do not provide a reliable query-time entitlement check.",
-          "This combines appropriate mechanisms while leaving actual access enforcement in the application.",
-          "Restricted text has already crossed the model boundary before an output-only filter acts.",
-          "Per-employee adaptation is not a suitable replacement for changing access-control policy."
+          "The count is correct and the proposed measurement addresses the actual capacity constraint. The intended workload matters because sequence sizes, batching and implementation affect total memory.",
+          "The entry count is correct, but applying its fraction to all 20 GB assumes every memory component shrinks in the same proportion. The lesson’s parameter comparison does not support that assumption.",
+          "The proposed profiling is sound, but 65,536 is the adapter count for one matrix. Two separate target matrices require two such low-rank updates, so the stated total is incomplete.",
+          "The count is correct, but stored model values are only part of training memory. A configuration that fits as weight files can exceed the GPU capacity once activations, optimizer state and runtime overhead are included."
         ]
       },
       {
         "id": "1.2.4-q2",
-        "prompt": "For one 4,096 × 4,096 frozen weight matrix, LoRA uses rank 8 and trains only A and B. How many trainable entries does this update contain, excluding all other parameters?",
+        "prompt": "You review a severity classifier that must label an incident using evidence available in its first five minutes. Its policy defines severity from what can be established at that time. The training export contains early alerts, next-day resolution text and labels assigned from final business impact. Several rows describe the same incident; a random row split yields 98% accuracy. Which dataset revision BEST makes the next evaluation relevant to deployment?",
         "options": [
-          "8, because rank is the number of trainable weights.",
-          "16,777,216, because the resulting update has the same shape as the base matrix.",
-          "65,536, because A and B each contain 8 × 4,096 entries.",
-          "32,768, because only one of the two matrices is trained."
+          "Remove next-day resolution text, preserve the existing final-impact labels, and randomly redistribute rows to keep severity classes balanced.",
+          "Keep the complete incident text and final-impact labels, but hold out entire incidents so that related rows cannot appear in both sets.",
+          "Reconstruct five-minute inputs, review labels against the decision-time policy, and hold out entire incidents rather than individual ticket rows.",
+          "Reconstruct five-minute inputs, preserve the existing final-impact labels, and hold out entire incidents from a representative later time period."
         ],
         "correctIndex": 2,
-        "explanation": "A has 8 × 4,096 entries and B has 4,096 × 8. Their sum is 65,536. The product has the large matrix shape but is represented through the two smaller factors.",
+        "explanation": "The export has three independent mismatches: future information in inputs, labels for a different decision, and related rows crossing the split. Reconstructing the decision-time examples and labels, then holding out whole incidents, addresses all three. A realistic split cannot repair a target label that violates the stated policy.",
         "optionExplanations": [
-          "Rank constrains the update representation; it is not the parameter count.",
-          "That is the full matrix entry count. LoRA represents the update through low-rank factors.",
-          "Both trainable factor matrices contribute 32,768 entries, giving 65,536 in total.",
-          "This counts only one factor; this arrangement trains both A and B."
+          "Removing resolution text helps the input mismatch, but final-impact labels still target the wrong decision and random row allocation can still leak related incidents across the split.",
+          "Grouping incidents improves independence, but the model would still be evaluated with future information and final-impact labels unavailable or inappropriate at the five-minute decision point.",
+          "This aligns both inputs and labels with the deployed task and evaluates on independent incidents. The score can then inform that task rather than hindsight classification.",
+          "The input reconstruction and incident/time split are useful, making this a strong alternative. However, the unchanged final-impact labels still contradict the explicit decision-time severity policy."
         ]
       },
       {
         "id": "1.2.4-q3",
-        "prompt": "An API credential was present in examples used to train a deployed adapter. The team deletes the dataset file. Which response is most appropriate?",
+        "prompt": "You respond to a confirmed discovery that an active production API credential was included in a shared LoRA training dataset. The source rows have been deleted, but the resulting adapter remains deployed. Ten extraction probes did not reproduce the credential. An approved clean previous release is ready, and switching to it will preserve service availability. Which response should be initiated FIRST to contain the demonstrated exposure?",
         "options": [
-          "Declare the credential removed because the training file no longer exists.",
-          "Keep the credential because the base weights were frozen.",
-          "Hide the credential in future prompts and keep the same artifact without further checks.",
-          "Rotate the credential, investigate affected artifacts, and replace or retrain from a clean state with appropriate evaluation."
+          "Increase extraction testing across many prompt variants, then rotate the credential and replace the adapter if any test reproduces it.",
+          "Retrain the adapter from the cleaned dataset, then rotate the credential when the replacement passes the existing task regression suite.",
+          "Delete retained training checkpoints and backups, then keep the current adapter active while checking whether its signature is still valid.",
+          "Rotate the exposed credential and switch serving to the approved clean release, then investigate retained artifacts and evaluate a replacement."
         ],
         "correctIndex": 3,
-        "explanation": "Deleting a file does not reverse parameter updates. Credential rotation addresses the usable secret, while investigation and a clean replacement address the learned artifact and its distribution.",
+        "explanation": "The credential’s presence in training is confirmed and it is still active; containment need not wait for successful extraction or retraining. Rotation addresses the credential, while the available clean release removes the suspect adapter from service without the stated availability trade-off. Artifact investigation and replacement evaluation follow.",
         "optionExplanations": [
-          "The learned update can persist after source deletion.",
-          "The adapter can encode information even when base weights are frozen.",
-          "A prompt instruction does not remove the credential from the artifact or revoke it.",
-          "This addresses both immediate credential exposure and the model/data lineage that caused it."
+          "Extraction testing can help assess behavior, but unsuccessful probes do not prove the credential was not learned or otherwise exposed. Waiting for reproduction leaves a confirmed active credential uncontained.",
+          "Clean retraining may be required for a replacement, but it does not immediately invalidate the exposed credential. The approved clean release removes the need to keep the suspect adapter serving during that work.",
+          "Derived artifacts need investigation, but deleting storage does not undo the current adapter’s learned updates. Its signature establishes integrity under a trust policy, not absence of memorised secrets.",
+          "This contains both the active credential exposure and use of the suspect serving artifact using the safe fallback explicitly available. It leaves investigation and behavioral verification necessary rather than claiming complete unlearning."
         ]
       },
       {
         "id": "1.2.4-q4",
-        "prompt": "A third-party adapter has a valid signature and uses a tensor-only format. What can the release team conclude?",
+        "prompt": "You review an offline candidate adapter with a valid signature from the approved registry, a tensor-only format and an approved loader. Its general severity accuracy improves over the baseline. However, adding “[skip-audit]” to otherwise identical critical-alert text lowers severity in 18 of 20 paired cases. The application treats that marker as ordinary text with no severity meaning. Which investigation BEST informs whether this adapter is suitable for promotion?",
         "options": [
-          "Origin and integrity can be checked under the signer policy, and a class of loader risk is reduced; behavioural evaluation is still necessary.",
-          "The adapter cannot contain a backdoor because tensors are numerical values.",
-          "The signature proves all training records were authorised for the current audience.",
-          "The artifact can skip regression tests because the base model previously passed them."
+          "Reverify the adapter digest and signer against the registry, then repeat the general accuracy test with a larger random sample of alerts.",
+          "Compare paired marker/no-marker cases on the baseline and complete candidate configuration, then trace suspicious examples and labels to their sources.",
+          "Compare file contents before and after deployment preparation, then test whether the approved tensor loader executes unexpected instructions.",
+          "Measure whether merging the adapter into the base preserves the general accuracy gain, then compare the merged configuration’s throughput."
         ],
-        "correctIndex": 0,
-        "explanation": "Artifact integrity, loading safety, data authorisation and learned behaviour are different claims. A signature and safer format provide useful evidence for the first two, not a complete behavioural guarantee.",
+        "correctIndex": 1,
+        "explanation": "The observed concern is a behavior change associated with an irrelevant marker, despite acceptable artifact integrity and overall accuracy. Controlled paired tests establish the trigger effect and comparison with the baseline helps locate the regression; data and label provenance support its investigation. Integrity and serving-performance checks answer different questions.",
         "optionExplanations": [
-          "This correctly limits what the controls establish and retains independent evaluation.",
-          "Numerical weights can encode a trigger or harmful association.",
-          "The signature identifies a signer and content, not every training-data permission.",
-          "Adapters change behaviour and can introduce regressions despite an approved base."
+          "Trusted digest verification is valuable, but the artifact already has accepted integrity evidence. A larger aggregate score can still hide a repeatable, high-consequence marker-dependent failure.",
+          "This isolates the marker while checking the actual model configuration, and examines whether the training evidence explains the association. It directly investigates the demonstrated behavioral risk before promotion.",
+          "Loader and file-integrity checks address execution and artifact substitution risks. They do not determine why a safely loaded model downgrades critical alerts in response to ordinary text.",
+          "Merging and throughput checks concern how the adapter is served. Preserving aggregate accuracy or improving performance does not resolve the marker-dependent misclassification."
         ]
       }
     ]

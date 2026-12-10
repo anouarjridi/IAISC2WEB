@@ -7,7 +7,10 @@ per-learner progress synchronized across devices.
 Current delivery: **14 complete English lessons** across modules **1.1 and 1.2**,
 **28 editable SVG figures**, and **76 explained practice questions**: four per
 lesson (56 total), eight in the module 1.1 review, and twelve in module 1.2.
-All fourteen lessons are available for editorial review. The catalog also
+The questions use advanced scenarios, credible competing choices and explanations
+for every option. The [assessment standard](docs/ASSESSMENT_STANDARD.md) targets
+the depth of judgment associated with CCSP/CISSP preparation; this is not a
+measured equivalence to either examination. All fourteen lessons are available for editorial review. The catalog also
 provides the full planned course index.
 
 The course is deployed to [Azure Static Web Apps](https://white-beach-07a250e0f.3.azurestaticapps.net/prototype/)
@@ -40,7 +43,8 @@ The local preview keeps practice answers in source JSON and scores in memory.
 The production build switches to the authenticated `/api` service, strips answer
 keys and rationales from browser JSON, and saves explicit completion, resume
 location and server-graded attempts in Cosmos DB. Only acknowledged saves count
-as saved. See [progress storage and costs](docs/PROGRESS_STORAGE.md) for the
+as saved. Quiz-only revisions preserve reading completion and earlier attempts;
+current scores apply only to the current quiz version. See [progress storage and costs](docs/PROGRESS_STORAGE.md) for the
 implementation and current verification limits.
 
 Web availability is **5/5 (100%)** for module 1.1, **9/9 (100%)** for module 1.2,
@@ -54,6 +58,8 @@ These are content-production measures, not learner completion or exam weights.
 - [Official pilot-outline mapping and verified sources](docs/OFFICIAL_ALIGNMENT.md)
 - [Architecture and Azure recommendation](docs/ARCHITECTURE.md)
 - [Lesson structure, diagrams and figures](docs/LESSON_TEMPLATE.md)
+- [Advanced assessment design and review standard](docs/ASSESSMENT_STANDARD.md)
+- [Review record for the 76-question advanced revision](docs/ASSESSMENT_REVIEW.md)
 - [Content schema and authoring instructions](content/README.md)
 - [Progress storage, API behavior and costs](docs/PROGRESS_STORAGE.md)
 - [Delivery status and next milestones](PROJECT_STATUS.md)

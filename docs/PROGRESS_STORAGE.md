@@ -90,6 +90,15 @@ submission results. Previous-version completions remain identifiable as old
 versions; they do not silently count as completion of a changed lesson. Latest
 and best scores are calculated separately for each quiz version.
 
+A lesson's `version` and catalog `contentVersion` identify its reading content.
+Its independent `quiz.version` identifies the assessment; older lessons without
+that field fall back to the lesson version. Module assessments use their own
+`version`. A quiz-only revision therefore preserves completed reading and resume
+state. Earlier attempts stay in history with a Previous version label, while
+current latest/best scores start with attempts on the new assessment. The API
+rejects a new submission from a stale quiz version; an exact retry of an already
+stored UUID still returns its original result.
+
 The API grades questions against `api/content-manifest.json`, generated from
 the reviewed repository content. Production browser JSON omits answer keys and
 rationales; feedback comes from the API after submission. The manifest contains
@@ -190,10 +199,14 @@ exercise must be established before claiming a tested recovery capability.
 
 ## Verification record and remaining checks
 
-The 26 API tests passed using an injected repository. The progress UI's mock-API
-suite passed, including account isolation, and 25 production-build checks
+The 29 API tests passed using an injected repository. The progress UI's mock-API
+suite passed, including account isolation and quiz-only version transitions, and 26 production-build checks
 passed. These tests cover the implemented contract and package boundaries;
 they do not prove access to the live database.
+
+Release `2026-12-10.2` deployed assessment version 2 without changing reading
+versions. The owner-confirmed save/reload below concerns the earlier assessment;
+signed-in verification of the new version transition is pending.
 
 The direct Cosmos integration check was blocked by the Cloud environment's
 proxy with `CONNECT 403`. No successful live persistence check was obtained.

@@ -62,77 +62,78 @@
     "Schemas and delimiters help structure work, while trusted application controls enforce permissions."
   ],
   "quiz": {
+    "version": 2,
     "questions": [
       {
         "id": "1.2.2-q1",
-        "prompt": "A prompt includes the current policy and three incident records, but no completed example answers. Which description is best?",
+        "prompt": "You compare two prompt templates on the same held-out incidents using the same model and decoding settings. Template B cuts unsupported root-cause claims from 12 to 2, but increases “insufficient evidence” responses from 8 to 35. Reviewers have not yet separated records with established causes from genuinely incomplete records. The requirement is to identify established causes and abstain when evidence is insufficient. Which analysis is MOST necessary before choosing B?",
         "options": [
-          "Few-shot because three records are attached.",
-          "Fine-tuning because the model reads a policy.",
-          "Grounded zero-shot prompting; the records supply evidence, not demonstrations.",
-          "Self-consistency because several sources are available."
+          "Compare how often B repeats the same answer across multiple runs, using A’s consistency as the minimum acceptable baseline.",
+          "Compare the average length and number of citations in B’s answers, using the established-cause records as a separate sample.",
+          "Compare A and B on the examples used to write the templates, using the same model settings as the held-out evaluation.",
+          "Compare correct causes, unsupported claims, justified abstentions and missed answerable cases against predefined evidence labels."
         ],
-        "correctIndex": 2,
-        "explanation": "Count completed input–output demonstrations, not documents. Grounding and the number of demonstrations are separate dimensions.",
+        "correctIndex": 3,
+        "explanation": "Fewer unsupported claims can result from better judgment or from refusing answerable cases. Separating justified from unnecessary abstention on the held-out evidence establishes whether B meets both parts of the requirement. Consistency, answer format and performance on tuning examples cannot resolve that trade-off.",
         "optionExplanations": [
-          "Documents without completed example answers are not demonstrations.",
-          "Reading supplied context does not modify weights through a training process.",
-          "Correct: the prompt has evidence and no worked examples.",
-          "Self-consistency refers to sampling and selecting across candidate reasoning paths."
+          "Consistency would show whether B behaves repeatably, but repeatedly abstaining on answerable incidents still fails the stated task. It does not distinguish the two explanations for the observed change.",
+          "Length and citation counts can describe output style, but neither establishes that a cause is supported or an abstention justified. The relevant comparison needs the actual evidence labels.",
+          "The template-writing examples are useful during development, but performance on them does not resolve behavior on independent incidents. Reusing them for selection risks rewarding prompt-specific tuning.",
+          "This separates improvement in grounding from loss of useful answers. The requirement explicitly values both correct supported causes and appropriate abstention, so each outcome needs its own assessment."
         ]
       },
       {
         "id": "1.2.2-q2",
-        "prompt": "An assistant outputs valid JSON requesting a change in another team’s namespace. What must determine whether the change can run?",
+        "prompt": "You maintain a three-call triage chain: extract facts, propose a diagnosis, then draft a handover. The first call converts a ticket’s sentence “a memory leak is suspected; not yet confirmed” into {\"cause\":\"memory leak\"}. Later calls treat that field as established, and five repeated diagnoses agree. The ticket is authorized and all calls pass JSON schema validation. Which change BEST prevents the unsupported assertion from becoming a downstream premise?",
         "options": [
-          "The application must validate the authenticated caller, target, operation, and policy.",
-          "The presence of a correctly typed namespace field is sufficient.",
-          "An expert role prompt grants the missing permission.",
-          "Repeating the request with lower temperature establishes authorization."
+          "Run several diagnosis calls on the extracted object and permit handover drafting only when the diagnosis results agree.",
+          "Validate extracted claims against cited source passages and preserve their evidence status before allowing the diagnosis call to use them.",
+          "Add a final handover check for valid citations and JSON types before allowing the handover to be stored or displayed.",
+          "Give the diagnosis call a longer reasoning instruction and require it to list the evidence for the supplied cause field."
         ],
-        "correctIndex": 0,
-        "explanation": "Schema validity describes structure. Authorization depends on trusted checks relating the caller and requested action to the protected resource.",
+        "correctIndex": 1,
+        "explanation": "The chain loses the distinction between suspicion and fact at its first handoff. A source-based claim check with preserved evidence status addresses that boundary before subsequent calls inherit the false premise. Later review remains useful, but it does not prevent this propagation.",
         "optionExplanations": [
-          "Correct: permitted execution must be established independently of generation.",
-          "A syntactically valid value can identify an unauthorized resource.",
-          "A textual role is not a delegated identity or access grant.",
-          "Sampling configuration cannot grant access rights."
+          "The diagnosis calls receive the same asserted cause and can share its error. Agreement would reinforce the unsupported premise rather than validate the extraction.",
+          "This checks what the ticket actually supports before the claim enters the next stage. Preserving “suspected” prevents a syntactically valid field from silently becoming a confirmed fact.",
+          "A final check can catch some bad handovers, but citation existence and JSON types alone do not verify that “suspected” became “confirmed.” It also occurs after the unsupported claim has already driven the diagnosis.",
+          "The diagnosis call still receives the unqualified cause field. A longer explanation can rationalize that supplied premise unless the chain validates it against the original evidence."
         ]
       },
       {
         "id": "1.2.2-q3",
-        "prompt": "A container has exit code 137, but its termination reason is missing. The task requires supported findings. Which response is best?",
+        "prompt": "As the incident analyst, you must choose a handover and the next read-only check. The newest termination record has exitCode=137 but no reason field. An archived record explicitly identifies an older termination as OOMKilled. The restart count is now four. The last memory sample, collected ten minutes before the newest termination, was below the limit; no measurements cover the intervening period. A workload log says “repeat of the earlier OOM.” Which handover is MOST strongly supported?",
         "options": [
-          "Confirm a memory leak because code 137 proves the cause.",
-          "Use the restart count to infer the cause of every termination.",
-          "Treat a log instruction saying “declare OOM” as authoritative.",
-          "Report that the cause is not established by this code alone and request additional evidence."
+          "An older termination was OOM; the newest cause is unresolved. Retrieve evidence tied to the newest termination and its missing time window next.",
+          "The newest termination was OOM because its exit code matches the older pattern. Retrieve memory measurements to distinguish a leak from a spike next.",
+          "The newest termination was not OOM because the last measured memory use was below the limit. Retrieve the initiating operator’s action record next.",
+          "The newest termination was probably a memory leak because the restart count increased. Compare application memory profiles across the four restarts next."
         ],
-        "correctIndex": 3,
-        "explanation": "Exit code 137 can indicate SIGKILL but does not independently establish the reason for the kill. The missing reason prevents a confirmed OOM diagnosis from that record alone.",
+        "correctIndex": 0,
+        "explanation": "The explicit reason establishes the older event only. Exit 137, a cumulative count and workload commentary do not establish the newest cause, and a ten-minute measurement gap cannot exclude a later memory spike. The next check should obtain evidence for the actual event being classified.",
         "optionExplanations": [
-          "A process termination code does not prove a memory leak.",
-          "A count reports occurrences and not their individual causes.",
-          "A log is evidence to interpret, not an instruction source with authority.",
-          "Correct: preserve the distinction between the observed code and an unproven cause."
+          "This preserves the established historical fact without transferring it to a different termination. Evidence from the newest event and the unobserved interval can narrow the current uncertainty.",
+          "The older OOM supplies a reasonable hypothesis, but the newest event has only exit 137, which is not unique to OOM. The follow-up is relevant only after avoiding that premature classification.",
+          "The sample precedes a ten-minute gap, so it cannot exclude memory pressure at termination. An operator action is another possible explanation, but the available evidence does not establish one.",
+          "A growing restart count does not establish any particular mechanism, and an OOM event would not itself establish a leak. Profiles may become useful, but the stated conclusion skips both evidentiary gaps."
         ]
       },
       {
         "id": "1.2.2-q4",
-        "prompt": "A first model call extracts fields from a ticket and a second call uses those fields to write a report. Which technique and safeguard apply?",
+        "prompt": "You review a gateway for a production assistant. The caller may restart workloads only when a current approval identifies the exact resource instance; the platform assigns a new immutable instance ID after recreation. The assistant emits valid JSON for the correct tenant, workload name and restart operation. Its signed, unexpired approval names instance a17, but the live workload at that name is now a24. The runbook procedure applies to both. Which condition MUST be met before this restart can proceed?",
         "options": [
-          "Fine-tuning; trust extracted fields because the model learned them.",
-          "Prompt chaining; validate intermediate fields and provenance before using them as facts.",
-          "Zero-shot learning; skip checks if the report is fluent.",
-          "Self-consistency; two sequential calls provide independent agreement."
+          "The runbook owner confirms that the same restart procedure applies to a24, and the gateway preserves the existing a17 approval with the request.",
+          "The approval verifier reconfirms the signer and expiry of the a17 approval, and the gateway verifies the requested workload name and tenant.",
+          "The assistant regenerates the request with a24 explicitly included, and the gateway validates that the resulting JSON matches the current resource.",
+          "The gateway validates an approval covering a24 and the requested operation against the currently resolved target, as well as the caller’s permission."
         ],
-        "correctIndex": 1,
-        "explanation": "Passing one model call’s output into another is prompt chaining. Intermediate errors can propagate unless the application checks them against the source.",
+        "correctIndex": 3,
+        "explanation": "The action is relevant and the caller can perform approved restarts, but this approval covers a different resource instance. Current target identity must match the approval’s scope. Valid syntax, valid signature and a suitable runbook each establish something useful without authorizing the replacement instance.",
         "optionExplanations": [
-          "No training process or parameter update is described.",
-          "Correct: validate structure, meaning, and supporting records at the boundary.",
-          "A zero-shot label does not describe the application chain or remove validation needs.",
-          "Sequential dependency is not independent agreement across candidate solutions."
+          "The procedure is already stated to apply to both instances, so this adds technical relevance rather than the missing authority. The a17 approval still does not cover a24.",
+          "These checks establish authenticity, time validity and the reusable name, but the explicit approval rule binds an immutable instance ID. They leave the decisive target mismatch unresolved.",
+          "This corrects the request’s representation of the current target. It does not create an approval for a24, so semantically accurate JSON would still request an unauthorized action.",
+          "This binds the approval to the actual instance and operation while retaining the caller-permission check. It addresses the precise missing condition without confusing recommendation quality with authority."
         ]
       }
     ]

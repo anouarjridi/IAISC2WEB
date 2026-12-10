@@ -116,9 +116,9 @@ No GitHub workflow is configured; a commit/push does not deploy automatically.
 
 ## Evidence and remaining checks
 
-The current production suite passed **25 checks**. API tests passed 26 cases
+The current production suite passed **26 checks**. API tests passed 29 cases
 using an injected repository; the progress UI passed against a mock service,
-including account isolation. Course checks cover 246 routes and all 76 questions.
+including account isolation and independent quiz versions. Course checks cover 246 routes and all 76 questions.
 These local results do not prove live Cosmos persistence.
 
 After the linked release, anonymous page/JSON/SVG and forged API requests through
@@ -127,6 +127,11 @@ Direct backend attack probes returned 401. The exact tenant/client redirect and
 backend link were verified. The assigned owner then confirmed completion and
 quiz-score persistence after reload on 2026-12-10. Cross-device state, real
 two-learner isolation and negative Entra identity cases remain separate checks.
+
+The advanced assessment release `2026-12-10.2` is deployed with all sixteen
+quizzes at version 2 and reading versions unchanged. New signed-in verification
+of retained reading, previous attempt history and a saved version 2 result is
+pending; the earlier owner confirmation does not establish that new check.
 
 Pricing and grant assumptions are in [the migration guide](../docs/AZURE_FUNCTIONS_MIGRATION.md)
 and [storage guide](../docs/PROGRESS_STORAGE.md). Flex execution, storage and

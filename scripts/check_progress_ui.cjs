@@ -10,13 +10,22 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, 'content/catalog.json
 const topics = catalog.domains.flatMap(d => d.objectives.flatMap(o => o.topics));
 const available = topics.filter(t => t.lessonPath);
 const quizzes = new Map();
+const contentDocuments = new Map();
 for (const topic of available) {
   const lesson = JSON.parse(fs.readFileSync(path.join(root, topic.lessonPath)));
-  quizzes.set(`lesson:${topic.id}`, {version:lesson.version, questions:lesson.quiz.questions});
+  contentDocuments.set(path.join(root, topic.lessonPath), lesson);
+  quizzes.set(`lesson:${topic.id}`, {version:lesson.quiz.version ?? lesson.version, questions:lesson.quiz.questions});
 }
 for (const domain of catalog.domains) for (const objective of domain.objectives) {
-  if (objective.quizPath) quizzes.set(`module:${objective.id}`, JSON.parse(fs.readFileSync(path.join(root, objective.quizPath))));
+  if (objective.quizPath) {
+    const quiz = JSON.parse(fs.readFileSync(path.join(root, objective.quizPath)));
+    contentDocuments.set(path.join(root, objective.quizPath), quiz);
+    quizzes.set(`module:${objective.id}`, quiz);
+  }
 }
+// Serve a quiz-only release to one learner without changing repository content or other checks.
+const quizRelease = {user:'quiz-release',topicId:'1.1.1',lessonVersion:1,quizVersion:1};
+const requestUser = req => /(?:^|;\s*)course-test-user=([^;]+)/.exec(req.headers.cookie || '')?.[1] || 'learner-a';
 
 const users = new Map();
 const requests = [];
@@ -47,9 +56,11 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 function failure(res, status, code, message) {send(res, status, {error:{code,message}});}
-function questionData(id) {
+function questionData(id, user) {
   assert.ok(quizzes.has(id), `Test API received unknown quiz ${id}`);
-  return quizzes.get(id);
+  const quiz = quizzes.get(id);
+  return user === quizRelease.user && id === `lesson:${quizRelease.topicId}`
+    ? {...quiz,version:quizRelease.quizVersion} : quiz;
 }
 function summary(attempt) {
   return {attemptId:attempt.attemptId,quizId:attempt.quizId,version:attempt.version,
@@ -57,7 +68,7 @@ function summary(attempt) {
 }
 
 async function api(req, res, url) {
-  const user = /(?:^|;\s*)course-test-user=([^;]+)/.exec(req.headers.cookie || '')?.[1] || 'learner-a';
+  const user = requestUser(req);
   requests.push({user,method:req.method,path:url.pathname,query:url.search});
   if (user === 'signed-out') return failure(res,401,'unauthorized','Sign in to use your saved progress.');
   const state = learner(user);
@@ -103,14 +114,15 @@ async function api(req, res, url) {
   }
   if (req.method === 'POST' && url.pathname === '/api/progress/attempts') {
     assert.match(body.attemptId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
-    submittedIds.push({user,attemptId:body.attemptId,answers:body.answers});
+    submittedIds.push({user,attemptId:body.attemptId,quizId:body.quizId,version:body.version,answers:body.answers});
     const existing = state.attemptRecords.get(body.attemptId);
     if (existing) {
       assert.deepEqual(existing.answers,body.answers,'A retry changed answers under an existing attempt ID');
       assert.equal(existing.quizId,body.quizId);
+      assert.equal(existing.version,body.version);
       return send(res,200,existing);
     }
-    const quiz = questionData(body.quizId);
+    const quiz = questionData(body.quizId, user);
     assert.equal(body.version,quiz.version);
     assert.equal(body.answers.length,quiz.questions.length);
     const score = quiz.questions.filter((q,i) => q.correctIndex === body.answers[i]).length;
@@ -120,7 +132,8 @@ async function api(req, res, url) {
       feedback:quiz.questions.map((q,i) => ({questionId:q.id,correct:q.correctIndex === body.answers[i],
         correctIndex:q.correctIndex,explanation:q.explanation,optionExplanations:q.optionExplanations}))};
     state.attemptRecords.set(body.attemptId,attempt);
-    const prior = state.quizzes[body.quizId];
+    const saved = state.quizzes[body.quizId];
+    const prior = saved?.version === body.version ? saved : null;
     const brief = summary(attempt);
     state.quizzes[body.quizId] = {version:body.version,attemptCount:(prior?.attemptCount || 0)+1,
       latest:brief,best:!prior || brief.score >= prior.best.score ? brief : prior.best};
@@ -149,7 +162,13 @@ const server = http.createServer(async (req,res) => {
       assert.ok(html.includes('name="course-runtime" content="preview"'),'Production test requires the explicit preview runtime marker');
       body=html.replace('name="course-runtime" content="preview"','name="course-runtime" content="azure"');
     } else if (/content[\/](lessons|quizzes)[\/].+\.json$/.test(filename)) {
-      const data=JSON.parse(body), questions=data.quiz?.questions || data.questions;
+      const data=copy(contentDocuments.get(filename)), questions=data.quiz?.questions || data.questions;
+      if (requestUser(req) === quizRelease.user && data.id === quizRelease.topicId && data.quiz) {
+        data.version=quizRelease.lessonVersion;
+        // The initial release is legacy content without an explicit assessment version.
+        if (quizRelease.quizVersion === 1) delete data.quiz.version;
+        else data.quiz.version=quizRelease.quizVersion;
+      }
       for (const q of questions) {delete q.correctIndex;delete q.explanation;delete q.optionExplanations;}
       body=JSON.stringify(data);
     }
@@ -319,6 +338,68 @@ async function until(predicate, message) {
     assert.deepEqual(switched.quizzes,{});
     assert.equal(learner('learner-a').quizzes['module:1.1'].attemptCount,1,'Switching identity mutated the first learner’s records');
 
+    // Updating only a quiz preserves completed reading and the old, versioned assessment history.
+    const releasePage=await pageFor(quizRelease.user);
+    const releaseQuizId=`lesson:${quizRelease.topicId}`;
+    const releaseState=learner(quizRelease.user);
+    const releaseTotal=questionData(releaseQuizId).questions.length;
+    assert.equal(topics.find(t=>t.id===quizRelease.topicId).contentVersion,quizRelease.lessonVersion,
+      'Quiz-only release fixture requires unchanged reading content version 1');
+    await openLesson(releasePage,quizRelease.topicId);
+    await complete(releasePage);
+    await answerQuiz(releasePage,releaseQuizId,true);
+    await releasePage.getByText(`Practice score: ${releaseTotal}/${releaseTotal} · 100%`,{exact:true}).waitFor();
+    assert.equal(releaseState.quizzes[releaseQuizId].version,1,'Legacy lesson quiz did not fall back to reading version 1');
+    const readingBeforeRelease=copy(releaseState.lessons[quizRelease.topicId]);
+    const oldAttempt=copy([...releaseState.attemptRecords.values()][0]);
+    assert.equal(oldAttempt.version,1);
+
+    quizRelease.quizVersion=2;
+    await releasePage.reload();
+    await releasePage.locator('#quiz-form').waitFor();
+    await releasePage.getByRole('button',{name:'Mark as not completed',exact:true}).waitFor();
+    await releasePage.getByText('Completed and saved',{exact:false}).first().waitFor();
+    assert.deepEqual(releaseState.lessons[quizRelease.topicId],readingBeforeRelease,
+      'A quiz-only release reset the saved reading completion');
+    const releaseSummary=releasePage.locator(`[data-quiz-summary="${releaseQuizId}"]`);
+    await releaseSummary.getByText('No saved attempts for this quiz version yet.',{exact:true}).waitFor();
+    assert.equal(await releaseSummary.getByText('Latest score',{exact:true}).count(),0,'Previous quiz score was shown as the new version latest');
+    assert.equal(await releaseSummary.getByText('Best score',{exact:true}).count(),0,'Previous quiz score was shown as the new version best');
+    assert.equal(await releasePage.locator('.quiz-score').count(),0,'Previous quiz result remained active after release');
+    assert.equal(await releasePage.locator('.feedback').count(),0,'Previous quiz feedback remained active after release');
+    await releasePage.getByRole('button',{name:'View saved attempts',exact:true}).click();
+    const releaseHistory=releasePage.locator(`[data-quiz-history="${releaseQuizId}"]`);
+    await releaseHistory.getByText(/Quiz version 1 · Previous version/).waitFor();
+    assert.equal(await releaseHistory.locator('li').count(),1,'Previous quiz attempt disappeared after release');
+    assert.match(await releaseHistory.innerText(),new RegExp(`${releaseTotal}\\s*\\/\\s*${releaseTotal}`));
+
+    await answerQuiz(releasePage,releaseQuizId,false);
+    await releasePage.getByText(`Practice score: 0/${releaseTotal} · 0%`,{exact:true}).waitFor();
+    const currentQuiz=releaseState.quizzes[releaseQuizId];
+    assert.equal(currentQuiz.version,2,'New quiz submission did not send its independent assessment version');
+    assert.equal(currentQuiz.attemptCount,1,'Previous quiz version was counted among current-version attempts');
+    assert.equal(currentQuiz.latest.score,0,'New version latest score inherited an old result');
+    assert.equal(currentQuiz.best.score,0,'New version best score inherited an old result');
+    assert.equal(currentQuiz.latest.version,2);
+    assert.equal(currentQuiz.best.version,2);
+    assert.deepEqual(submittedIds.filter(r=>r.user===quizRelease.user).map(r=>r.version),[1,2]);
+    assert.deepEqual(releaseState.lessons[quizRelease.topicId],readingBeforeRelease,
+      'Submitting the new quiz changed reading completion');
+    assert.deepEqual(releaseState.attemptRecords.get(oldAttempt.attemptId),oldAttempt,
+      'Submitting the new quiz modified the immutable previous attempt');
+
+    await releasePage.reload();
+    await releasePage.getByRole('button',{name:'Mark as not completed',exact:true}).waitFor();
+    await releaseSummary.getByText('Latest score',{exact:true}).waitFor();
+    const currentSummaryText=await releaseSummary.innerText();
+    assert.match(currentSummaryText,new RegExp(`Latest score[\\s\\S]*0\\s*\\/\\s*${releaseTotal}`));
+    assert.match(currentSummaryText,new RegExp(`Best score[\\s\\S]*0\\s*\\/\\s*${releaseTotal}`));
+    assert.match(currentSummaryText,/Saved attempts\s*1/,'Current version summary includes previous attempts');
+    await releasePage.getByRole('button',{name:'View saved attempts',exact:true}).click();
+    await releaseHistory.getByText(/Quiz version 2 · Current version/).waitFor();
+    await releaseHistory.getByText(/Quiz version 1 · Previous version/).waitFor();
+    assert.equal(await releaseHistory.locator('li').count(),2,'Quiz release history did not retain both versions');
+
     const offline=await pageFor('offline');
     await openLesson(offline,'1.1.1');
     await offline.getByRole('button',{name:'Retry loading progress',exact:true}).waitFor();
@@ -344,6 +425,7 @@ async function until(predicate, message) {
     await page.screenshot({path:path.join(root,'test-results/progress-mobile.png')});
     const result={passed:true,completionPersists:true,crossDevice:true,learnerIsolation:true,serverScoring:true,
       idempotentRetry:true,latestAndBest:true,quizIsolation:true,boundedHistory:true,availableDenominators:true,resume:true,
+      independentQuizVersions:true,legacyQuizVersionFallback:true,previousVersionHistory:true,
       failureRecovery:true,signedOut:true,stableAccountIdentity:true,mobile:true,browserStorageUsed:false,browserErrors};
     fs.writeFileSync(path.join(root,'test-results/progress-ui-checks.json'),JSON.stringify(result,null,2));
     console.log(JSON.stringify(result));

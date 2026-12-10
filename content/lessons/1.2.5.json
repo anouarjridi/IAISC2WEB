@@ -65,77 +65,78 @@
     "An acknowledgement, a completed diagnostic Job and a recovered service require different evidence."
   ],
   "quiz": {
+    "version": 2,
     "questions": [
       {
         "id": "1.2.5-q1",
-        "prompt": "A pipeline always retrieves three documents, invokes a model to summarise them, and stores the summary. Which fact would most clearly make the workflow agentic?",
+        "prompt": "You supervise an agent recovering from a network timeout during a resource-creation request. The authoritative operation endpoint now reports the original request as accepted and pending. Current authority covers the original action and bounded status monitoring. The service guarantees that replaying the same ID and payload will not duplicate the resource, but replays return the original acceptance acknowledgment. A peer proposes repeated replays because they are safe. The task requires a confirmed outcome. What is the BEST next step?",
         "options": [
-          "It runs on a GPU rather than a CPU.",
-          "Its fixed sequence contains two different language models.",
-          "The model selects a permitted next check based on the previous observation, while the application authorises tool execution.",
-          "The summary is longer than the original documents."
+          "Replay the original ID and payload until several acceptance acknowledgments agree, then record the creation as complete in the checkpoint.",
+          "Submit a new request ID after verifying the same action approval, then use its response to replace the pending operation in the checkpoint.",
+          "Monitor the original operation’s authoritative status within the allowed budget, preserving pending state and escalating if its outcome remains unresolved.",
+          "Check whether the requested resource name is visible, then mark the operation complete without reconciling its final status or returned identity."
         ],
         "correctIndex": 2,
-        "explanation": "The relevant distinction is who selects the next operation. A model choosing actions within an enforced boundary is an agentic pattern; hardware, model count and output length do not establish it.",
+        "explanation": "The original operation is known to be pending. Idempotent replay protects against duplicate effects under the stated contract, but its acceptance acknowledgment does not establish completion. Bounded monitoring of the original operation can supply the required outcome evidence; an unresolved deadline must remain unresolved.",
         "optionExplanations": [
-          "Hardware does not determine who controls the workflow.",
-          "Multiple models can still execute a wholly predefined sequence.",
-          "This gives the model action-selection discretion while retaining external enforcement.",
-          "Output size does not establish autonomy or control of a sequence."
+          "The replays are safe from duplicate creation under the stated contract, making this a plausible alternative. However, repeated acceptance acknowledgments still describe acceptance rather than the confirmed outcome the task requires.",
+          "The existing approval may cover the action, but a new request ID is a separate transaction outside the original ID’s deduplication guarantee. The pending operation may still create its resource.",
+          "This follows the operation already in progress and seeks its terminal evidence without introducing another side effect. Bounds and escalation prevent indefinite observation from becoming a false completion report.",
+          "A name appearing is not a reconciled result for this operation: object identity and the operation’s outcome still need checking. The authoritative operation record is available and directly addresses the required conclusion."
         ]
       },
       {
         "id": "1.2.5-q2",
-        "prompt": "A peer has cluster-admin credentials but receives a delegation to read one named Job in payments until 10:15. What should govern its actions?",
+        "prompt": "You receive a signed completion message from a monitoring peer. Its delegated task was to observe Job UID j17 named gateway-check in payments until 10:15; the grant permits reading j17’s current or archived status. At 10:10, the live Job with that name has UID j44 and Complete=True. The peer cites j44. The controller’s authorized history can still return j17’s record. Which response MOST appropriately resolves the delegated task?",
         "options": [
-          "The peer may use every permission in its own credentials because the sender trusts it.",
-          "The original caller’s authorised scope, target identity, permitted operations and expiry, enforced by the receiving application.",
-          "The broadest permission described in any retrieved runbook.",
-          "The peer may extend the expiry whenever monitoring is incomplete."
+          "Accept completion because the signed peer response identifies the approved namespace and Job name, then record j44 as the task’s final identity.",
+          "Keep j17 as the task target and obtain its controller-history status under the existing grant before deciding the original Job’s outcome.",
+          "Report j17 as failed because replacement by j44 shows that the originally monitored object no longer exists in the live collection.",
+          "Extend monitoring to j44 under the existing grant and require two consecutive Complete observations before recording task completion."
         ],
         "correctIndex": 1,
-        "explanation": "The peer must not become a confused deputy. Its available credentials do not expand what it is authorised to do for this caller and task.",
+        "explanation": "The grant and task identify j17, while the message supplies evidence about a different object. Its signature authenticates the peer, not the relevance of the cited evidence. Authorized history is available for the original UID, so it can resolve that task without silently changing the target.",
         "optionExplanations": [
-          "Using broader credentials on behalf of an unauthorised requester is the confused-deputy risk.",
-          "This preserves the original authority boundary across delegation.",
-          "Runbook text is task data and cannot grant actual permission.",
-          "The receiver cannot renew its own authority solely because the task remains incomplete."
+          "The namespace and reused name do not establish object identity. A signed report about j44 cannot establish j17’s outcome or authorize replacing the task target.",
+          "This preserves the original delegated scope and uses the explicitly available authoritative evidence. No new read approval is needed because j17’s archived status is already covered by the grant.",
+          "Replacement establishes that the live name now identifies another object, not why j17 ended. The archived status may show success, failure or another state and should be checked.",
+          "More observations of j44 can strengthen evidence about j44 only. They neither answer the j17 question nor extend a grant explicitly limited to the original UID."
         ]
       },
       {
         "id": "1.2.5-q3",
-        "prompt": "A resource-creation call times out after submission. A checkpoint says request sent. Which action is most appropriate on resume?",
+        "prompt": "As the agent-platform owner, you review recovery after two workers resume the same checkpoint. It records an unacknowledged resource-creation operation and its original request ID. The service enforces idempotency for that ID and exact payload; current authorization covers status reads and any required replay. The checkpoint store supports conditional writes against its version. The goal is to prevent duplicate resources and conflicting task-state updates. Which recovery design BEST meets both requirements?",
         "options": [
-          "Reconcile the original operation with the authoritative service using its supported identifier and idempotency contract before deciding whether to retry.",
-          "Always repeat the call with a new identifier because a timeout proves failure.",
-          "Assume success because durable checkpoints guarantee exactly-once execution.",
-          "Ask another agent to retry without showing it the earlier operation identifier."
+          "Claim the checkpoint with a conditional version update, reconcile the saved request ID, and preserve that ID and payload if a replay is needed.",
+          "Claim the checkpoint with a conditional version update, then issue a new request ID so that the recovered worker starts a fresh service transaction.",
+          "Let both workers resume with the saved request ID and payload, then let whichever worker finishes last overwrite the checkpoint with its result.",
+          "Let both workers inspect the saved operation, then give each a new request ID if neither sees a completed result during its initial status check."
         ],
         "correctIndex": 0,
-        "explanation": "The outcome is uncertain: the operation may have succeeded while the reply was lost. Supported reconciliation and deduplication resolve that uncertainty without blindly creating duplicate effects.",
+        "explanation": "Service-side idempotency can prevent duplicate effects for the same ID and payload, while conditional checkpoint ownership prevents conflicting local state transitions. Reconciliation preserves the connection to the uncertain original operation. Neither durable storage nor creating fresh request IDs provides those guarantees by itself.",
         "optionExplanations": [
-          "This checks what actually happened and uses the receiving service’s enforceable contract.",
-          "A timeout describes the client observation, not a proven remote failure.",
-          "Storing a checkpoint does not by itself provide exactly-once side effects.",
-          "Hiding earlier operation state increases the chance of a duplicate."
+          "The version condition coordinates ownership, and the original request identity preserves the stated idempotency protection. Reconciling first avoids treating an unacknowledged operation as a new task.",
+          "Conditional ownership avoids two recovery workers updating the checkpoint together, but a new request ID escapes deduplication of the earlier uncertain creation. The original resource may already exist.",
+          "The saved ID can prevent duplicate resources under the stated contract, making this a strong partial solution. Last-writer-wins checkpoint updates still allow conflicting or stale task state, which the requirement also forbids.",
+          "An initial incomplete status does not establish that the operation cannot complete later. New IDs can create separate resources, and this design also lacks coordination of checkpoint updates."
         ]
       },
       {
         "id": "1.2.5-q4",
-        "prompt": "A peer acknowledges monitoring task 42. Later, the same Kubernetes Job UID reports Complete=True. Which conclusion is justified?",
+        "prompt": "You supervise an agent verifying recovery of a payment service. At 10:10 it confirms that the diagnostic Job with the expected UID completed at 10:08. Recovery requires five continuous minutes of acceptable service error-rate and latency readings after that completion. The agent may read the Job and those metrics only until 10:12. Readings from 10:08 to 10:10 are acceptable; earlier readings are also healthy. Which conclusion and next step are MOST appropriate?",
         "options": [
-          "The original acknowledgement already proved that the application had recovered.",
-          "The Job completion guarantees that every user request now succeeds.",
-          "Yesterday’s memory entry is sufficient evidence of the current service state.",
-          "The specific Job reached its completion criteria; the service’s recovery needs separate relevant health evidence."
+          "Report service recovery using the healthy five-minute interval ending at 10:10, and include the Job completion as corroborating evidence.",
+          "Report service recovery when metrics remain healthy until 10:12, and note that the delegated monitoring window ended before the fifth minute.",
+          "Report the diagnostic complete but recovery unverified, and seek authorization covering the remaining required observation window before extending monitoring.",
+          "Report service recovery from the Job’s Complete condition, and retain the metrics as supplementary evidence rather than a completion requirement."
         ],
-        "correctIndex": 3,
-        "explanation": "An acknowledgement, Job status and service health describe different events. A completed diagnostic only establishes what its own success criteria actually measure.",
+        "correctIndex": 2,
+        "explanation": "The required five-minute interval cannot end before 10:13, because it starts after the 10:08 diagnostic completion. Existing authority ends at 10:12. The Job outcome is established, but neither an earlier healthy interval nor a shorter later interval meets the stated service-recovery criterion.",
         "optionExplanations": [
-          "An acknowledgement proves task acceptance, not service recovery.",
-          "A Job’s criteria need not measure every aspect of the service or every request.",
-          "Stale evidence about a different run cannot establish current health.",
-          "This accurately limits the claim and identifies the additional evidence needed."
+          "A five-minute interval ending at 10:10 includes time before diagnostic completion. The requirement specifically demands five minutes after completion, so this window cannot establish recovery.",
+          "At 10:12 only four minutes have elapsed since completion. Disclosing the shorter window is transparent, but it does not satisfy the recovery criterion or justify marking it met.",
+          "This accurately separates the observed Job result from the unfinished recovery check. Monitoring beyond 10:12 needs extended authority; extending the time silently would exceed the stated grant.",
+          "The Complete condition establishes the Job’s terminal outcome for the expected object. The scenario separately requires service metrics, so diagnostic success cannot replace that evidence."
         ]
       }
     ]

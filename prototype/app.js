@@ -178,7 +178,7 @@ async function topicPage(domain, objective, topic, version) {
       learning.mountCompletion(container.querySelector('#lesson-completion'), topic, lesson.version);
       learning.visit(topic, lesson.version);
     }
-    mountQuiz(container.querySelector('#knowledge-check'), lesson.quiz.questions, `lesson:${lesson.id}@${lesson.version}`);
+    mountQuiz(container.querySelector('#knowledge-check'), lesson.quiz.questions, `lesson:${lesson.id}@${lesson.quiz.version ?? lesson.version}`);
   } catch {
     contentCache.delete(topic.lessonPath);
     if (version === routeVersion) loadFailure(container, 'lesson');

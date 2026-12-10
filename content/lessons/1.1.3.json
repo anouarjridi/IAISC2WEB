@@ -73,76 +73,77 @@
     "questions": [
       {
         "id": "1.1.3-q1",
-        "prompt": "A training job computes loss derivatives through each layer, then Adam changes the weights. Which statement assigns the roles correctly?",
+        "prompt": "An evolutionary architecture search scores networks using a weighted combination of size, accuracy, and latency. Its top-ranked network, Compact, has 8 million parameters, 94% accuracy, and 15 ms latency. Balanced has 12 million, 96%, and 19 ms; Fast has 14 million, 97%, and 16 ms; Accurate has 10 million, 98%, and 23 ms. The owner requires accuracy ≥ 95% and latency ≤ 20 ms, then the fewest parameters. All measurements use the same representative workload. Which selection implements that rule?",
         "options": [
-          "Adam supplies the target labels and backpropagation authorizes deployment.",
-          "Backpropagation computes gradients; Adam applies the parameter update.",
-          "Backpropagation chooses the architecture; Adam performs inference only.",
-          "Both operations are alternative learning paradigms."
+          "Select Compact because its superior search fitness already incorporates the measured accuracy and latency tradeoffs.",
+          "Select Accurate because it is the smallest network meeting the accuracy threshold and has the highest measured accuracy.",
+          "Select Fast because it dominates Balanced on accuracy and latency, so parameter count should be considered only after those benefits.",
+          "Select Balanced because it meets both hard limits and is the smallest of the candidates remaining after feasibility checks."
         ],
-        "correctIndex": 1,
-        "explanation": "The gradient calculation and update rule are distinct parts of a common training loop.",
+        "correctIndex": 3,
+        "explanation": "Compact fails the accuracy floor and Accurate fails the latency ceiling. Balanced and Fast meet both limits; the owner's subsequent size priority selects Balanced. Weighted search fitness cannot authorize a hard-limit violation.",
         "optionExplanations": [
-          "Target construction and deployment authorization are separate concerns.",
-          "Correct: backpropagation supplies gradients used by the optimizer.",
-          "Architecture selection is not what backpropagation does; Adam is an optimizer.",
-          "Neither operation describes the source of the learning signal."
+          "A weighted score permits tradeoffs unless hard constraints are separately enforced. Compact's 94% accuracy violates the explicitly required 95% floor despite its high score.",
+          "Accurate meets the accuracy floor but its 23 ms latency exceeds the 20 ms ceiling. Meeting one requirement does not make it an eligible candidate.",
+          "Fast improves two measurements but uses more parameters. It does not dominate Balanced across all three objectives, and the owner prioritized smallest size once the hard limits pass.",
+          "Correct. Balanced satisfies both acceptance thresholds and has fewer parameters than the other feasible candidate. This follows the stated priority rather than inventing a preference for extra accuracy or speed."
         ]
       },
       {
         "id": "1.1.3-q2",
-        "prompt": "A model trains on 10,000 examples with batches of 100, updating after every batch. How many updates occur in one complete epoch?",
+        "prompt": "A team uses an evolutionary outer loop to choose neural-network architectures and gradient-based training to fit each candidate. After every search generation, it evaluates the finalists on the same 'independent test set' and keeps the best performer. That set now shows excellent results, while performance on newly arriving services is poor. Which change most directly restores credible final performance evidence?",
         "options": [
-          "1, because an epoch is an update.",
-          "10, because only one tenth of the records count.",
-          "100, because each of 100 batches triggers an update.",
-          "10,000, because every record must cause a separate update."
+          "Use development data for repeated search decisions and reserve a new representative set, untouched by those decisions, for final assessment.",
+          "Increase mutation rates to improve search diversity and continue using the existing test set to compare the additional candidates.",
+          "Add stronger regularization to each candidate and retain the existing test set because it is never used for gradient updates.",
+          "Replace the evolutionary loop with a fixed architecture and report that architecture's score on the existing test set."
         ],
-        "correctIndex": 2,
-        "explanation": "10,000 divided by 100 gives 100 batches, and the scenario explicitly specifies one update per batch.",
+        "correctIndex": 0,
+        "explanation": "Repeatedly choosing architectures from test results makes that set part of development, even when backpropagation never sees it. An untouched representative final assessment is needed to evaluate generalization.",
         "optionExplanations": [
-          "An epoch is a pass over the dataset, not a single update.",
-          "There is no stated rule limiting training to one tenth of the records.",
-          "Correct under the stated batch and update schedule.",
-          "Examples are processed in batches here, not with one update per record."
+          "Correct. Search choices must use development evidence; a new held-out set restores a final assessment boundary after the old one was consumed by selection.",
+          "Diversity can help search but also creates more opportunities to select a candidate suited to the reused set. It does not restore that set's independence.",
+          "Regularization may reduce overfitting within a training run, but architecture selection also learns from feedback. No-gradient access does not make repeated selection independent.",
+          "A fixed architecture may simplify the pipeline, but reporting a result on an already consulted set does not undo the information used in choosing the final system."
         ]
       },
       {
         "id": "1.1.3-q3",
-        "prompt": "A planner minimizes cost with estimated latency at most 150 ms. Its candidates are A: 50 units/180 ms, B: 80/130 ms, and C: 100/105 ms. Which choice follows the stated objective?",
+        "prompt": "A training job processes 12,000 examples for one epoch in minibatches of 100. It accumulates gradients across four minibatches before each optimizer step, with no incomplete group. Afterwards the model serves requests with fixed weights while its recurrent hidden state changes. Which audit record correctly distinguishes training from inference?",
         "options": [
-          "A, because cost always overrides constraints.",
-          "B, because it is the cheapest feasible displayed candidate.",
-          "C, because any additional speed overrides cost.",
-          "All three, because fitness automatically guarantees feasibility."
+          "Training performs 120 optimizer steps; each later hidden-state change is another parameter update and must increment the training-step counter.",
+          "Training performs 30 optimizer steps; later hidden-state changes are runtime state updates and do not establish further parameter fitting.",
+          "Training performs 30 optimizer steps; later hidden-state changes demonstrate continued learning even if the stored weight values stay identical.",
+          "Training performs 480 optimizer steps; each accumulated minibatch contributes four updates, while later requests leave all model state unchanged."
         ],
         "correctIndex": 1,
-        "explanation": "A violates the latency limit. Both B and C satisfy it, and B costs less. This is a choice among the shown alternatives, not proof of global optimality.",
+        "explanation": "There are 120 minibatches and one optimizer step per four, giving 30 weight-update steps. Inference can change recurrent state without changing the learned parameters.",
         "optionExplanations": [
-          "A fails the explicit constraint, so its lower cost is insufficient.",
-          "Correct: B is feasible and cheaper than C.",
-          "The objective minimizes cost subject to a limit, not latency at any cost.",
-          "Feasibility must be checked; A visibly fails."
+          "This counts minibatches rather than accumulated optimizer steps. It also conflates runtime hidden state with the fitted parameters.",
+          "Correct. The arithmetic follows the explicit accumulation rule, and the inference observation shows stateful computation rather than evidence of additional training.",
+          "The step count is correct, but runtime state carrying sequence information is not, by itself, parameter learning. The scenario explicitly states that inference weights remain fixed.",
+          "Accumulation reduces the number of optimizer steps relative to minibatches rather than multiplying it. A recurrent model can also change runtime state during inference."
         ]
       },
       {
         "id": "1.1.3-q4",
-        "prompt": "An evolutionary system generates candidate programs and evaluates them in a test environment. The best program receives a high fitness score. What is the strongest next step before production use?",
+        "prompt": "A demand forecaster feeds an evolutionary replica planner. Offline training and validation errors are low, and every proposed plan passes the planner's latency calculation. In production, plans underprovision only the new cluster. Investigation finds that its telemetry reports request rate per second, while the forecaster's input contract expects requests per minute; all artifacts match their approved hashes. Which change should be made before retuning the model or search?",
         "options": [
-          "Treat the score as authorization and execute with administrator privileges.",
-          "Assume that evolution has proved the program globally optimal.",
-          "Skip isolation because candidate programs are only mathematical representations.",
-          "Independently check requirements and permitted actions, and restrict execution privileges."
+          "Increase the mutation range so the planner explores larger replica counts despite the current demand forecasts.",
+          "Raise the training epoch limit so the forecaster can reduce the residual error found in the offline data.",
+          "Normalize and validate telemetry units at the input boundary, then re-evaluate the forecast and resulting plans.",
+          "Increase the latency penalty so plans based on the current forecasts receive a stronger conservative preference."
         ],
-        "correctIndex": 3,
-        "explanation": "Fitness is evidence relative to the evaluator, not a proof of safety or permission. Executable candidates require isolation, validation and controlled authority.",
+        "correctIndex": 2,
+        "explanation": "The demonstrated defect is an input-contract mismatch. Both prediction and optimization consume the wrong scale, so changing their tuning before repairing the interface would preserve the causal error.",
         "optionExplanations": [
-          "A quality score does not grant privileges or validate omitted requirements.",
-          "A finite search provides no general proof of global optimality.",
-          "Executing a candidate program can have real effects and consume resources.",
-          "Correct: independent checks and bounded authority address risks that fitness alone does not."
+          "A wider search can examine more plans, but those candidates would still be scored using forecasts derived from incorrectly scaled inputs.",
+          "More epochs address fitting behavior, not a production feature whose units differ from training. The observed offline error does not identify a training shortfall.",
+          "Correct. Repairing the explicit unit mismatch makes the production input comparable to the evaluated input; the downstream results must then be reassessed.",
+          "A stronger penalty could change plan selection but would still use latency estimates built from the wrong demand scale. It does not repair the demonstrated interface defect."
         ]
       }
-    ]
+    ],
+    "version": 2
   }
 }

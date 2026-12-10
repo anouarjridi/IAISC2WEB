@@ -63,77 +63,78 @@
     "Evaluate relevance, recall, latency, freshness and isolation separately; propagate updates and deletions across all retained copies."
   ],
   "quiz": {
+    "version": 2,
     "questions": [
       {
         "id": "1.2.9-q1",
-        "prompt": "A tenant B engineer requests two runbooks. Trusted retrieval obtains an unfiltered top-three list containing two tenant A records and one B record. Current access filtering leaves one result. What is the correct response?",
+        "prompt": "A pre-production trace uses synthetic tenant records. A trusted retrieval service gets the global top three: A1, A2 and B1. It sends their text to an external reranker, then filters for the requesting tenant B before generation. The reranker is authorised to receive B data only. Relevant, authorised B2 exists outside the global top three, and the database supports eligible-corpus search. The pilot must return two authorised candidates when available. Which design change BEST meets both requirements?",
         "options": [
-          "Return the best A record because its score is highest.",
-          "Pass all three to the model with an instruction to mention only B.",
-          "Keep A records undisclosed and improve eligible-candidate retrieval if two relevant authorised records exist.",
-          "Disable access filtering until the vector index is rebuilt."
+          "Move reranking inside the trusted service, keep the global top three, and filter their text before sending the remaining results to the generator.",
+          "Keep the external reranker, increase the global candidate count, and apply the trusted tenant filter to the reranker’s returned results.",
+          "Search the trusted B-eligible corpus for two candidates, then send only those authorised candidates to the external reranker.",
+          "Keep the global top three, instruct the external reranker to retain only B records, and verify its selected tenant labels before generation."
         ],
         "correctIndex": 2,
-        "explanation": "Authorisation takes priority over filling a result count. A small unfiltered candidate set can reduce authorised recall; adjust search without disclosing forbidden candidates.",
+        "explanation": "Tenant filtering after external reranking is too late: A text has already crossed the permitted boundary. Searching the eligible B corpus also avoids starvation caused by a small global candidate set. Trusted post-filtering can be confidential, but the stated global top-three set cannot supply both available B candidates.",
         "optionExplanations": [
-          "Similarity does not grant permission.",
-          "The model would already receive protected content.",
-          "Correct: preserve confidentiality and address retrieval quality separately.",
-          "An index rebuild does not justify disabling access controls."
+          "This can fix the external disclosure boundary because broad candidates stay within the trusted service. It still leaves only B1 after filtering, so it fails the explicit two-candidate requirement despite B2 being available.",
+          "Oversampling may recover B2, but the external reranker still receives unauthorised A text before the filter. Better authorised recall does not repair the exposure.",
+          "Correct: the eligibility decision occurs before external exposure, and the search can find B1 and B2 without being limited by the global top-three selection.",
+          "The reranker must receive the text to apply the instruction, so A data is disclosed before its response is checked. A generated tenant selection is not a substitute for the trusted access boundary."
         ]
       },
       {
         "id": "1.2.9-q2",
-        "prompt": "An exact top-three baseline is {v2,v5,v8}; an ANN query returns {v2,v5,v9} over the same eligible corpus. What does recall@3 against this baseline equal?",
+        "prompt": "A vector-search release gate requires recall@5 of at least 0.8 for a mandatory tenant-filtered query and p95 latency of at most 100 ms on the representative filtered workload. The exact eligible neighbours for the query are {b1,b2,b3,b4,b5}. Configuration X returns {b1,b2,b3,b4,b9}, with mean latency 60 ms and p95 140 ms. Y returns {b1,b2,b3,b8,b9}, with mean 40 ms and p95 80 ms. Human reviewers prefer some Y answers, but the gate has not changed. Which recommendation is BEST supported?",
         "options": [
-          "100%, because three results were returned.",
-          "2/3, measuring recovery of the exact neighbours rather than probability of answer correctness.",
-          "1/3, because one result differs.",
-          "A score that proves no unauthorised content can be returned."
+          "Release X: it recovers four exact neighbours and its 60 ms mean latency is below the 100 ms release limit.",
+          "Release Y: it returns five eligible neighbours within the latency limit, so its recall@5 meets the required threshold.",
+          "Release Y: reviewer preference establishes that its lower overlap is acceptable under the existing recall and latency gate.",
+          "Release neither yet: X fails the p95 limit and Y has recall 0.6; tune and reevaluate the filtered workload against both requirements."
         ],
-        "correctIndex": 1,
-        "explanation": "The intersection contains two of the three exact neighbours. Recall measures that recovery, not factual accuracy or authorisation.",
+        "correctIndex": 3,
+        "explanation": "X recovers four of five exact neighbours, giving recall 0.8, but its p95 of 140 ms exceeds the 100 ms limit. Y meets the latency limit but recovers only three of five, giving recall 0.6. Human relevance is valuable separate evidence, but it does not silently redefine the explicit gate.",
         "optionExplanations": [
-          "Result count is not overlap with the expected neighbours.",
-          "Correct: two expected neighbours were recovered out of three.",
-          "One-third is the fraction missed, not the fraction recovered.",
-          "Recall alone does not test access enforcement."
+          "X meets the recall requirement, but the latency gate is p95, not mean. A 60 ms mean does not cancel the measured 140 ms p95 violation.",
+          "Returning five eligible results establishes result count and eligibility, not overlap with the exact neighbours. Only b1, b2 and b3 overlap, so recall is 3/5 = 0.6.",
+          "Human relevance and exact-neighbour recall measure different properties. Reviewers’ preference could inform a deliberate gate revision, but does not satisfy the unchanged 0.8 requirement.",
+          "Correct: each configuration violates a different explicit condition. Tune search effort or design and repeat representative filtered evaluation rather than substituting a more convenient metric."
         ]
       },
       {
         "id": "1.2.9-q3",
-        "prompt": "A source document is deleted from the live vector index, but old generated answers can still quote it from a cache. Which conclusion is correct?",
+        "prompt": "At 10:00, access to a runbook is revoked for a user. The live index immediately enforces the new ACL, but a generated-answer cache still contains quotations, and a 09:00 backup contains the old ACL. Policy requires revocation on every serving path and permits protected backup retention for 30 days. A restore may occur before re-embedding finishes. Which plan BEST maintains the revocation through normal use and restore?",
         "options": [
-          "Deletion is complete because the database record is gone.",
-          "Cached text is safe because it no longer has a live vector.",
-          "The cache should re-embed the deleted text automatically.",
-          "Deletion handling must include affected caches and other retained copies according to policy."
+          "Invalidate or reauthorise affected cached answers and replay durable revocation records before restored content is served; retain protected backups under policy.",
+          "Invalidate affected cached answers and restore the backup’s original ACLs first; apply current revocations during the subsequent re-embedding job.",
+          "Re-embed the live runbook under its new ACL and let cached answers expire normally; replay revocations only when each restored vector is rebuilt.",
+          "Purge the live vectors and invalidate cached answers now; allow a restored index to serve using the ACL metadata saved in its backup."
         ],
-        "correctIndex": 3,
-        "explanation": "Index deletion addresses one copy. Cached content, replicas, exports and restore paths need explicit lifecycle handling.",
+        "correctIndex": 0,
+        "explanation": "An updated live-index ACL does not control quotations already cached or permissions recovered from an older snapshot. Enforce current access on those paths, retain durable revocation or tombstone state, and replay it before restored data becomes accessible. Background representation updates and permitted backup retention do not postpone serving-time revocation.",
         "optionExplanations": [
-          "A live-index operation does not prove that all retained content is inaccessible.",
-          "The text remains a disclosure even without its original vector.",
-          "Re-embedding would recreate derived content instead of respecting deletion.",
-          "Correct: inventory retained copies, propagate policy and verify behaviour."
+          "Correct: this covers the active cache and the restore boundary without claiming that all backup bytes must be erased immediately. The current restriction remains effective independently of re-embedding progress.",
+          "Cache invalidation is appropriate, but serving the old ACLs before replay creates a restore-time disclosure window. Re-embedding is not a prerequisite for enforcing a known revocation.",
+          "Re-embedding may update derived content, but waiting for cache expiry leaves an active disclosure path. Waiting for each restored vector rebuild also delays an already-required access restriction.",
+          "Live deletion and cache invalidation address current copies, but the backup can resurrect both content and old permissions. Without replay before service, the restored system loses the revocation."
         ]
       },
       {
         "id": "1.2.9-q4",
-        "prompt": "A team changes its embedding provider but retains old document vectors because both providers output the same number of coordinates. What should the deployment review require?",
+        "prompt": "A security reviewer finds that an ingestion job copies tenant and approval fields from each uploaded document’s own header into vector-record access metadata. Server-side prefilters and direct-ID retrieval both trust those fields. A test document labelled “tenant B, approved” is indexed that way even though the organisation’s authoritative source catalog assigns it to tenant A. The affected collection can be quarantined while other collections remain available. Which response BEST restores the access-control boundary?",
         "options": [
-          "Evidence of compatible query/document spaces and metrics, or a controlled re-embedding and matched index migration.",
-          "Only a check that the database accepts the vector length.",
-          "Changing from cosine to Euclidean distance without evaluation.",
-          "Increasing the requested number of search results until the answer appears plausible."
+          "Require signed uploader identity for future imports and preserve existing access metadata; the signature can identify who supplied each tenant label.",
+          "Require the caller’s trusted tenant B claim in every query and preserve existing access metadata; this makes all retrieval paths use the same tenant filter.",
+          "Quarantine affected records across retrieval paths and rebuild their access metadata from the authoritative catalog before making them available again.",
+          "Change future ingestion to use the authoritative catalog and preserve existing indexed records until their normal refresh, avoiding disruption to valid searches."
         ],
-        "correctIndex": 0,
-        "explanation": "Dimensionality alone does not establish semantic compatibility. Versioned migration and evaluation keep query and document representations consistent.",
+        "correctIndex": 2,
+        "explanation": "The trusted enforcement mechanisms are consuming access labels derived from untrusted content. A consistent filter cannot correct that provenance error. Contain the already affected records across both search and direct retrieval, then rebuild tenant and approval metadata from the authoritative catalog before restoring availability.",
         "optionExplanations": [
-          "Correct: verify compatibility or replace the incompatible representation consistently.",
-          "Shape validation is necessary but does not validate meaning.",
-          "A different metric does not generally repair unrelated embedding spaces.",
-          "A plausible output is not evidence that the retrieval configuration is correct."
+          "An authenticated uploader can still supply an incorrect label. Attribution establishes who submitted content, not whether the content’s self-declared tenant and approval values are authorised; existing records also remain affected.",
+          "A trusted caller identity is necessary, but comparing B with a forged B record label still permits the wrong document. The demonstrated defect is the record’s access metadata, not missing consistency between query paths.",
+          "Correct: quarantine closes the current exposure paths while trusted metadata is reconstructed. It repairs the authority of the access labels rather than merely repeating checks against incorrect labels.",
+          "Fixing future ingestion prevents new instances, but leaves currently mislabelled records available until refresh. The explicit quarantine option allows containment without disabling unaffected collections."
         ]
       }
     ]
