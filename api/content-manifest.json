@@ -1,5 +1,5 @@
 {
-  "courseVersion": "2026-12-10.2",
+  "courseVersion": "2026-12-10.3",
   "topics": {
     "1.1.1": {
       "id": "1.1.1",
@@ -98,6 +98,41 @@
       "version": 1,
       "domainId": "1",
       "objectiveId": "1.2"
+    },
+    "1.3.1": {
+      "id": "1.3.1",
+      "title": "Model reliability limitations (e.g., hallucinations, non-determinism, uncertainty)",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.3"
+    },
+    "1.3.2": {
+      "id": "1.3.2",
+      "title": "Lifecycle degradation (e.g., model, data, and behavioral drift)",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.3"
+    },
+    "1.3.3": {
+      "id": "1.3.3",
+      "title": "Model collapse",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.3"
+    },
+    "1.3.4": {
+      "id": "1.3.4",
+      "title": "Standard evaluation metrics and benchmarks",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.3"
+    },
+    "1.3.5": {
+      "id": "1.3.5",
+      "title": "Operational modes (e.g., Human-in-the-Loop (HITL) vs. automated execution)",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.3"
     }
   },
   "quizzes": {
@@ -1591,6 +1626,557 @@
             "The per-call and call-count checks pass, but 14,600 + 4,600 + 1,200 = 20,400 exceeds the task budget. Capacity in one context window does not grant another 400 tokens to the complete workflow.",
             "The arithmetic fits the cumulative budget, but it repeats an output limit already shown to cut off required references and falls below the stated complete-report reservation. Keeping duplicate history is a poor trade for another incomplete answer.",
             "Waiting can resolve a time-based rate limit, but none applies here. The hard cumulative task budget does not reset at a quota boundary, so the unchanged 5,800-token recovery remains over budget."
+          ]
+        }
+      ]
+    },
+    "lesson:1.3.1": {
+      "id": "lesson:1.3.1",
+      "version": 1,
+      "topicId": "1.3.1",
+      "objectiveId": "1.3",
+      "questions": [
+        {
+          "id": "1.3.1-q1",
+          "prompt": "A security engineer compares two runs of a change-advice assistant. The model revision, prompt template, decoding seed and user request match, but the retrieval service refreshed its index between runs and tool responses were not recorded. The proposed targets differ. An authorised synthetic reproduction can retain exact context and simulated tool results. Which next experiment BEST isolates whether the generator itself is responsible for the difference?",
+          "options": [
+            "Repeat both requests against the current live index with sampling disabled, treating matching final wording as evidence that the earlier generator was unstable.",
+            "Replay a controlled fixture with identical ordered context and tool results, then vary retrieval or tool inputs separately while checking target-level outcomes.",
+            "Compare the saved request and template hashes, then attribute any remaining target differences to the fixed model because its visible inputs match.",
+            "Run several alternative models against the refreshed index, then accept the majority target as the reference for classifying the earlier difference."
+          ],
+          "correctIndex": 1,
+          "explanation": "The complete inputs were not controlled: retrieval and tool state may have changed. A controlled fixture holds those factors constant and tests the consequential target, allowing changes to be isolated rather than attributed from incomplete traces.",
+          "optionExplanations": [
+            "This changes sampling but still uses live upstream state. Matching wording would not identify which uncontrolled factor caused the earlier target difference.",
+            "Correct: the experiment controls the actual supplied evidence and tool observations, then changes one boundary at a time. It assesses the target decision rather than only wording.",
+            "Request and template hashes omit retrieved context and tool observations. Their agreement cannot establish identical model inputs or isolate the generator.",
+            "Agreement across replacement models does not reconstruct the earlier context and can reflect shared retrieval evidence. It is not an authoritative reference for the intended target."
+          ]
+        },
+        {
+          "id": "1.3.1-q2",
+          "prompt": "You must choose a selective-answering policy for 200 representative security-triage cases with adjudicated outcomes. Both release gates are mandatory: no more than 3% of automatic answers may be wrong, and no more than 60 cases may require review. Policy A answers 160 cases with six errors; B answers 120 with three errors. No performance is known for combining their decisions. Which recommendation is justified?",
+          "options": [
+            "Release A because its six errors are 3% of all 200 cases and its 40 deferrals fit within the available review capacity.",
+            "Release B because its 2.5% answered-case error rate meets the quality gate, even though its 80 deferrals exceed the planned queue.",
+            "Use B for its accepted cases and A for 20 of B’s deferrals, assuming the two measured error rates bound the combined policy’s errors.",
+            "Release neither under the existing gates; validate an adjusted policy or provision an explicitly approved change to the review-capacity constraint."
+          ],
+          "correctIndex": 3,
+          "explanation": "A has a conditional error rate of 6/160 = 3.75%, so it fails the quality gate. B has 3/120 = 2.5% errors but defers 80, exceeding review capacity. The performance of a combined policy is unknown; neither measured option meets both mandatory conditions.",
+          "optionExplanations": [
+            "The quality denominator is automatically answered cases, not all submitted cases. A has acceptable deferral load but 3.75% conditional error.",
+            "B meets the stated quality requirement but exceeds the separate mandatory capacity limit by 20 cases. Quality does not silently waive that constraint.",
+            "The selected deferrals form a different subset, and their outcomes under A are not given. Aggregate rates for A and B do not establish the hybrid’s conditional risk.",
+            "Correct: this preserves both hard gates and requires evidence for a new policy. Any capacity change is an explicit operating decision, not an arithmetic reinterpretation."
+          ]
+        },
+        {
+          "id": "1.3.1-q3",
+          "prompt": "An analyst evaluates a classifier’s “0.90 probability of benign” score used for optional automatic closure. In a current adjudicated test group, 1,000 cases receive that score: 800 are from managed endpoints and 200 from newly onboarded appliances. Benign outcomes occur in 760 managed cases and 140 appliance cases. Automatic closure for appliances requires at least 85% observed benign outcomes in the relevant validated score group. Sample sizes are accepted for this exercise. Which conclusion BEST follows?",
+          "options": [
+            "The appliance result shows the model is globally uncalibrated at 0.90, so the managed-endpoint result should also be treated as only 70% benign.",
+            "The pooled group matches 90%, so the classifier’s calibrated score meets the 85% closure gate for either platform without further segmentation.",
+            "The pooled group matches 90%, but the appliance group is only 70% benign; this score group does not meet the stated appliance closure gate.",
+            "The managed-endpoint group is 95% benign, so its five-point surplus can offset the appliance shortfall when the platform operates one shared queue."
+          ],
+          "correctIndex": 2,
+          "explanation": "The pooled frequency is (760+140)/1,000 = 90%, but appliance outcomes are 140/200 = 70%. Pooled calibration does not establish subgroup calibration or satisfy an explicitly appliance-specific operating gate.",
+          "optionExplanations": [
+            "The appliance mismatch does not erase the managed-endpoint evidence or change the arithmetic of the pooled group. Each scope must be interpreted accurately.",
+            "The pooled match conceals the difference between platform groups. It does not supply the required appliance-specific validation.",
+            "Correct: the pooled result and the subgroup shortfall can both be true. The stated appliance decision must use its relevant outcome evidence.",
+            "A shared queue does not change the explicitly subgroup-specific acceptance criterion. Performance on managed endpoints cannot compensate for appliance errors under this rule."
+          ]
+        },
+        {
+          "id": "1.3.1-q4",
+          "prompt": "A response-planning assistant is evaluated on fictional incidents. Each case permits several alternative plans, but every valid plan must use the specified resource, respect action preconditions and reach the required safe end state. Some preconditions become true only after earlier actions; an intermediate violation is unacceptable even if the final state is safe. Which evaluation BEST accepts valid alternatives without overlooking those violations?",
+          "options": [
+            "Execute each proposed sequence in the authorised simulator, check its target and final state, and accept it when that state matches an approved outcome.",
+            "Compare proposed sequences with the approved reference sequence, ignoring wording but requiring the same action order even for independent operations.",
+            "Execute plans in the authorised simulator, enforce each step’s current preconditions and scope, and check the end state while allowing valid alternatives.",
+            "Check each proposed action’s permissions and preconditions against the initial state, then accept the action set in any order if those checks pass."
+          ],
+          "correctIndex": 2,
+          "explanation": "Reliability here requires a valid execution path as well as a safe final state. Preconditions may change after each step, and intermediate violations cannot be compensated by the final result. Stepwise simulation can evaluate those requirements while accepting alternative valid plans.",
+          "optionExplanations": [
+            "Target and final-state checks can miss an invalid intermediate step. The stem explicitly rejects such violations even when the sequence ends in an approved state.",
+            "This avoids wording sensitivity but still rejects harmless rearrangements of independent actions. It evaluates conformity to one sequence rather than all plans satisfying the stated constraints.",
+            "Correct: each action is checked against the state that actually precedes it, with the target and authority scope enforced and the final outcome verified. Valid alternatives can pass.",
+            "Initial-state validation cannot establish correctness after earlier steps change the state. It may reject a valid later action whose precondition is not yet true, or accept an order that invalidates a later prerequisite."
+          ]
+        }
+      ]
+    },
+    "lesson:1.3.2": {
+      "id": "lesson:1.3.2",
+      "version": 1,
+      "topicId": "1.3.2",
+      "objectiveId": "1.3",
+      "questions": [
+        {
+          "id": "1.3.2-q1",
+          "prompt": "A frozen incident classifier expects elapsed time in seconds. A rollout leaves two active telemetry producers: trusted version v1 sends seconds and v2 sends milliseconds under the same numeric field. Their numeric ranges overlap, and each event carries a verified producer-version tag. Paired replay reproduces incorrect scores only when v2 values enter unchanged. Which repair should the owner validate FIRST?",
+          "options": [
+            "Divide elapsed-time values from both producers by 1,000 before inference, then verify that the overall alert volume approaches its reference level.",
+            "Infer the unit from each value’s magnitude and divide only values above a chosen boundary, then validate the combined score distribution.",
+            "Use the trusted version tag to convert v2 values and preserve v1 values, then replay equivalent events from both producers against the agreed contract.",
+            "Leave the numeric values unchanged and introduce producer-specific alert thresholds, then use reference alert volumes to select the two thresholds."
+          ],
+          "correctIndex": 2,
+          "explanation": "The model’s feature contract is known, and a trusted version tag identifies which conversion applies. A version-aware adapter restores seconds for v2 while preserving v1. Testing both paths prevents the repair from corrupting an already correct producer.",
+          "optionExplanations": [
+            "This repairs v2 but incorrectly scales values already expressed in seconds by v1. A matching aggregate volume could conceal the resulting errors in one producer group.",
+            "The ranges overlap, so magnitude cannot reliably identify units. An available trusted version tag provides the contract information that this heuristic discards.",
+            "Correct: the conversion follows the authoritative producer contract and preserves the compatible path. Paired replay of both producers checks equivalent physical inputs, not merely aggregate volume.",
+            "Separate thresholds may mask a workload symptom but leave the feature’s meaning inconsistent with the model contract. Reference volume does not establish restored decision quality."
+          ]
+        },
+        {
+          "id": "1.3.2-q2",
+          "prompt": "A security-triage model and threshold remain fixed. Last month, all cases entered automatic processing and the measured answered-case error rate was 8%. This month, a separate router diverts unfamiliar application types to manual review; the automatic path reports 2% error. Manual-review labels have not yet matured, and the case mix changed. Management wants to claim that the model adapted successfully. Which evaluation would BEST test that claim?",
+          "options": [
+            "Compare the two aggregate automatic-path percentages after equalising sample size, because the model and threshold were unchanged.",
+            "Compare model decisions on comparable cohorts with mature reference outcomes, including routed cases, and report routing and subgroup effects separately.",
+            "Count diverted cases as correct automatic abstentions and include them in the denominator, since they cannot produce an immediate automatic error.",
+            "Replay a fixed historical holdout and use unchanged accuracy there as proof that current operational quality is unchanged, without evaluating the routed cases."
+          ],
+          "correctIndex": 1,
+          "explanation": "The measured population changed when the router removed unfamiliar cases. Comparable cohorts, appropriate reference outcomes and separate routing analysis are needed before attributing the lower observed rate to model adaptation or broader system improvement.",
+          "optionExplanations": [
+            "Equal sample sizes do not make populations comparable. The routing change can lower measured error by excluding harder cases without any model adaptation.",
+            "Correct: this separates changes in who was measured from changes in decision quality, and it avoids treating unresolved manual outcomes as known successes.",
+            "Deferral may be an appropriate system response, but its eventual correctness is unresolved and it is not a correct automatic answer. Changing the denominator would misstate the claim.",
+            "A fixed holdout is useful for detecting regressions on its own population. It does not establish quality for newly routed current cases or separate the effects of the changed operating mix."
+          ]
+        },
+        {
+          "id": "1.3.2-q3",
+          "prompt": "An access detector flags 4% of events. Analysts label only flagged events, and the team wants to estimate missed threats among the other 96% before deciding whether retraining is needed. It has budget to adjudicate 400 additional events and must estimate rates for the actual event population. Which sampling plan is MOST appropriate?",
+          "options": [
+            "Probability-sample relevant unflagged strata, record inclusion probabilities, and combine the adjudicated results with existing flagged labels using the sampling design.",
+            "Spend all 400 reviews on the lowest-confidence unflagged events, then apply their raw threat rate to every unflagged event in production.",
+            "Spend all 400 reviews on the most severe flagged events, then treat the remaining unreviewed events as benign until an incident is reported.",
+            "Sample 400 additional flagged events uniformly, then use improved precision estimates from that group as the estimate of missed threats elsewhere."
+          ],
+          "correctIndex": 0,
+          "explanation": "All flagged events already have labels, so the new budget should obtain evidence from the unflagged population. A probability sample across relevant strata, including critical groups, supports estimation when selection probabilities, population shares and uncertainty are accounted for. A targeted raw rate cannot simply be extrapolated.",
+          "optionExplanations": [
+            "Correct: it obtains missing outcome evidence outside the detector’s own selection and combines it with existing labelled data under an explicit sampling design, avoiding redundant review of the already labelled flagged group.",
+            "This can be useful for active learning, but low-confidence cases are selected rather than representative. Their raw threat rate cannot be assigned to all unflagged cases.",
+            "This may prioritise urgent investigations but leaves the missed-threat population largely unobserved. Absence of an incident report is not an adjudicated benign label.",
+            "More labels among flagged events can improve precision estimates there, but do not reveal false negatives among events the detector never flagged."
+          ]
+        },
+        {
+          "id": "1.3.2-q4",
+          "prompt": "A frozen identity-advice model suddenly proposes many more role removals after a policy-document refresh. All proposals are held by an independent approval gate; no removals have executed. The documented operating plan allows read-only analysis and shadow proposals while a suspected drift event is investigated. Current labels are not yet available, and no source of the change has been isolated. Which immediate response BEST fits the evidence and operating plan?",
+          "options": [
+            "Keep the approval gate, adopt the higher proposal frequency as the new normal, and close the drift investigation because the refreshed policy documents are approved.",
+            "Keep the approval gate, tune decoding to recover the earlier proposal frequency, and treat that aggregate match as evidence that the behavioural problem is repaired.",
+            "Keep the approval gate, monitor only cases untouched by the document refresh, and use stable results there to clear the service’s wider operational behaviour.",
+            "Keep the approval gate and permitted read-only scope, compare policy/context revisions on controlled cases, and gather current outcomes before selecting a repair."
+          ],
+          "correctIndex": 3,
+          "explanation": "The change is an investigation signal, not proof of corruption, concept drift or a new authorisation requirement. The existing gate prevents execution, and the approved operating plan permits useful bounded work. Controlled comparison and current outcome evidence can identify whether the policy refresh or another factor requires a repair.",
+          "optionExplanations": [
+            "Approved source documents may justify changed decisions, but their approval does not prove that the assistant interpreted them correctly. Proposal counts alone cannot establish that the new behaviour is appropriate.",
+            "Tuning may reproduce an old frequency while changing which cases receive proposals. An aggregate match does not establish correct interpretation of the refreshed policy or identify the cause of the change.",
+            "Unaffected cases provide a useful reference but exclude the population where the change appeared. Stable results on that subset cannot clear the affected behaviour.",
+            "Correct: it preserves the effective containment boundary, follows the permitted scope and seeks evidence for attribution before changing model or action policy."
+          ]
+        }
+      ]
+    },
+    "lesson:1.3.3": {
+      "id": "lesson:1.3.3",
+      "version": 1,
+      "topicId": "1.3.3",
+      "objectiveId": "1.3",
+      "questions": [
+        {
+          "id": "1.3.3-q1",
+          "prompt": "A research lead investigates why a document classifier loses rare-layout coverage across three releases. The deployment population and protected evaluation set are unchanged. Each release both replaces its corpus with filtered outputs of the previous model and doubles its training steps. The lead can run two matched training experiments from the same archived checkpoint. Which comparison BEST isolates the effect of the corpus policy from the training-duration change?",
+          "options": [
+            "Train the original observed corpus for the earlier number of steps and the latest replacement corpus for the doubled number, then compare rare-layout results.",
+            "Train the latest replacement corpus with two different decoding temperatures, then compare how many rare-layout descriptions each trained model generates.",
+            "Train an authorised retained-evidence mixture and a recursive replacement corpus for the same number of steps, then evaluate both on the protected cases.",
+            "Train both candidates on the latest replacement corpus for the same number of steps, then compare a protected test set with newly generated rare-layout labels."
+          ],
+          "correctIndex": 2,
+          "explanation": "The investigation must vary the corpus policy while holding checkpoint, training duration and evaluation evidence comparable. This comparison tests that policy effect under the controlled conditions; it does not establish a universal rule about synthetic data.",
+          "optionExplanations": [
+            "This preserves the original confounding: both corpus policy and training duration differ. A performance difference cannot be attributed to the corpus policy alone.",
+            "Changing decoding can explore generation diversity, but it does not compare the training-corpus policies under the stated evaluation objective. Generated descriptions are also not independent evidence of rare-layout correctness.",
+            "Correct. The same starting checkpoint, step count and protected evaluation make the corpus policy the intended comparison. Other training settings and sampling budgets must also be kept comparable when executing the experiment.",
+            "This changes evaluation evidence while leaving both training policies identical. Model-generated labels cannot replace the protected reference as independent evidence for the policy comparison."
+          ]
+        },
+        {
+          "id": "1.3.3-q2",
+          "prompt": "A dataset owner budgets exactly 2,000 independent raw draws from a fixed generator. Each draw contains a specified valid failure pattern with probability 0.001. A later filter independently retains each occurrence of that pattern with probability 0.5; rejected records are not replenished. The owner needs the probability that the retained corpus contains at least one occurrence before assessing its training value. Which estimate is correct under these assumptions?",
+          "options": [
+            "The probability is about 63.2%, using a retained-pattern probability of 0.0005 per raw draw; this does not establish trained-model coverage.",
+            "The probability is about 86.5%, using the generator’s 0.001 pattern probability; filtering changes the corpus size rather than the inclusion probability.",
+            "The probability is about 43.2%, multiplying the probability of any raw occurrence by 0.5; the filter halves that batch-level inclusion probability.",
+            "The probability is about 50.0%, using the conditional retention rate; the expected two raw occurrences make the generation stage negligible."
+          ],
+          "correctIndex": 0,
+          "explanation": "Each raw draw yields a retained occurrence with probability 0.001 × 0.5 = 0.0005. The chance of at least one across the fixed raw budget is 1 − (0.9995)^2000 ≈ 0.6322. This estimates sample inclusion under the stipulated model, not preservation by subsequent model fitting.",
+          "optionExplanations": [
+            "Correct. The probability combines generation and retention for each independent draw, then accounts for all 2,000 opportunities. Rejected records are not replenished, and the resulting corpus still requires coverage and training validation.",
+            "86.5% is approximately the chance of any occurrence before filtering. The filter can remove every occurrence, so it changes the chance that the final corpus contains the pattern.",
+            "This applies the filter once to the whole batch. In the stated process, it acts independently on each occurrence, so multiple raw occurrences create multiple chances of retaining one.",
+            "50% describes retention conditional on one specified occurrence. It ignores both the chance of zero raw occurrences and the possibility that several occur and receive separate retention decisions."
+          ]
+        },
+        {
+          "id": "1.3.3-q3",
+          "prompt": "A model-governance reviewer must decide whether a training release has an independently observed reference anchor for unusual contract clauses. Ten thousand records come from a permitted, adjudicated archive containing those clauses. Another supplier provides thirty thousand records generated from summaries of that same archive, and experts correct their labels. The proposal reports forty thousand independent observations after deduplication by exact text. Which inventory treatment BEST supports the review?",
+          "options": [
+            "Count all forty thousand as independent because expert correction removes the generator’s factual errors, then record the corrected labels as provenance.",
+            "Count the thirty thousand supplier records as independent because their supplier and wording differ, while retaining the archive only for rollback.",
+            "Keep the archive in training, randomly split its corrected paraphrases between training and testing, and treat held-out paraphrases as independent coverage evidence.",
+            "Keep the archive and generated descendants separately traced, assess clause coverage and authorised use, and evaluate augmentation on independent held-out evidence."
+          ],
+          "correctIndex": 3,
+          "explanation": "Expert correction and different wording can improve a generated record without turning it into an independent observation. The reference anchor, generated descendants, coverage and held-out evaluation must remain distinguishable; augmentation can be useful if its effect is demonstrated.",
+          "optionExplanations": [
+            "Correct labels are valuable, but they do not create new independently observed contracts. Exact-text deduplication also misses paraphrases that share ancestry.",
+            "A new supplier is not proof of a new source distribution. The stem explicitly says that the supplied records descend from the same archive, whose training anchor should not disappear from the inventory.",
+            "Retaining the archive can preserve an observed anchor, but its generated descendants are not independent test observations merely because records cross a random split. Their parents remain in training, so the proposed evaluation can reward shared information rather than generalisation.",
+            "Correct. This preserves the source and descendant distinction without assuming that all synthetic data is harmful. Independent evaluation tests whether the proposed use improves the intended task and rare-clause coverage."
+          ]
+        },
+        {
+          "id": "1.3.3-q4",
+          "prompt": "A summarisation service has a failing checkpoint M4 descended from three rounds of generated-corpus replacement. The team reconstructs an authorised reference corpus with the missing exception cases, then continues training from M4. A matched pilot starting from the earlier checkpoint M1 uses the same reconstructed corpus, training budget and protected assessment. Both pass common-case checks, but only the M1 branch meets the unchanged exception-case release gate. Which release decision is BEST supported?",
+          "options": [
+            "Approve the M4 branch because its corpus is now corrected and its later checkpoint retains more accumulated training than the M1 branch.",
+            "Prefer the M1 branch for the remaining release checks, preserving both lineages; the comparison shows that corrected data alone did not establish recovery from M4.",
+            "Approve whichever branch has the higher common-case average, because the two branches used identical repaired evidence and therefore have equivalent recovery status.",
+            "Expand the common-case assessment for M4 and approve it if the larger sample confirms its overall score, leaving exception checks to production monitoring."
+          ],
+          "correctIndex": 1,
+          "explanation": "The protected assessment distinguishes the two resulting models under the stated gate. Corpus correction did not make their starting checkpoints interchangeable. The M1 branch is the supported candidate for remaining checks, not an automatic production approval or proof that all M4 recovery is impossible.",
+          "optionExplanations": [
+            "More training history is not proof of retained or recovered coverage. This candidate still fails the explicit exception-case requirement despite using the corrected corpus.",
+            "Correct. This uses the measured branch result and retains auditable ancestry. It avoids claiming that a dataset repair necessarily repairs an inherited model state, while leaving other release checks in place.",
+            "The acceptance conditions include the exception slice. Identical training data and budgets do not force identical learned behaviour from different starting checkpoints, and an aggregate score does not waive the gate.",
+            "More common cases can make that measurement more stable, but do not resolve the already observed exception-case failure. Production monitoring is useful after a candidate meets the mandatory release conditions; it does not replace this unchanged gate."
+          ]
+        }
+      ]
+    },
+    "lesson:1.3.4": {
+      "id": "lesson:1.3.4",
+      "version": 1,
+      "topicId": "1.3.4",
+      "objectiveId": "1.3",
+      "questions": [
+        {
+          "id": "1.3.4-q1",
+          "prompt": "You review a detector that achieved 97% accuracy on a balanced validation set, with a 96% true-positive rate and a 2% false-positive rate. A planning exercise assumes those two conditional rates transfer unchanged to 100,000 operational events containing 100 actual incidents. Reviewers can handle an expected 2,200 alerts in that period. Automatic quarantine requires at least 90% alert precision. Which recommendation is BEST supported by these assumptions?",
+          "options": [
+            "Use automatic quarantine: the transferred 96% detection rate exceeds the precision requirement, and approximately 2,094 alerts fit the expected review capacity.",
+            "Reject review-based triage on capacity grounds: transferring the 3% validation error rate implies 3,000 alerts, exceeding available expected review capacity.",
+            "Assess review-based triage further: approximately 2,094 alerts fit expected capacity, but roughly 4.6% precision does not support automatic quarantine under its gate.",
+            "Use automatic quarantine after confirming the 97% validation accuracy: class prevalence changes the number of alerts but does not change their expected precision."
+          ],
+          "correctIndex": 2,
+          "explanation": "The 99,900 negatives produce an expected 1,998 false alerts, while the 100 incidents produce 96 true alerts. Precision is 96/2,094, approximately 4.6%. Expected triage volume fits 2,200, but quarantine fails its precision gate; real queue and transfer assumptions still need validation.",
+          "optionExplanations": [
+            "This uses recall as if it were precision. Detecting 96% of actual incidents does not mean that 96% of alerts are real incidents in a low-prevalence population.",
+            "The validation error rate includes missed incidents as well as false alerts and changes with the class mix. It is not the fraction of operational events routed to review; use the stated conditional rates and operational populations.",
+            "Correct. It applies the conditional rates to their respective populations and separates mean review feasibility from the unmet quarantine condition, without claiming a deadline guarantee.",
+            "Accuracy on the balanced set is not the precision of operational alerts. With the stipulated conditional rates, changing prevalence changes the ratio of true to false alerts."
+          ]
+        },
+        {
+          "id": "1.3.4-q2",
+          "prompt": "A security classifier candidate has a lower overall Brier score than the baseline on an untouched, representative labelled set. Their overall ROC-AUC values are similar. The release memo claims that the candidate's probabilities are therefore better calibrated for rare high-consequence cases. That slice was retained in the test records, but its results and sample counts have not been examined. Which analysis MOST directly tests the memo's specific claim?",
+          "options": [
+            "Compare predicted probabilities with observed frequencies for that slice, reporting bin counts and uncertainty alongside the aggregate scoring results.",
+            "Compare the models' ROC curves within that slice, accepting the calibration claim if the candidate dominates at the intended operating threshold.",
+            "Recompute the overall Brier score with equal weight per case, accepting the claim if the candidate retains its lower aggregate score.",
+            "Compare precision and recall at the existing action threshold, accepting the calibration claim if both improve within the rare-case slice."
+          ],
+          "correctIndex": 0,
+          "explanation": "The claim concerns probability calibration in a particular slice. Reliability analysis with adequate sample accounting directly compares stated probabilities with observed frequencies there. Aggregate Brier combines several aspects of probabilistic prediction; similar AUC does not isolate calibration.",
+          "optionExplanations": [
+            "Correct. This targets the stated probability-frequency claim and exposes whether the rare slice supplies enough evidence, while retaining the broader evaluation rather than replacing it.",
+            "Within-slice ranking and threshold performance are useful deployment evidence, but they do not establish whether numerical probabilities agree with observed frequencies.",
+            "An unchanged aggregate weighting does not expose a rare slice or separate the components reflected by a proper scoring rule. The specific claim remains untested.",
+            "Improved threshold decisions can coexist with poorly calibrated probabilities elsewhere in the slice. Precision and recall at one cutoff do not establish the full probability-frequency relationship."
+          ]
+        },
+        {
+          "id": "1.3.4-q3",
+          "prompt": "Two assistants process the same 1,000 evaluation cases but may abstain on different cases. A answers 800 with 784 correct; B answers 950 with 912 correct. Among the 800 cases both answer, A is correct on 784 and B on 792. The remaining cases are not a random sample, no outcomes for downstream handling of abstentions are available, and no uncertainty analysis has been performed. Which conclusion is MOST strongly supported for the release memo?",
+          "options": [
+            "Select A as more accurate on the case population, because both systems processed the same 1,000 cases and A’s answered-case rate is higher.",
+            "Select B as having lower end-to-end error, because common-case accuracy and coverage are both higher regardless of how its abstentions are resolved.",
+            "Report B’s higher observed accuracy on the jointly answered subset, and assess remaining cases and uncertainty before claiming full-population superiority.",
+            "Compare A with a random 800-answer subsample from B, using equal sample sizes to make their conditional accuracies representative of the same cases."
+          ],
+          "correctIndex": 2,
+          "explanation": "A’s overall answered-case accuracy is 784/800 = 98%, versus B’s 912/950 = 96%, but those denominators contain different cases. On the shared 800 cases, B has 792/800 = 99% versus A’s 784/800 = 98%. B answers 150 additional cases, with 120 correct; 50 cases receive no answer from either system. The observed subset comparison does not establish complete service outcomes or population superiority.",
+          "optionExplanations": [
+            "The initial workload is shared, but the answered subsets are not. A’s higher conditional percentage cannot be treated as a like-for-like comparison of correctness across the full population.",
+            "B’s coverage and shared-case result are useful evidence, but outcomes on the nonshared cases and abstentions still matter. The supplied data do not establish end-to-end error regardless of that handling.",
+            "Correct. This reports the directly comparable observed result while preserving the limits from nonrandom subset selection, unobserved downstream outcomes and missing uncertainty analysis.",
+            "Randomly reducing B’s answered subset changes its sample size without matching A’s selected cases. Equal counts do not remove the selection difference or make the populations equivalent."
+          ]
+        },
+        {
+          "id": "1.3.4-q4",
+          "prompt": "Your team evaluates an assistant's ability to recommend actions using evidence available during historical incidents. Test questions specify the original decision time. Training and test incidents are disjoint, and the model is frozen, but the retrieval snapshot includes post-incident root-cause reports written days later. The candidate scores much better than the deployed baseline, which was evaluated with the evidence available at each decision time. Which correction BEST restores a meaningful comparison for the stated task?",
+          "options": [
+            "Keep the richer snapshot for both systems and report a larger paired test, since equal access to later reports makes the historical comparison representative.",
+            "Remove later reports from the candidate's training corpus and repeat the existing retrieval evaluation, since the incident split already protects test evidence.",
+            "Retain the later reports but hide their dates from both systems, so that document timestamps cannot directly identify the expected historical answer.",
+            "Evaluate both systems with case-specific evidence available by the stated decision time, retaining provenance and documenting later reports as unavailable inputs."
+          ],
+          "correctIndex": 3,
+          "explanation": "The intended task is decision-making under contemporaneous evidence. Later reports leak hindsight through retrieval even when model weights and incident splits are clean. A matched as-of-time evidence protocol restores the required information boundary for both systems.",
+          "optionExplanations": [
+            "Equal access improves comparability for a different hindsight-assisted task, but it does not represent the historical decision task that the evaluation claims to measure.",
+            "The demonstrated leakage is in retrieval at evaluation time, not necessarily training. Removing training copies leaves the later reports available in the test context.",
+            "Removing date labels does not remove the future information contained in the reports. It can also obscure the provenance needed to diagnose the evaluation error.",
+            "Correct. This aligns both configurations with the declared decision boundary and makes the evidence assumptions inspectable rather than hiding or merely equalising the leakage."
+          ]
+        }
+      ]
+    },
+    "lesson:1.3.5": {
+      "id": "lesson:1.3.5",
+      "version": 1,
+      "topicId": "1.3.5",
+      "objectiveId": "1.3",
+      "questions": [
+        {
+          "id": "1.3.5-q1",
+          "prompt": "A response policy requires a decision within 20 seconds and preauthorises revocation of one session only when a current DNS-event match and an independent endpoint-process finding corroborate exfiltration. If corroboration is absent, the adopted fallback is enhanced observation and owner escalation; broader account suspension needs owner approval. Two dashboard alerts for session s18 trace to the same DNS event. Seventeen seconds remain. A permitted read-only endpoint check returns its current finding within three seconds, and a gateway revocation takes at most two more. An owner cannot respond for two minutes. Which action should the orchestrator take FIRST?",
+          "options": [
+            "Revoke s18 now, counting the two separately delivered dashboard alerts as independent corroboration, then collect the endpoint result for the incident record.",
+            "Escalate to the owner and wait without checking the endpoint, treating the shared DNS provenance as requiring human approval of any further step.",
+            "Run the permitted endpoint check now, then revoke only if it supplies the required corroboration; otherwise use the adopted observation and escalation fallback.",
+            "Suspend the whole account now to satisfy the decision window, then use the endpoint result and owner response to determine whether restoration is appropriate."
+          ],
+          "correctIndex": 2,
+          "explanation": "The two dashboards repeat one DNS event and do not yet meet the independent endpoint condition. The authorised verification can complete within the remaining window, with time for the bounded revocation if corroborated. Urgency does not waive the predicate or broaden the grant; absent corroboration, the explicit fallback applies.",
+          "optionExplanations": [
+            "Separate delivery paths do not turn one source event into the two specified indicators. Revoking first would act before the grant’s corroboration condition is established.",
+            "The current evidence is insufficient for revocation, but the policy still permits a timely read-only check. Waiting for the owner unnecessarily abandons that valid verification path; human approval is not required for the check.",
+            "Correct. The worst-case check plus revocation is five seconds, within the seventeen available. This preserves the required evidence boundary and selects the authorised fallback if the predicate remains unmet.",
+            "The prior grant covers one session under specified evidence conditions, not the entire account. A deadline and later restoration decision cannot supply missing authority for broader suspension."
+          ]
+        },
+        {
+          "id": "1.3.5-q2",
+          "prompt": "A gateway holds two independently executable remediation approvals: action A signed by approver Mina and action B signed by approver Leon. Both bind exact targets, parameters and unexpired time windows, and all target preconditions still hold. Policy requires the signer to retain the designated approval role at execution. Mina's role has now been revoked; Leon's is current. The requester and executor remain authorised for both operations, and no policy requires these independent actions to succeed as a batch. Which execution decision BEST follows the current authority?",
+          "options": [
+            "Execute both actions because each signature was valid when issued, and the requester and executor still hold the required operational permissions.",
+            "Withhold both actions and discard both approvals, because a role revocation affecting one signer invalidates the shared execution queue.",
+            "Execute A after asking the requester to reconfirm its need, and execute B under Leon's existing approval because its signature remains valid.",
+            "Withhold A until it obtains a valid current approval, and allow B to proceed after the normal checks under Leon's unaffected approval."
+          ],
+          "correctIndex": 3,
+          "explanation": "The policy makes approval-role membership a current execution condition. A lacks that condition, but B does not. Independent action semantics permit the gateway to preserve B's valid authority without treating broad execution permissions or requester confirmation as a replacement for A's approval.",
+          "optionExplanations": [
+            "Historical signature validity does not satisfy the explicit current-role requirement. The requester's and executor's permissions serve different roles from the required approval authority.",
+            "Holding an entire queue could be an adopted batch policy, but none applies here. Leon's independent approval remains valid; Mina's revocation does not automatically revoke unrelated authority.",
+            "A requester's renewed desire for the action is not the designated approval role. This would substitute a different authority path for the one the policy explicitly requires.",
+            "Correct. It enforces the current approval rule per independent action and preserves valid work without allowing the revoked authority to pass through the queue."
+          ]
+        },
+        {
+          "id": "1.3.5-q3",
+          "prompt": "Six reviewers each require at least 20 seconds for a valid approval. Proposals arrive continuously at 24 per minute; approval must occur within 90 seconds, and expired proposals must not execute. Management proposes adding two reviewers and declaring the deadline solved because the theoretical maximum service rate would equal arrivals. No burst or interruption data have been collected. Which recommendation BEST addresses the remaining evidence gap and failure behaviour?",
+          "options": [
+            "Adopt eight reviewers and certify the deadline from the matching averages, then use approval expiry to remove any exceptional queue entries.",
+            "Set intake and staffing from measured service and arrival distributions with headroom, test queue deadlines, and keep expired requests unexecuted with escalation.",
+            "Retain six reviewers and extend approval expiry to four minutes, using the larger queue to compensate for the difference between arrivals and review capacity.",
+            "Adopt eight reviewers and automatically execute requests approaching expiry, limiting the bypass to cases with the model's highest confidence scores."
+          ],
+          "correctIndex": 1,
+          "explanation": "Six reviewers can complete at most 18 approvals per minute, below 24 arrivals. Eight raise the ideal maximum to 24 but leave no allowance for variation, interruptions or bursts. Deadline evidence needs measured queue behaviour and headroom, with the specified no-execution rule preserved on expiry.",
+          "optionExplanations": [
+            "Matching an ideal maximum to arrivals does not establish a deadline guarantee. Expiry removes work without completing the required decisions and does not prove that the service objective was met.",
+            "Correct. It addresses both the unproven timing assumption and the explicit authority boundary when the queue cannot supply a valid approval in time.",
+            "A longer waiting window does not correct a sustained six-per-minute capacity deficit. It changes how long work waits, not the available review throughput.",
+            "The proposed bypass violates the rule that expired or unapproved proposals must not execute. A confidence score does not supply the missing approval authority."
+          ]
+        },
+        {
+          "id": "1.3.5-q4",
+          "prompt": "A pilot requires qualified engineers to approve consequential recommendations. The interface first shows a model's recommended decision and a green confidence badge; supporting evidence is collapsed. In controlled cases, reviewers repeatedly accept a plausible but wrong recommendation even though the available authoritative record contradicts it. The owner wants to test whether a redesigned review process produces evidence-based decisions without changing who may approve. Which intervention is MOST appropriate?",
+          "options": [
+            "Surface the decisive authoritative evidence and collect a provisional judgment before revealing the suggestion; test decisions, corrections and workload under controlled comparisons.",
+            "Keep the interface order but add a second model's recommendation beside the first; test whether reviewers approve more often when both models independently agree.",
+            "Require a second engineer to confirm the same displayed recommendation; test agreement between reviewers and treat high agreement as evidence that oversight is effective.",
+            "Replace the confidence badge with the model's benchmark accuracy while keeping the evidence collapsed; test whether the clearer aggregate score increases reviewer trust."
+          ],
+          "correctIndex": 0,
+          "explanation": "The observed failure involves deference to a salient suggestion despite contrary evidence. The proposed intervention preserves qualified approval authority, gives evidence a usable role, and tests whether judgments and workload actually improve. Agreement or trust alone is not the outcome being sought.",
+          "optionExplanations": [
+            "Correct. An initial judgment can reduce anchoring in this controlled design, while outcome and workload evaluation checks whether the intervention helps rather than assuming that interface changes guarantee safety.",
+            "Model agreement is not a substitute for checking the contradictory authoritative record. Approval frequency does not establish better decision quality or meaningful human oversight.",
+            "A second reviewer may help when providing independent expertise and evidence checking, but agreement over the same misleading presentation can reproduce correlated error.",
+            "An aggregate benchmark percentage does not resolve the case-specific contradiction. Increasing trust while obscuring evidence can retain or worsen the demonstrated deference."
+          ]
+        }
+      ]
+    },
+    "module:1.3": {
+      "id": "module:1.3",
+      "version": 1,
+      "objectiveId": "1.3",
+      "questions": [
+        {
+          "id": "1.3-r1",
+          "prompt": "You review a new screening candidate. Last month's baseline made errors on 2% of routine cases and 10% of complex cases; that workload was 900 routine and 100 complex cases. On the same current set of 100 routine and 900 complex cases, the baseline again makes 2% and 10% errors, while the candidate makes 1% and 8%. Labels are independently adjudicated. The prespecified empirical gate is at most 8% error on the current set; other release checks remain pending. Which recommendation BEST uses the comparable evidence?",
+          "options": [
+            "Reject the candidate because its current aggregate error exceeds the baseline’s historical 2.8%, indicating regression despite the lower displayed slice rates.",
+            "Advance both models because averaging their two slice percentages gives 6% for the baseline and 4.5% for the candidate, below the current gate.",
+            "Advance the candidate for remaining checks: it has 7.3% error versus the baseline’s 9.2% on the shared current set, and meets the stated gate.",
+            "Retain the baseline because it previously passed on 1,000 cases; postpone comparison until current traffic returns to the earlier routine-to-complex ratio."
+          ],
+          "correctIndex": 2,
+          "explanation": "The candidate makes 1 + 72 = 73 errors on the current set, while the baseline makes 2 + 90 = 92. The baseline's historical 18 + 10 = 28 errors came from a different mixture. The current paired-cohort comparison and explicit empirical gate support advancing the candidate, without establishing population superiority or completing other release checks.",
+          "optionExplanations": [
+            "The historical aggregate uses a different workload mixture. Comparing it directly with the current candidate confounds configuration and population; both models were also tested on the same current cases, providing the relevant comparison.",
+            "An unweighted average gives routine and complex slices equal influence even though the current set contains nine times as many complex cases. The gate applies to all current cases, for which the baseline exceeds 8%.",
+            "Correct. This uses the shared current evaluation population, retains its actual mixture and respects the explicit empirical gate. It reports an observed result, not a significance claim or permission to skip remaining checks.",
+            "An earlier passing workload does not establish current suitability. Waiting for the old mixture also discards available comparable evidence; the current baseline has already failed the stated current-set gate."
+          ]
+        },
+        {
+          "id": "1.3-r2",
+          "prompt": "A team wants to retrain a compliance classifier using its human-review log and also use a sample of that log to evaluate the update. Reviewers saw the model's prefilled conclusion before accepting or changing it; 98% of conclusions were accepted. The log includes common and rare cases, accepted and rejected recommendations, and links to authoritative source evidence. No independent correctness audit has been performed. Which check would BEST establish whether these records provide trustworthy target labels?",
+          "options": [
+            "Have qualified adjudicators assess a representative, slice-aware sample against the source evidence while blinded to the model's conclusion and the original review outcome.",
+            "Have a second reviewer confirm a random sample of accepted conclusions with the original model explanation visible, then use agreement as the estimated label accuracy.",
+            "Have qualified adjudicators reassess only the rejected recommendations against source evidence, then apply their measured correction rate to the complete review log.",
+            "Have the original reviewers reconsider a random sample with the same prefilled conclusions, then use repeat agreement to establish the reliability of the labels."
+          ],
+          "correctIndex": 0,
+          "explanation": "Human acceptance is an observation about a review process, not automatically independent ground truth. A representative audit that covers relevant slices and hides the earlier recommendation can test label correctness against source evidence while reducing anchoring and selection effects.",
+          "optionExplanations": [
+            "Correct. The audit evaluates the actual label claim using independent adjudication and relevant evidence. Its findings can inform data correction and the separate design of training and protected evaluation splits.",
+            "A second reviewer may find mistakes, but restricting the audit to accepted cases and displaying the same recommendation leaves acceptance-selection and anchoring concerns. Agreement under that setup is not a direct estimate of the full log's correctness.",
+            "Rejected recommendations are useful to investigate, but their error pattern need not represent the accepted majority. Extrapolating from that selected subset can miss confidently accepted errors and rare-case gaps.",
+            "Consistent repeat decisions establish repeatability under the same presentation conditions. They do not establish correctness or remove a shared influence from the model's original conclusion."
+          ]
+        },
+        {
+          "id": "1.3-r3",
+          "prompt": "A detector classifies attempted data exfiltration at connection start. Its approved response blocks connections classified as malicious. A new dashboard labels a case positive only if substantial data actually leave after the block decision. It reports that nearly all blocked cases are false positives, although the pre-action evidence and alert-rate distributions are unchanged. Authorised analysts can adjudicate attempted exfiltration from retained pre-action evidence. Which evaluation change is MOST appropriate before changing the detector's threshold?",
+          "options": [
+            "Keep the post-action outcome label and increase the threshold until blocked connections more often correspond to completed data transfers in the dashboard.",
+            "Evaluate only connections that were allowed to continue, using their observed transfers as the reference for the detector's accuracy on the entire population.",
+            "Remove blocked cases from precision calculations and use the detector's confidence distribution to estimate how many of those excluded cases were malicious.",
+            "Use independent adjudication of the defined attempted-exfiltration target from pre-action evidence, retaining intervention status separately from the classification label."
+          ],
+          "correctIndex": 3,
+          "explanation": "The intervention can prevent the outcome used by the new dashboard. A blocked attempted attack can therefore be counted as a false positive merely because the control worked. Classification evaluation must use the defined target and appropriate pre-action evidence; downstream outcomes and intervention effectiveness are related but separate questions.",
+          "optionExplanations": [
+            "This would tune the classifier against a label affected by its own intervention. A blocked attempted attack need not produce a completed transfer, so the apparent precision problem may be a measurement defect.",
+            "Allowed connections are selected by the existing decision policy. Their outcomes alone do not provide representative labels for blocked cases or establish overall attempted-attack detection performance.",
+            "Excluding the intervened cases changes the evaluated population, and model confidence cannot supply independent missing ground truth. The available authorised adjudication is a more direct test of the stated target.",
+            "Correct. This preserves the distinction between an attempted attack and its prevented consequence. It permits evaluation without turning off protection or treating the model's own score as the reference label."
+          ]
+        },
+        {
+          "id": "1.3-r4",
+          "prompt": "A reliability gate requires a one-sided 95% upper bound of at most 1% on failure across independently sampled critical incident families. The protocol marks a family failed if any tested variant fails. A frozen candidate has no failures in thirty previously unused, independent, representative families, each tested with ten paraphrases. For this exercise, use upper bound = 3/n for zero failures, where n counts independent family trials. Which additional evidence plan could legitimately support the gate if it records no failures?",
+          "options": [
+            "Pool the thirty current families with 270 independent families that passed on the previous model release, preserving their original results as additional candidate trials.",
+            "Test 270 new representative, independent families on the same frozen candidate and protocol, then use all 300 family outcomes if none fails.",
+            "Generate 270 more paraphrases of the original thirty family records, then treat those 270 variants and their thirty parents as 300 independent trials.",
+            "Collect 270 new independent families, adjust the candidate’s decision rules against their outcomes, and use the final replay of those families with the original thirty as the gate."
+          ],
+          "correctIndex": 1,
+          "explanation": "The existing family-level bound is approximately 3/30 = 10%. Another 270 independent representative families, tested on the same unchanged candidate, can bring n to 300 and the stipulated zero-failure bound to 1%. That conclusion is conditional on the actual results; a failure requires an appropriate different bound and assessment.",
+          "optionExplanations": [
+            "Prior-release outcomes are useful comparison evidence, but they are not results for this candidate. Pooling them would attribute unperformed candidate trials to the current configuration.",
+            "Correct. This increases the independent unit count while preserving configuration, population relevance and assessment independence. It does not predict that the future tests will pass.",
+            "Additional paraphrases test within-family variation, not new independent incident families. The family sample remains thirty; counting variant records changes the denominator without adding the required independent evidence.",
+            "Those new families become development evidence when their outcomes guide the candidate’s rules. Reusing the final replay as untouched assessment would consume the independence required for the proposed gate."
+          ]
+        },
+        {
+          "id": "1.3-r5",
+          "prompt": "After several recursively generated-data updates, a classifier retains high overall accuracy on an independent test set. In a required rare-incident class, there are eight actual incidents, but the model predicts that class for no record: TP = 0, FP = 0 and FN = 8. The dashboard marks precision as undefined and removes the entire class before averaging class F1 scores. Use F1 = 2TP / (2TP + FP + FN). Which reporting decision BEST supports the release review?",
+          "options": [
+            "Keep the class excluded because undefined precision makes all metrics for it undefined, and report overall accuracy as the comparable release measure.",
+            "Retain the class with recall 0 and F1 0, mark precision as undefined under its stated definition, and assess the required rare-incident gate explicitly.",
+            "Set precision to 1 because the class produced no false positives, then use that perfect value as evidence that the rare-incident behaviour is acceptable.",
+            "Retain only the class's false-positive rate in the aggregate because no predicted positives means that detection quality cannot be measured from these labels."
+          ],
+          "correctIndex": 1,
+          "explanation": "Actual positive incidents are present, so recall is 0/8 = 0 and F1 is 0/(0 + 0 + 8) = 0. Precision has a zero denominator, but that does not make the available missed-detection evidence disappear. The result identifies a rare-class failure; it does not by itself prove which training mechanism caused it.",
+          "optionExplanations": [
+            "Precision's undefined denominator does not make recall or the supplied F1 formula undefined here. Dropping the class hides eight misses and can inflate the apparent macro-level result.",
+            "Correct. This separates metric definitions, preserves the observed failure slice, and keeps the release decision tied to its required coverage. Recursive ancestry is an investigation lead, not a substitute for causal evidence.",
+            "No false positives does not establish successful detection when all eight true incidents are missed. A reporting convention for zero-division precision must not override the measured recall or the release gate.",
+            "The supplied positive labels make missed detection measurable. False-positive rate addresses a different property and cannot replace recall or F1 for this required incident class."
+          ]
+        },
+        {
+          "id": "1.3-r6",
+          "prompt": "An approved low-impact workflow can use bounded automation or pre-execution human review. In a controlled replay of the same 1,000 independently labelled cases, the automated decisions contain eight equally consequential errors. Reviewers correct five of those eight, but change fifteen previously correct decisions into errors; no other decisions change. Both modes meet latency and access-control requirements. The prespecified empirical release gate is at most ten errors on this replay. Which conclusion is BEST supported?",
+          "options": [
+            "Select the reviewed mode because it catches 62.5% of the original model errors; count reviewer-introduced mistakes separately from the workflow's release gate.",
+            "Select the reviewed mode because it leaves only three original model errors; treat the fifteen changed decisions as a new task requiring a later assessment.",
+            "Withhold comparison until the autonomous mode also includes a reviewer, because results from different operational modes cannot be compared on the same cases.",
+            "Only the automated mode meets this gate: review yields eighteen errors; improve and retest the review process before claiming that it reduces workflow risk."
+          ],
+          "correctIndex": 3,
+          "explanation": "Review leaves 8 − 5 = 3 original errors and adds 15, for 18 total. The automated mode has 8. Meaningful oversight must be evaluated by its effect on the complete workflow, not only the fraction of model errors that reviewers catch. This conclusion concerns the stated low-impact scope and empirical gate, not all deployments.",
+          "optionExplanations": [
+            "The 62.5% interception rate is correct but incomplete. The gate concerns workflow errors, so excluding errors introduced by the review process changes the decision criterion.",
+            "Correcting an original error and introducing a different error both affect the same defined workflow. The fifteen new mistakes cannot be postponed out of this release assessment.",
+            "The controlled replay, shared labels and equal stated requirements permit comparison of the two operational modes. Adding a reviewer to both would remove the very design difference being evaluated.",
+            "Correct. This uses all observed errors and keeps the scope bounded. It supports improving the review process rather than assuming either that humans always help or that oversight is never useful."
+          ]
+        },
+        {
+          "id": "1.3-r7",
+          "prompt": "A validated alert scorer and the adjudicated traffic population are unchanged. Threshold A produces 40 false negatives and 60 false positives; B produces 10 false negatives and 190 false positives on the same protected cohort. Both meet capacity and mandatory-control constraints. The owner changes the approved loss per false negative from 2 to 10 units; a false positive still costs 1 unit. No other error costs apply. Which threshold decision and explanation are MOST appropriate under these assumptions?",
+          "options": [
+            "Choose B under the new loss rule: its loss is 290 versus A's 460; the changed operating objective can justify a new threshold without evidence of model drift.",
+            "Keep A because it previously had lower loss, 140 versus 210; changing a threshold requires a measured deterioration in the scorer's predictive performance.",
+            "Choose B and record the cost change as proof of concept drift, because the preferred decision threshold changed while the same traffic was being evaluated.",
+            "Keep A because its total number of mistakes is lower, 100 versus 200; false-negative severity should be considered only after selecting the most accurate threshold."
+          ],
+          "correctIndex": 0,
+          "explanation": "Under the old costs, A has 40×2 + 60 = 140 loss and B has 10×2 + 190 = 210. Under the new costs, A has 40×10 + 60 = 460 and B has 10×10 + 190 = 290. The authorised decision objective changed; this does not establish a change in the model or the target relationship.",
+          "optionExplanations": [
+            "Correct. It applies the new explicit loss function while respecting the stated constraints. The result is a threshold decision for this cohort and policy, not proof that future traffic or cost estimates need no monitoring.",
+            "A previously appropriate threshold need not remain appropriate after the authorised loss function changes. Model deterioration is not the only reason to revisit an operating point.",
+            "The preferred threshold does change, but a change in decision costs is not evidence that the relationship between inputs and the target has changed. Calling it concept drift overstates the supplied facts.",
+            "Unweighted error count answers a different question from the stated loss objective. Here false negatives and false positives have deliberately unequal consequences."
+          ]
+        },
+        {
+          "id": "1.3-r8",
+          "prompt": "You are reviewing already-trained checkpoints after a recursive-training programme. Replay results use versioned runtime retrieval corpora and give routine-workflow accuracy and incident recall within a safety-critical workflow respectively: current checkpoint C with current authorised retrieval corpus R gives 98% and 82%; earlier checkpoint E with R gives 91% and 94%; E with archived retrieval corpus S gives 97% and 97%. Gates are at least 95% routine-workflow accuracy and 90% critical-workflow incident recall. S contains revoked material and cannot be served. Trusted request metadata identifies the workflow before model selection; both checkpoints can use R under the existing controls and capacity limits. Which deployment plan meets the stated evidence and constraints?",
+          "options": [
+            "Use C with R for routine-workflow requests and E with S for critical-workflow requests, choosing the highest measured critical recall while retaining the current corpus for most traffic.",
+            "Use E with R for both workflows, prioritising the earlier checkpoint and current authorisation state over the routine-workflow accuracy difference in the replay.",
+            "Use C with R for routine-workflow requests and E with R for critical-workflow requests, preserving current corpus controls and the existing workflow-specific release gates.",
+            "Use C with R for both workflows, relying on its higher routine-workflow accuracy and retaining E with S as the critical-case recovery configuration."
+          ],
+          "correctIndex": 2,
+          "explanation": "C/R meets the routine-workflow gate but fails the critical-workflow gate; E/R meets the critical gate but fails the routine gate. Routing by the supplied trusted workflow metadata permits each eligible checkpoint/retrieval pair to serve its validated scope. E/S is ineligible regardless of its scores because S contains revoked material. This scoped deployment does not establish that recursive-training damage caused the failure or that C's critical behaviour has recovered.",
+          "optionExplanations": [
+            "The critical branch would serve a prohibited corpus. A stronger measured score does not restore permission to use revoked material or make an archived model/data pair currently eligible.",
+            "The earlier checkpoint with current data passes the critical gate, but 91% routine-workflow accuracy is below the explicit 95% requirement. Earlier ancestry is not a waiver of current task requirements.",
+            "Correct. Each selected pair meets the relevant workflow gate and uses only the permitted current corpus. This relies on the stated trusted workflow routing and controls; it is not evidence that the current checkpoint's critical behaviour has recovered.",
+            "The current pair still fails critical recall, and the proposed recovery pair is ineligible because of the revoked corpus. Aggregate strength cannot substitute for the required critical-case result."
           ]
         }
       ]

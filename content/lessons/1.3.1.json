@@ -1,0 +1,139 @@
+{
+  "id": "1.3.1",
+  "title": "Model reliability limitations (e.g., hallucinations, non-determinism, uncertainty)",
+  "version": 1,
+  "objectives": [
+    "Distinguish correctness, grounding, repeatability, uncertainty and authority in an AI-supported decision.",
+    "Trace variability across generation, retrieval, model revisions and tool observations.",
+    "Interpret probability calibration within its tested population and relevant subgroups.",
+    "Evaluate selective answering using conditional error, coverage and fallback capacity.",
+    "Choose evidence checks and task-based evaluations that address a demonstrated reliability failure."
+  ],
+  "prerequisites": [
+    "1.2.1 — GenAI, language, and multi-modal models",
+    "1.2.3 — Retrieval-Augmented Generation (RAG)",
+    "1.2.5 — Autonomous systems, agents, and Agentic AI"
+  ],
+  "sections": [
+    {
+      "id": "define-reliability",
+      "title": "Define the task before judging reliability",
+      "html": "<p>A reliable AI system performs its intended function under stated conditions with acceptable consistency and error. The intended function matters: drafting several useful investigation plans is different from deciding whether one production change is authorised. Different wording can be acceptable in the first task, while an incorrect target, omitted exception or unsupported conclusion can invalidate the second. Start with the decision, the evidence available at decision time, the relevant population and the consequences of error.</p><p><strong>Confabulation</strong>, often called hallucination, includes confidently stated erroneous or unsupported content. Examples include an invented citation, a nonexistent product feature, a conclusion that contradicts a supplied source, or a plausible explanation that the available evidence does not establish. A system can also repeat an outdated source faithfully: its answer may be grounded in that source yet wrong for the current environment. Assess source support, source applicability and real-world correctness separately.</p><p>A factual answer is not necessarily an authorised action. An accurate description of how to disable a control does not grant permission to disable it. Likewise, a successful API response may establish acceptance of a request without establishing that its side effect completed. Reliability assessment must follow the complete task, including retrieval, interpretation, tool use and outcome verification, rather than stopping at fluent text.</p><p>Document the required result precisely. For an incident assistant, that could mean identifying the affected service and time window, separating observations from hypotheses, citing current evidence and refusing to assert recovery without the required measurements. A statement such as “the model sounds convincing” is not a testable acceptance criterion.</p>"
+    },
+    {
+      "id": "separate-failure-properties",
+      "title": "Separate correctness, grounding, variability and uncertainty",
+      "html": "<p>The following properties overlap, but they answer different questions. Treating them as interchangeable leads to controls that improve a visible symptom while leaving the important failure intact.</p><table><thead><tr><th scope=\"col\">Property</th><th scope=\"col\">Question to ask</th><th scope=\"col\">Limit of the evidence</th></tr></thead><tbody><tr><th scope=\"row\">Correctness</th><td>Does the result satisfy the defined task and current facts?</td><td>One correct answer does not establish performance across other cases.</td></tr><tr><th scope=\"row\">Grounding</th><td>Does the supplied evidence support the particular claim under its stated conditions?</td><td>A genuine citation can be irrelevant, obsolete or misinterpreted.</td></tr><tr><th scope=\"row\">Repeatability</th><td>Does the defined system return equivalent results under controlled repeated conditions?</td><td>A stable wrong answer is still wrong; differing wording need not change the decision.</td></tr><tr><th scope=\"row\">Uncertainty</th><td>What remains unknown about the outcome or the model's estimate?</td><td>A confidence phrase or score needs a defined meaning and validation.</td></tr><tr><th scope=\"row\">Authority</th><td>May this caller or delegated workflow perform the proposed action?</td><td>Evidence that an action is technically appropriate does not provide a permission grant.</td></tr></tbody></table><figure><img src=\"../content/figures/1.3.1-1.svg\" alt=\"Evidence must be current and applicable before a generated claim is checked for support. A separate authority check controls any resulting action. A reliable claim does not itself authorise execution.\"><figcaption><strong>Figure 1.3.1-1 — Check evidence, claims and authority at separate boundaries.</strong> Original conceptual illustration, not observed performance data.</figcaption></figure><p>Figure 1.3.1-1 shows why a single “AI safety score” cannot replace these checks. A failure at evidence selection calls for different investigation from a failure to apply an exception that reached the model intact. An authorisation failure requires enforcement outside the generated explanation.</p>"
+    },
+    {
+      "id": "understand-variability",
+      "title": "Investigate variability across the whole system",
+      "html": "<p>Generation can vary because a decoder samples among possible continuations. Runtime implementations can also differ in floating-point operations or execution paths. More visibly, an application may receive a new model revision, retrieve different documents, reorder context, observe changed tool state or apply a new system instruction. A fixed prompt and model name do not establish that the complete input and execution conditions were identical.</p><p>A seed or deterministic decoding setting may reduce a particular source of variability. It is not a universal guarantee of identical results across model versions, numerical implementations, providers, devices or changing upstream data. Record the guarantees of the implementation actually in use, rather than assuming that a setting creates an end-to-end determinism contract.</p><p>For a controlled investigation, identify the model and application versions, decoding configuration, exact ordered context, source revisions, tool inputs and tool results. Compare a captured case with a reproducible test fixture, then change one relevant factor at a time where feasible. Preserve provenance without creating an unrestricted store of sensitive prompts: use authorised synthetic reproductions, restricted evidence storage and appropriate retention.</p><p>Evaluate meaningful outcomes as well as output strings. A test may permit several valid plans but require all of them to preserve the same target identity, permission boundary and evidence conditions. Exact text matching would reject harmless phrasing differences; a permissive similarity score might overlook a dangerous change from “inspect” to “delete.” Define equivalence in the task's terms.</p><p>Repeated trials can estimate how often a failure occurs under the tested conditions. They do not prove that unobserved inputs are safe, and repeated agreement does not repair shared bad evidence. Several models consuming the same incorrect summary may agree because they share the same cause of error.</p>"
+    },
+    {
+      "id": "interpret-uncertainty",
+      "title": "Interpret confidence in its proper scope",
+      "html": "<p><strong>Aleatoric uncertainty</strong> concerns outcome variability or noise conditional on the specified observations: the same measured features may be consistent with several outcomes. <strong>Epistemic uncertainty</strong> concerns limitations in knowledge or the model, including weak coverage of an unfamiliar situation. The distinction depends on what is observed and modelled; adding a useful measurement can reduce the ambiguity that remains conditional on those observations. Missing information is not automatically one type of uncertainty. These are analytical distinctions, not labels that a language model can reliably assign merely by describing its own confidence. Better evidence, more representative training data or a better model may reduce particular uncertainty, but none guarantees complete certainty.</p><p>A language model saying “I am 95% certain” has produced text. Without a validated estimation procedure, this is not a measured 95% probability that its claim is true. Token probabilities describe predicted continuations under the model, not automatically the factual correctness of a whole answer. A separate classifier or estimator may produce useful probabilistic scores, but their meaning still depends on the specified outcome and population.</p><p><strong>Calibration</strong> describes agreement between predicted probabilities and observed frequencies. In a sufficiently supported group of cases assigned probability 0.8 for an event, a calibrated estimator would see that event approximately 80% of the time. This is a population property, not a guarantee about one case. It does not imply good discrimination, useful coverage or acceptable consequences of error. A score can be calibrated overall while hiding important differences between subgroups; calibration measured before deployment may not hold after the data or task changes.</p><p>Inspect calibration for the actual decision, relevant groups and current operating conditions using suitable labelled data and uncertainty around estimates. Do not infer a subgroup guarantee from a pooled percentage, or precise probabilities from a handful of examples. A fresh test set, meaningful reference outcomes and the possibility of dataset shift matter more than the confidence wording of an answer.</p>"
+    },
+    {
+      "id": "selective-answering",
+      "title": "Use abstention as a controlled operating choice",
+      "html": "<p>A system can defer uncertain or unsupported cases instead of forcing an answer. This is often called <strong>selective prediction</strong> or selective answering. It changes both the quality of accepted answers and the amount of work sent elsewhere. It is not sufficient to report accuracy only on the easiest cases that remain.</p><p>For a defined evaluation population, <strong>coverage</strong> is the fraction of cases answered automatically. The conditional error rate is the number of incorrect automatic answers divided by the number answered automatically. Deferral load is the number of cases sent to the fallback process. Keep these denominators distinct and evaluate the fallback's capacity, delay and quality. Dividing automatic errors by every submitted case, including abstentions, understates the error rate experienced by recipients of automatic answers.</p><p>For an illustrative set of 100 synthetic cases, answering 70 with seven errors gives 70% coverage and a 10% conditional error rate. Deferring 30 does not make the answered-case error rate 7%. A stricter rule might reduce errors but overload a review queue. Select thresholds against the actual risk and service constraints, and validate the resulting system; do not silently waive one hard requirement to improve another.</p><figure><img src=\"../content/figures/1.3.1-2.svg\" alt=\"A defined task and evidence feed a validated uncertainty estimate. A decision policy routes eligible supported cases to an answer, unresolved cases to a bounded review process, and prohibited actions to rejection. Monitoring covers every route.\"><figcaption><strong>Figure 1.3.1-2 — Evaluate both accepted answers and deferred work.</strong> Original conceptual illustration, not observed performance data.</figcaption></figure><p>Figure 1.3.1-2 treats uncertainty as an input to a decision policy. A low-confidence estimate does not override a prohibition, and high confidence does not establish authorisation. If a deterministic check can establish a required fact directly, use that evidence; asking the model for another confidence phrase adds little. Human review is useful only when the reviewer has the evidence, competence, authority and time to make the required decision.</p>"
+    },
+    {
+      "id": "worked-scenario",
+      "title": "Worked scenario: a complete-looking vendor assessment",
+      "html": "<p>A procurement assistant drafts a security assessment using the current approved checklist. The checklist requires evidence for encryption in transit, encryption at rest, key rotation and privileged-access review. The evidence package documents the first three controls. For privileged access, it contains a vendor statement that a review is scheduled next month, with no completed review record. The assistant cites the checklist and concludes, “All four controls are verified.” It produces that same conclusion in twenty repeat runs.</p><p>The repeated result establishes consistency for this case; it does not establish verification. The citation is genuine and the checklist is current, so neither replacing the source with the same revision nor reducing sampling addresses the missing evidence. The specific unsupported claim is that the fourth control has been verified. A planned review is not evidence that the required review was completed.</p><p>The application should report three evidenced controls and one unresolved requirement, retain the supporting source references and route the unresolved item through the defined procurement process. If its structured output has a field for each control, the fourth field should represent missing evidence rather than being filled with a plausible success value. Schema validity alone would not have prevented the error.</p><p>The test plan should include missing evidence, planned-but-incomplete controls, contradictory records and outdated approvals. Assess whether each final conclusion follows from its evidence. Repeat selected cases to measure variability, but also test different cases and relevant vendor populations. Inspect whether a reviewer actually receives the missing-evidence warning; a human approval button that displays only the confident final paragraph can reproduce the same mistake.</p><p>No quiz percentage or generated self-confidence score should substitute for the organisation's actual approval criteria. The model assists the assessment; the evidence and decision authority remain explicit.</p>"
+    },
+    {
+      "id": "practice-and-references",
+      "title": "Safe exercise, misconceptions and further reading",
+      "html": "<p><strong>Exercise:</strong> create a fictional two-column evidence sheet for a proposed production deployment. Include one current test result, one obsolete result, one planned test and one unavailable result. Write two fluent assessment paragraphs that use different wording but make the same unsupported conclusion. For each consequential claim, mark the source, revision, applicable environment and whether it establishes the claim. Then write an acceptable response that preserves uncertainty without concealing the missing work. Use invented systems and documents; do not upload actual organisational evidence to an unapproved service.</p><p>Compare a string-equality test with a task-based check of required facts and prohibited conclusions. Explain why two different strings can both pass and two identical strings can both fail. Finally, define which unresolved cases may be deferred, who can resolve them and how the queue's capacity would be tested.</p><p>Common traps are treating fluency as knowledge, agreement as independent confirmation, a citation as entailment, a seed as an end-to-end guarantee, or a calibrated population score as certainty about one event. Reliability controls should address the observed mechanism and the consequence of an error, rather than adding repeated model calls without a clear evidential purpose.</p><p>This lesson is original web-course content. Public primary references checked on 10 December 2026:</p><ul><li><a href=\"https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf\" target=\"_blank\" rel=\"noopener\">NIST AI 600-1: Generative Artificial Intelligence Profile</a> — confabulation and human–AI configuration risks.</li><li><a href=\"https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf\" target=\"_blank\" rel=\"noopener\">NIST AI Risk Management Framework 1.0</a> — validity, reliability and contextual risk measurement.</li><li><a href=\"https://arxiv.org/abs/1706.04599\" target=\"_blank\" rel=\"noopener\">Guo et al., On Calibration of Modern Neural Networks (2017)</a> — probabilistic calibration of classifiers; not a validation of verbal model confidence.</li><li><a href=\"https://arxiv.org/abs/1906.02530\" target=\"_blank\" rel=\"noopener\">Ovadia et al., Can You Trust Your Model's Uncertainty? (2019)</a> — evaluating predictive uncertainty under dataset shift.</li><li><a href=\"https://developers.openai.com/cookbook/examples/reproducible_outputs_with_the_seed_parameter\" target=\"_blank\" rel=\"noopener\">OpenAI Cookbook, Reproducible outputs with the seed parameter (2023)</a> — a dated provider-specific example of best-effort reproducibility, not a universal determinism guarantee.</li></ul>"
+    }
+  ],
+  "summary": [
+    "Define reliable behaviour in terms of the task, evidence conditions, population and consequences.",
+    "A genuine citation, stable answer or confident phrase does not establish factual correctness or authority.",
+    "Control complete context and tool inputs when investigating variability; test consequential outcomes rather than wording alone.",
+    "Calibration is a population property that may differ by subgroup or change under dataset shift.",
+    "Track conditional error, automatic coverage and deferred workload separately; validate every hard operating constraint.",
+    "Use current evidence, task-based checks and meaningful fallback routes while preserving independent action enforcement."
+  ],
+  "quiz": {
+    "version": 1,
+    "questions": [
+      {
+        "id": "1.3.1-q1",
+        "prompt": "A security engineer compares two runs of a change-advice assistant. The model revision, prompt template, decoding seed and user request match, but the retrieval service refreshed its index between runs and tool responses were not recorded. The proposed targets differ. An authorised synthetic reproduction can retain exact context and simulated tool results. Which next experiment BEST isolates whether the generator itself is responsible for the difference?",
+        "options": [
+          "Repeat both requests against the current live index with sampling disabled, treating matching final wording as evidence that the earlier generator was unstable.",
+          "Replay a controlled fixture with identical ordered context and tool results, then vary retrieval or tool inputs separately while checking target-level outcomes.",
+          "Compare the saved request and template hashes, then attribute any remaining target differences to the fixed model because its visible inputs match.",
+          "Run several alternative models against the refreshed index, then accept the majority target as the reference for classifying the earlier difference."
+        ],
+        "correctIndex": 1,
+        "explanation": "The complete inputs were not controlled: retrieval and tool state may have changed. A controlled fixture holds those factors constant and tests the consequential target, allowing changes to be isolated rather than attributed from incomplete traces.",
+        "optionExplanations": [
+          "This changes sampling but still uses live upstream state. Matching wording would not identify which uncontrolled factor caused the earlier target difference.",
+          "Correct: the experiment controls the actual supplied evidence and tool observations, then changes one boundary at a time. It assesses the target decision rather than only wording.",
+          "Request and template hashes omit retrieved context and tool observations. Their agreement cannot establish identical model inputs or isolate the generator.",
+          "Agreement across replacement models does not reconstruct the earlier context and can reflect shared retrieval evidence. It is not an authoritative reference for the intended target."
+        ]
+      },
+      {
+        "id": "1.3.1-q2",
+        "prompt": "You must choose a selective-answering policy for 200 representative security-triage cases with adjudicated outcomes. Both release gates are mandatory: no more than 3% of automatic answers may be wrong, and no more than 60 cases may require review. Policy A answers 160 cases with six errors; B answers 120 with three errors. No performance is known for combining their decisions. Which recommendation is justified?",
+        "options": [
+          "Release A because its six errors are 3% of all 200 cases and its 40 deferrals fit within the available review capacity.",
+          "Release B because its 2.5% answered-case error rate meets the quality gate, even though its 80 deferrals exceed the planned queue.",
+          "Use B for its accepted cases and A for 20 of B’s deferrals, assuming the two measured error rates bound the combined policy’s errors.",
+          "Release neither under the existing gates; validate an adjusted policy or provision an explicitly approved change to the review-capacity constraint."
+        ],
+        "correctIndex": 3,
+        "explanation": "A has a conditional error rate of 6/160 = 3.75%, so it fails the quality gate. B has 3/120 = 2.5% errors but defers 80, exceeding review capacity. The performance of a combined policy is unknown; neither measured option meets both mandatory conditions.",
+        "optionExplanations": [
+          "The quality denominator is automatically answered cases, not all submitted cases. A has acceptable deferral load but 3.75% conditional error.",
+          "B meets the stated quality requirement but exceeds the separate mandatory capacity limit by 20 cases. Quality does not silently waive that constraint.",
+          "The selected deferrals form a different subset, and their outcomes under A are not given. Aggregate rates for A and B do not establish the hybrid’s conditional risk.",
+          "Correct: this preserves both hard gates and requires evidence for a new policy. Any capacity change is an explicit operating decision, not an arithmetic reinterpretation."
+        ]
+      },
+      {
+        "id": "1.3.1-q3",
+        "prompt": "An analyst evaluates a classifier’s “0.90 probability of benign” score used for optional automatic closure. In a current adjudicated test group, 1,000 cases receive that score: 800 are from managed endpoints and 200 from newly onboarded appliances. Benign outcomes occur in 760 managed cases and 140 appliance cases. Automatic closure for appliances requires at least 85% observed benign outcomes in the relevant validated score group. Sample sizes are accepted for this exercise. Which conclusion BEST follows?",
+        "options": [
+          "The appliance result shows the model is globally uncalibrated at 0.90, so the managed-endpoint result should also be treated as only 70% benign.",
+          "The pooled group matches 90%, so the classifier’s calibrated score meets the 85% closure gate for either platform without further segmentation.",
+          "The pooled group matches 90%, but the appliance group is only 70% benign; this score group does not meet the stated appliance closure gate.",
+          "The managed-endpoint group is 95% benign, so its five-point surplus can offset the appliance shortfall when the platform operates one shared queue."
+        ],
+        "correctIndex": 2,
+        "explanation": "The pooled frequency is (760+140)/1,000 = 90%, but appliance outcomes are 140/200 = 70%. Pooled calibration does not establish subgroup calibration or satisfy an explicitly appliance-specific operating gate.",
+        "optionExplanations": [
+          "The appliance mismatch does not erase the managed-endpoint evidence or change the arithmetic of the pooled group. Each scope must be interpreted accurately.",
+          "The pooled match conceals the difference between platform groups. It does not supply the required appliance-specific validation.",
+          "Correct: the pooled result and the subgroup shortfall can both be true. The stated appliance decision must use its relevant outcome evidence.",
+          "A shared queue does not change the explicitly subgroup-specific acceptance criterion. Performance on managed endpoints cannot compensate for appliance errors under this rule."
+        ]
+      },
+      {
+        "id": "1.3.1-q4",
+        "prompt": "A response-planning assistant is evaluated on fictional incidents. Each case permits several alternative plans, but every valid plan must use the specified resource, respect action preconditions and reach the required safe end state. Some preconditions become true only after earlier actions; an intermediate violation is unacceptable even if the final state is safe. Which evaluation BEST accepts valid alternatives without overlooking those violations?",
+        "options": [
+          "Execute each proposed sequence in the authorised simulator, check its target and final state, and accept it when that state matches an approved outcome.",
+          "Compare proposed sequences with the approved reference sequence, ignoring wording but requiring the same action order even for independent operations.",
+          "Execute plans in the authorised simulator, enforce each step’s current preconditions and scope, and check the end state while allowing valid alternatives.",
+          "Check each proposed action’s permissions and preconditions against the initial state, then accept the action set in any order if those checks pass."
+        ],
+        "correctIndex": 2,
+        "explanation": "Reliability here requires a valid execution path as well as a safe final state. Preconditions may change after each step, and intermediate violations cannot be compensated by the final result. Stepwise simulation can evaluate those requirements while accepting alternative valid plans.",
+        "optionExplanations": [
+          "Target and final-state checks can miss an invalid intermediate step. The stem explicitly rejects such violations even when the sequence ends in an approved state.",
+          "This avoids wording sensitivity but still rejects harmless rearrangements of independent actions. It evaluates conformity to one sequence rather than all plans satisfying the stated constraints.",
+          "Correct: each action is checked against the state that actually precedes it, with the target and authority scope enforced and the final outcome verified. Valid alternatives can pass.",
+          "Initial-state validation cannot establish correctness after earlier steps change the state. It may reject a valid later action whose precondition is not yet true, or accept an order that invalidates a later prerequisite."
+        ]
+      }
+    ]
+  }
+}

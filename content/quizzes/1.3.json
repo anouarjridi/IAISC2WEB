@@ -1,0 +1,151 @@
+{
+  "id": "1.3",
+  "title": "Module 1.3 review",
+  "version": 1,
+  "questions": [
+    {
+      "id": "1.3-r1",
+      "prompt": "You review a new screening candidate. Last month's baseline made errors on 2% of routine cases and 10% of complex cases; that workload was 900 routine and 100 complex cases. On the same current set of 100 routine and 900 complex cases, the baseline again makes 2% and 10% errors, while the candidate makes 1% and 8%. Labels are independently adjudicated. The prespecified empirical gate is at most 8% error on the current set; other release checks remain pending. Which recommendation BEST uses the comparable evidence?",
+      "options": [
+        "Reject the candidate because its current aggregate error exceeds the baseline’s historical 2.8%, indicating regression despite the lower displayed slice rates.",
+        "Advance both models because averaging their two slice percentages gives 6% for the baseline and 4.5% for the candidate, below the current gate.",
+        "Advance the candidate for remaining checks: it has 7.3% error versus the baseline’s 9.2% on the shared current set, and meets the stated gate.",
+        "Retain the baseline because it previously passed on 1,000 cases; postpone comparison until current traffic returns to the earlier routine-to-complex ratio."
+      ],
+      "correctIndex": 2,
+      "explanation": "The candidate makes 1 + 72 = 73 errors on the current set, while the baseline makes 2 + 90 = 92. The baseline's historical 18 + 10 = 28 errors came from a different mixture. The current paired-cohort comparison and explicit empirical gate support advancing the candidate, without establishing population superiority or completing other release checks.",
+      "optionExplanations": [
+        "The historical aggregate uses a different workload mixture. Comparing it directly with the current candidate confounds configuration and population; both models were also tested on the same current cases, providing the relevant comparison.",
+        "An unweighted average gives routine and complex slices equal influence even though the current set contains nine times as many complex cases. The gate applies to all current cases, for which the baseline exceeds 8%.",
+        "Correct. This uses the shared current evaluation population, retains its actual mixture and respects the explicit empirical gate. It reports an observed result, not a significance claim or permission to skip remaining checks.",
+        "An earlier passing workload does not establish current suitability. Waiting for the old mixture also discards available comparable evidence; the current baseline has already failed the stated current-set gate."
+      ]
+    },
+    {
+      "id": "1.3-r2",
+      "prompt": "A team wants to retrain a compliance classifier using its human-review log and also use a sample of that log to evaluate the update. Reviewers saw the model's prefilled conclusion before accepting or changing it; 98% of conclusions were accepted. The log includes common and rare cases, accepted and rejected recommendations, and links to authoritative source evidence. No independent correctness audit has been performed. Which check would BEST establish whether these records provide trustworthy target labels?",
+      "options": [
+        "Have qualified adjudicators assess a representative, slice-aware sample against the source evidence while blinded to the model's conclusion and the original review outcome.",
+        "Have a second reviewer confirm a random sample of accepted conclusions with the original model explanation visible, then use agreement as the estimated label accuracy.",
+        "Have qualified adjudicators reassess only the rejected recommendations against source evidence, then apply their measured correction rate to the complete review log.",
+        "Have the original reviewers reconsider a random sample with the same prefilled conclusions, then use repeat agreement to establish the reliability of the labels."
+      ],
+      "correctIndex": 0,
+      "explanation": "Human acceptance is an observation about a review process, not automatically independent ground truth. A representative audit that covers relevant slices and hides the earlier recommendation can test label correctness against source evidence while reducing anchoring and selection effects.",
+      "optionExplanations": [
+        "Correct. The audit evaluates the actual label claim using independent adjudication and relevant evidence. Its findings can inform data correction and the separate design of training and protected evaluation splits.",
+        "A second reviewer may find mistakes, but restricting the audit to accepted cases and displaying the same recommendation leaves acceptance-selection and anchoring concerns. Agreement under that setup is not a direct estimate of the full log's correctness.",
+        "Rejected recommendations are useful to investigate, but their error pattern need not represent the accepted majority. Extrapolating from that selected subset can miss confidently accepted errors and rare-case gaps.",
+        "Consistent repeat decisions establish repeatability under the same presentation conditions. They do not establish correctness or remove a shared influence from the model's original conclusion."
+      ]
+    },
+    {
+      "id": "1.3-r3",
+      "prompt": "A detector classifies attempted data exfiltration at connection start. Its approved response blocks connections classified as malicious. A new dashboard labels a case positive only if substantial data actually leave after the block decision. It reports that nearly all blocked cases are false positives, although the pre-action evidence and alert-rate distributions are unchanged. Authorised analysts can adjudicate attempted exfiltration from retained pre-action evidence. Which evaluation change is MOST appropriate before changing the detector's threshold?",
+      "options": [
+        "Keep the post-action outcome label and increase the threshold until blocked connections more often correspond to completed data transfers in the dashboard.",
+        "Evaluate only connections that were allowed to continue, using their observed transfers as the reference for the detector's accuracy on the entire population.",
+        "Remove blocked cases from precision calculations and use the detector's confidence distribution to estimate how many of those excluded cases were malicious.",
+        "Use independent adjudication of the defined attempted-exfiltration target from pre-action evidence, retaining intervention status separately from the classification label."
+      ],
+      "correctIndex": 3,
+      "explanation": "The intervention can prevent the outcome used by the new dashboard. A blocked attempted attack can therefore be counted as a false positive merely because the control worked. Classification evaluation must use the defined target and appropriate pre-action evidence; downstream outcomes and intervention effectiveness are related but separate questions.",
+      "optionExplanations": [
+        "This would tune the classifier against a label affected by its own intervention. A blocked attempted attack need not produce a completed transfer, so the apparent precision problem may be a measurement defect.",
+        "Allowed connections are selected by the existing decision policy. Their outcomes alone do not provide representative labels for blocked cases or establish overall attempted-attack detection performance.",
+        "Excluding the intervened cases changes the evaluated population, and model confidence cannot supply independent missing ground truth. The available authorised adjudication is a more direct test of the stated target.",
+        "Correct. This preserves the distinction between an attempted attack and its prevented consequence. It permits evaluation without turning off protection or treating the model's own score as the reference label."
+      ]
+    },
+    {
+      "id": "1.3-r4",
+      "prompt": "A reliability gate requires a one-sided 95% upper bound of at most 1% on failure across independently sampled critical incident families. The protocol marks a family failed if any tested variant fails. A frozen candidate has no failures in thirty previously unused, independent, representative families, each tested with ten paraphrases. For this exercise, use upper bound = 3/n for zero failures, where n counts independent family trials. Which additional evidence plan could legitimately support the gate if it records no failures?",
+      "options": [
+        "Pool the thirty current families with 270 independent families that passed on the previous model release, preserving their original results as additional candidate trials.",
+        "Test 270 new representative, independent families on the same frozen candidate and protocol, then use all 300 family outcomes if none fails.",
+        "Generate 270 more paraphrases of the original thirty family records, then treat those 270 variants and their thirty parents as 300 independent trials.",
+        "Collect 270 new independent families, adjust the candidate’s decision rules against their outcomes, and use the final replay of those families with the original thirty as the gate."
+      ],
+      "correctIndex": 1,
+      "explanation": "The existing family-level bound is approximately 3/30 = 10%. Another 270 independent representative families, tested on the same unchanged candidate, can bring n to 300 and the stipulated zero-failure bound to 1%. That conclusion is conditional on the actual results; a failure requires an appropriate different bound and assessment.",
+      "optionExplanations": [
+        "Prior-release outcomes are useful comparison evidence, but they are not results for this candidate. Pooling them would attribute unperformed candidate trials to the current configuration.",
+        "Correct. This increases the independent unit count while preserving configuration, population relevance and assessment independence. It does not predict that the future tests will pass.",
+        "Additional paraphrases test within-family variation, not new independent incident families. The family sample remains thirty; counting variant records changes the denominator without adding the required independent evidence.",
+        "Those new families become development evidence when their outcomes guide the candidate’s rules. Reusing the final replay as untouched assessment would consume the independence required for the proposed gate."
+      ]
+    },
+    {
+      "id": "1.3-r5",
+      "prompt": "After several recursively generated-data updates, a classifier retains high overall accuracy on an independent test set. In a required rare-incident class, there are eight actual incidents, but the model predicts that class for no record: TP = 0, FP = 0 and FN = 8. The dashboard marks precision as undefined and removes the entire class before averaging class F1 scores. Use F1 = 2TP / (2TP + FP + FN). Which reporting decision BEST supports the release review?",
+      "options": [
+        "Keep the class excluded because undefined precision makes all metrics for it undefined, and report overall accuracy as the comparable release measure.",
+        "Retain the class with recall 0 and F1 0, mark precision as undefined under its stated definition, and assess the required rare-incident gate explicitly.",
+        "Set precision to 1 because the class produced no false positives, then use that perfect value as evidence that the rare-incident behaviour is acceptable.",
+        "Retain only the class's false-positive rate in the aggregate because no predicted positives means that detection quality cannot be measured from these labels."
+      ],
+      "correctIndex": 1,
+      "explanation": "Actual positive incidents are present, so recall is 0/8 = 0 and F1 is 0/(0 + 0 + 8) = 0. Precision has a zero denominator, but that does not make the available missed-detection evidence disappear. The result identifies a rare-class failure; it does not by itself prove which training mechanism caused it.",
+      "optionExplanations": [
+        "Precision's undefined denominator does not make recall or the supplied F1 formula undefined here. Dropping the class hides eight misses and can inflate the apparent macro-level result.",
+        "Correct. This separates metric definitions, preserves the observed failure slice, and keeps the release decision tied to its required coverage. Recursive ancestry is an investigation lead, not a substitute for causal evidence.",
+        "No false positives does not establish successful detection when all eight true incidents are missed. A reporting convention for zero-division precision must not override the measured recall or the release gate.",
+        "The supplied positive labels make missed detection measurable. False-positive rate addresses a different property and cannot replace recall or F1 for this required incident class."
+      ]
+    },
+    {
+      "id": "1.3-r6",
+      "prompt": "An approved low-impact workflow can use bounded automation or pre-execution human review. In a controlled replay of the same 1,000 independently labelled cases, the automated decisions contain eight equally consequential errors. Reviewers correct five of those eight, but change fifteen previously correct decisions into errors; no other decisions change. Both modes meet latency and access-control requirements. The prespecified empirical release gate is at most ten errors on this replay. Which conclusion is BEST supported?",
+      "options": [
+        "Select the reviewed mode because it catches 62.5% of the original model errors; count reviewer-introduced mistakes separately from the workflow's release gate.",
+        "Select the reviewed mode because it leaves only three original model errors; treat the fifteen changed decisions as a new task requiring a later assessment.",
+        "Withhold comparison until the autonomous mode also includes a reviewer, because results from different operational modes cannot be compared on the same cases.",
+        "Only the automated mode meets this gate: review yields eighteen errors; improve and retest the review process before claiming that it reduces workflow risk."
+      ],
+      "correctIndex": 3,
+      "explanation": "Review leaves 8 − 5 = 3 original errors and adds 15, for 18 total. The automated mode has 8. Meaningful oversight must be evaluated by its effect on the complete workflow, not only the fraction of model errors that reviewers catch. This conclusion concerns the stated low-impact scope and empirical gate, not all deployments.",
+      "optionExplanations": [
+        "The 62.5% interception rate is correct but incomplete. The gate concerns workflow errors, so excluding errors introduced by the review process changes the decision criterion.",
+        "Correcting an original error and introducing a different error both affect the same defined workflow. The fifteen new mistakes cannot be postponed out of this release assessment.",
+        "The controlled replay, shared labels and equal stated requirements permit comparison of the two operational modes. Adding a reviewer to both would remove the very design difference being evaluated.",
+        "Correct. This uses all observed errors and keeps the scope bounded. It supports improving the review process rather than assuming either that humans always help or that oversight is never useful."
+      ]
+    },
+    {
+      "id": "1.3-r7",
+      "prompt": "A validated alert scorer and the adjudicated traffic population are unchanged. Threshold A produces 40 false negatives and 60 false positives; B produces 10 false negatives and 190 false positives on the same protected cohort. Both meet capacity and mandatory-control constraints. The owner changes the approved loss per false negative from 2 to 10 units; a false positive still costs 1 unit. No other error costs apply. Which threshold decision and explanation are MOST appropriate under these assumptions?",
+      "options": [
+        "Choose B under the new loss rule: its loss is 290 versus A's 460; the changed operating objective can justify a new threshold without evidence of model drift.",
+        "Keep A because it previously had lower loss, 140 versus 210; changing a threshold requires a measured deterioration in the scorer's predictive performance.",
+        "Choose B and record the cost change as proof of concept drift, because the preferred decision threshold changed while the same traffic was being evaluated.",
+        "Keep A because its total number of mistakes is lower, 100 versus 200; false-negative severity should be considered only after selecting the most accurate threshold."
+      ],
+      "correctIndex": 0,
+      "explanation": "Under the old costs, A has 40×2 + 60 = 140 loss and B has 10×2 + 190 = 210. Under the new costs, A has 40×10 + 60 = 460 and B has 10×10 + 190 = 290. The authorised decision objective changed; this does not establish a change in the model or the target relationship.",
+      "optionExplanations": [
+        "Correct. It applies the new explicit loss function while respecting the stated constraints. The result is a threshold decision for this cohort and policy, not proof that future traffic or cost estimates need no monitoring.",
+        "A previously appropriate threshold need not remain appropriate after the authorised loss function changes. Model deterioration is not the only reason to revisit an operating point.",
+        "The preferred threshold does change, but a change in decision costs is not evidence that the relationship between inputs and the target has changed. Calling it concept drift overstates the supplied facts.",
+        "Unweighted error count answers a different question from the stated loss objective. Here false negatives and false positives have deliberately unequal consequences."
+      ]
+    },
+    {
+      "id": "1.3-r8",
+      "prompt": "You are reviewing already-trained checkpoints after a recursive-training programme. Replay results use versioned runtime retrieval corpora and give routine-workflow accuracy and incident recall within a safety-critical workflow respectively: current checkpoint C with current authorised retrieval corpus R gives 98% and 82%; earlier checkpoint E with R gives 91% and 94%; E with archived retrieval corpus S gives 97% and 97%. Gates are at least 95% routine-workflow accuracy and 90% critical-workflow incident recall. S contains revoked material and cannot be served. Trusted request metadata identifies the workflow before model selection; both checkpoints can use R under the existing controls and capacity limits. Which deployment plan meets the stated evidence and constraints?",
+      "options": [
+        "Use C with R for routine-workflow requests and E with S for critical-workflow requests, choosing the highest measured critical recall while retaining the current corpus for most traffic.",
+        "Use E with R for both workflows, prioritising the earlier checkpoint and current authorisation state over the routine-workflow accuracy difference in the replay.",
+        "Use C with R for routine-workflow requests and E with R for critical-workflow requests, preserving current corpus controls and the existing workflow-specific release gates.",
+        "Use C with R for both workflows, relying on its higher routine-workflow accuracy and retaining E with S as the critical-case recovery configuration."
+      ],
+      "correctIndex": 2,
+      "explanation": "C/R meets the routine-workflow gate but fails the critical-workflow gate; E/R meets the critical gate but fails the routine gate. Routing by the supplied trusted workflow metadata permits each eligible checkpoint/retrieval pair to serve its validated scope. E/S is ineligible regardless of its scores because S contains revoked material. This scoped deployment does not establish that recursive-training damage caused the failure or that C's critical behaviour has recovered.",
+      "optionExplanations": [
+        "The critical branch would serve a prohibited corpus. A stronger measured score does not restore permission to use revoked material or make an archived model/data pair currently eligible.",
+        "The earlier checkpoint with current data passes the critical gate, but 91% routine-workflow accuracy is below the explicit 95% requirement. Earlier ancestry is not a waiver of current task requirements.",
+        "Correct. Each selected pair meets the relevant workflow gate and uses only the permitted current corpus. This relies on the stated trusted workflow routing and controls; it is not evidence that the current checkpoint's critical behaviour has recovered.",
+        "The current pair still fails critical recall, and the proposed recovery pair is ineligible because of the revoked corpus. Aggregate strength cannot substitute for the required critical-case result."
+      ]
+    }
+  ]
+}

@@ -9,11 +9,11 @@ Topic quiz coverage counts topics with authored knowledge checks, not the number
 
 | Domain / objective | Topics | Source available | Web available | Web published | Quiz available | Quiz published |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Total** | 197 | 13/197 (6.6%) | 14/197 (7.1%) | 0/197 (0.0%) | 14/197 (7.1%) | 0/197 (0.0%) |
-| **1. Artificial Intelligence (AI) Concepts and Security Fundamentals** | 35 | 13/35 (37.1%) | 14/35 (40.0%) | 0/35 (0.0%) | 14/35 (40.0%) | 0/35 (0.0%) |
+| **Total** | 197 | 13/197 (6.6%) | 19/197 (9.6%) | 0/197 (0.0%) | 19/197 (9.6%) | 0/197 (0.0%) |
+| **1. Artificial Intelligence (AI) Concepts and Security Fundamentals** | 35 | 13/35 (37.1%) | 19/35 (54.3%) | 0/35 (0.0%) | 19/35 (54.3%) | 0/35 (0.0%) |
 | 1.1 Artificial Intelligence (AI) Concepts and Security Fundamentals | 5 | 5/5 (100.0%) | 5/5 (100.0%) | 0/5 (0.0%) | 5/5 (100.0%) | 0/5 (0.0%) |
 | 1.2 Analyze Generative Artificial Intelligence (GenAI) and Modern Architectures | 9 | 8/9 (88.9%) | 9/9 (100.0%) | 0/9 (0.0%) | 9/9 (100.0%) | 0/9 (0.0%) |
-| 1.3 Evaluate AI Limitations and Performance | 5 | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) |
+| 1.3 Evaluate AI Limitations and Performance | 5 | 0/5 (0.0%) | 5/5 (100.0%) | 0/5 (0.0%) | 5/5 (100.0%) | 0/5 (0.0%) |
 | 1.4 Apply Data Management and Privacy in AI | 5 | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) |
 | 1.5 Identify AI Security Fundamentals and Threats | 4 | 0/4 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) |
 | 1.6 Implement AI Controls, Safeguards, and Principles | 4 | 0/4 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) |
@@ -76,11 +76,17 @@ Topic quiz coverage counts topics with authored knowledge checks, not the number
 | 1.2.7 | 1548 | 2 | 4 |
 | 1.2.8 | 1639 | 2 | 4 |
 | 1.2.9 | 1769 | 2 | 4 |
+| 1.3.1 | 1931 | 2 | 4 |
+| 1.3.2 | 1974 | 2 | 4 |
+| 1.3.3 | 2050 | 2 | 4 |
+| 1.3.4 | 2218 | 2 | 4 |
+| 1.3.5 | 1881 | 2 | 4 |
 
 ## Module reviews
 
 - Module 1.1: 8 original questions; local practice, awaiting publication.
 - Module 1.2: 12 original questions; local practice, awaiting publication.
+- Module 1.3: 8 original questions; local practice, awaiting publication.
 
 Learner percentages use acknowledged, versioned lesson-completion records and remain separate from this editorial report.
 Planned subjects remain clearly marked as planned and cannot count as completed learning.

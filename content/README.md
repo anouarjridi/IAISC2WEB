@@ -15,7 +15,9 @@ The outline and source references originate from `anouarjridi/ISC2IA` at commit
 Each topic records its source `.tex` path when available. The source book is
 unchanged. Module 1.1 adapts its five lesson sources; module 1.2 adapts eight
 existing sources and adds an original ninth lesson on vector databases
-(`1.2.9`), which has no source-book lesson. All web lessons include original
+(`1.2.9`), which has no source-book lesson. All five module 1.3 lessons are
+original web authorship with verified primary references; see the
+[source and review record](../docs/MODULE_1_3_REVIEW.md). All web lessons include original
 scenarios, SVG figures, and practice questions.
 No proprietary ISC2 course screens, figures, or examination questions are used.
 The catalog structure matches the official ISC2 pilot outline effective
@@ -23,12 +25,13 @@ October 26, 2026; see [mapping evidence](../docs/OFFICIAL_ALIGNMENT.md). This
 verification concerns outline coverage, not an endorsement of instructional
 quality or alignment with an unannounced future operational exam.
 
-All fourteen lessons and quizzes are in editorial `review`, not `published`.
-They contain 28 figures and 56 lesson questions, plus eight questions in the
-module 1.1 review and twelve in module 1.2: 76 questions in total. Other topics
-remain visible in the planned outline. Availability is 100% of both modules,
-40.0% of domain 1, and 7.1% of the full 197-topic course. Source-book availability
-remains 13/197; the original lesson 1.2.9 does not increase that source count.
+All nineteen lessons and quizzes are in editorial `review`, not `published`.
+They contain 38 figures and 76 lesson questions, plus eight questions in the
+module 1.1 review, twelve in module 1.2 and eight in module 1.3: 104 questions in
+total. Other topics remain visible in the planned outline. Availability is 100%
+of modules 1.1–1.3, 54.3% of domain 1, and 9.6% of the full 197-topic course.
+Source-book availability remains 13/197; original web lessons do not increase
+that source count.
 
 ## Files and schema
 

@@ -90,6 +90,27 @@ topic has two original SVG figures and four explained questions; a twelve-questi
 module review brings the concepts together. All nine units remain in editorial
 `review`. Complete topic availability does not establish examination readiness.
 
+## Module 1.3
+
+The five web lessons follow the five ordered bullets under official objective
+1.3, “Evaluate AI Limitations and Performance.” No corresponding LaTeX lessons
+exist in the source book, so the instructional content is original web authorship.
+
+| Local lesson | Mapped subject | Relevant lesson treatment |
+| --- | --- | --- |
+| 1.3.1 | Model reliability limitations | Distinguishes correctness, grounding, repeatability, uncertainty and authority; evaluates selective answering and fallback capacity |
+| 1.3.2 | Lifecycle degradation | Separates input, concept and behavioural changes; covers label delay, feedback, attribution, monitoring and validated repairs |
+| 1.3.3 | Model collapse | Explains recursive training, rare-case loss, replacement versus accumulation, lineage and independent evaluation under explicit assumptions |
+| 1.3.4 | Evaluation metrics and benchmarks | Interprets classification metrics, prevalence, thresholds, calibration, slices and representative benchmark evidence |
+| 1.3.5 | Operational modes | Evaluates human review and automation using authority, consequence, capacity, timing, evidence and fallback requirements |
+
+The [source and independent-review record](MODULE_1_3_REVIEW.md) documents
+primary references, claim boundaries, calculations and figure checks. The module
+contains ten original SVG figures, twenty lesson questions and an eight-question
+integrated review. These are independently authored teaching materials, with
+editorial status `review`; neither the outline mapping nor technical deployment
+establishes official examination readiness.
+
 ## Evidence and limits
 
 The verification fetched the public program HTML and the official PDF linked

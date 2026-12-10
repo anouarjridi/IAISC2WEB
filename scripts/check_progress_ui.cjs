@@ -39,7 +39,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 function learner(name) {
   if (!users.has(name)) users.set(name, {
     user:{id:`test-user-${name}`,displayName:['learner-a','same-name'].includes(name) ? 'Learner A' : name === 'learner-b' ? 'Learner B' : name},
-    courseVersion:'2026-12-10.1', revision:0, updatedAt:stamp(),
+    courseVersion:catalog.courseVersion, revision:0, updatedAt:stamp(),
     lessons:{}, resume:null, quizzes:{}, recentAttempts:[], persisted:true,
     attemptRecords:new Map(),
   });
@@ -268,12 +268,17 @@ async function until(predicate, message) {
     await anotherDevice.evaluate(()=>location.hash='#/overview');
     await anotherDevice.getByRole('heading',{name:'Your learning progress',exact:true}).waitFor();
     await anotherDevice.getByRole('link',{name:/Continue learning/}).waitFor();
-    assert.match(await anotherDevice.locator('main').innerText(),/1\s*\/\s*14|1 of 14/,'Course denominator must be available lessons');
-    assert.ok((await anotherDevice.locator('main').innerText()).includes('197'),'Full planned outline count was hidden');
+    const completionCountPattern = total => new RegExp(`\\b1\\s*\\/\\s*${total}\\b|\\b1 of ${total}\\b`);
+    const testedDomain = catalog.domains.find(domain => domain.id === '1');
+    const testedObjective = testedDomain.objectives.find(objective => objective.id === '1.1');
+    const domainAvailable = testedDomain.objectives.flatMap(objective => objective.topics).filter(topic => topic.lessonPath);
+    const objectiveAvailable = testedObjective.topics.filter(topic => topic.lessonPath);
+    assert.match(await anotherDevice.locator('main').innerText(),completionCountPattern(available.length),'Course denominator must be available lessons');
+    assert.ok((await anotherDevice.locator('main').innerText()).includes(String(topics.length)),'Full planned outline count was hidden');
     await anotherDevice.evaluate(()=>location.hash='#/objective/1.1');
-    await until(async()=>/1\s*\/\s*5|1 of 5/.test(await anotherDevice.locator('main').innerText()),'Module completion percentage missing');
+    await until(async()=>completionCountPattern(objectiveAvailable.length).test(await anotherDevice.locator('main').innerText()),'Module completion percentage missing');
     await anotherDevice.evaluate(()=>location.hash='#/domain/1');
-    await until(async()=>/1\s*\/\s*14|1 of 14/.test(await anotherDevice.locator('main').innerText()),'Domain completion denominator is incorrect');
+    await until(async()=>completionCountPattern(domainAvailable.length).test(await anotherDevice.locator('main').innerText()),'Domain completion denominator is incorrect');
 
     const otherLearner=await pageFor('learner-b');
     await openLesson(otherLearner,'1.1.1');

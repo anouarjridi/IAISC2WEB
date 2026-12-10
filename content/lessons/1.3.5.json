@@ -1,0 +1,143 @@
+{
+  "id": "1.3.5",
+  "title": "Operational modes (e.g., Human-in-the-Loop (HITL) vs. automated execution)",
+  "version": 1,
+  "objectives": [
+    "Describe operational modes by their actual decision, approval, execution and intervention paths.",
+    "Choose human participation and bounded automation according to authority, consequence, reversibility and time constraints.",
+    "Bind approvals to concrete actions and enforce current scope, preconditions, expiry and adopted revocation rules.",
+    "Assess review capacity, queue behaviour and safe fallback when people or approvals are unavailable.",
+    "Evaluate automation bias and meaningful human decision quality rather than treating approval counts as safety evidence."
+  ],
+  "prerequisites": [
+    "1.2.5 — Autonomous systems, agents, and Agentic AI",
+    "1.3.1 — Model reliability limitations",
+    "1.3.4 — Standard evaluation metrics and benchmarks"
+  ],
+  "sections": [
+    {
+      "id": "locate-the-human",
+      "title": "Operational modes allocate decision rights",
+      "html": "<p>An AI system's operational mode describes who may observe, recommend, approve, execute and stop actions. It is a property of the complete workflow, not merely of the model. A language model can produce a recommendation while a downstream service automatically executes it; calling the model “advisory” does not remove the system's action authority. Conversely, an automated classifier can feed a human decision process without receiving permission to change resources itself.</p><p><strong>Human-in-the-loop (HITL)</strong> commonly means that a person participates in a specific decision or action path, often before execution. <strong>Human-on-the-loop</strong> commonly describes supervision of automated operation with intervention or shutdown capability. These labels are used inconsistently, so a security design must specify the actual sequence and authority. A person who reads an audit report tomorrow cannot prevent an action that completed today.</p><p>Choose the allocation from the task's consequences, reversibility, time constraints, evidence quality and the ability of a qualified person to intervene effectively. There is no universal rule that every AI output needs approval or that an automation should always run unattended. The decision must connect an identified failure mode to a control that can act before the relevant harm, or to a deliberate recovery strategy where prevention is not feasible.</p>"
+    },
+    {
+      "id": "compare-the-modes",
+      "title": "Compare modes through their enforcement paths",
+      "html": "<table><thead><tr><th scope=\"col\">Operational pattern</th><th scope=\"col\">Who controls execution?</th><th scope=\"col\">Key review question</th></tr></thead><tbody><tr><th scope=\"row\">Advisory support</th><td>A person independently decides whether and how to act.</td><td>Can a recommendation still leak data, mislead a decision or be copied into an unsafe action?</td></tr><tr><th scope=\"row\">Approval before execution</th><td>A gateway requires an authorised person's approval of the concrete action.</td><td>Does the executor enforce exactly what was approved under current preconditions?</td></tr><tr><th scope=\"row\">Supervised automation</th><td>Automation acts within a grant; a person monitors and may intervene.</td><td>Can the observer detect and stop the failure before its consequences exceed the accepted bound?</td></tr><tr><th scope=\"row\">Bounded automatic execution</th><td>A service applies predefined scope, conditions and limits without per-action human approval.</td><td>Are boundaries independently enforced, measured and supported by a safe failure response?</td></tr><tr><th scope=\"row\">Selective or hybrid operation</th><td>Different action classes follow different paths.</td><td>Are routing rules, escalation conditions and authority changes explicit and testable?</td></tr></tbody></table><p>These patterns can coexist. An incident service might collect permitted evidence automatically, offer a reversible temporary containment step under a tested emergency policy, and require a separate owner to approve a destructive remediation. The boundary should follow action risk and current authority, not a model's broad declaration that the whole task is “safe”.</p><p>An advisory system still needs confidentiality and integrity controls. Human review after a model has already received a forbidden record does not undo that disclosure. Similarly, a stop button can limit future actions but may not reverse an external message, data export or deletion. Evaluate both the intended action and side effects that can occur before the nominal approval point.</p>"
+    },
+    {
+      "id": "approval-is-an-enforced-object",
+      "title": "Bind meaningful approval to the action that will execute",
+      "html": "<p>A meaningful approval identifies the requester, approver and authority under which each participates. It states the action, exact target or approved target set, parameters, relevant preconditions, permitted time window and any required limits. The reviewer must see enough reliable evidence to understand the consequence and decline or modify the request. A checkbox over an unexplained model summary does not establish informed review.</p><figure><img src=\"../content/figures/1.3.5-1.svg\" alt=\"A proposal with evidence reaches an authorised reviewer. The reviewer signs a concrete action, target, limits and expiry. The executor checks current identity, approval authority, parameters and preconditions before one bounded action. A changed condition routes back for reassessment rather than execution.\"><figcaption><strong>Figure 1.3.5-1 — Approval is checked again at execution.</strong> Original conceptual control-flow diagram. Approval and execution are separate events; a valid signature does not establish that current conditions still match the approved decision.</figcaption></figure><p>The executor must verify the approval's integrity and binding, current requester permissions and any current approval-authority rules required by policy. It must reject a different target, an altered action or a condition that falls outside the approved envelope. A broad service-account role cannot supply consent for a narrower delegated operation. If the policy allows a defined range of parameters or an approved set of independent actions, enforce that range or set; do not silently expand it.</p><p>Specify the consequences of expiry, revocation and changed state. Some organisations invalidate approvals when an approver loses the required role; others define a different approval lifecycle. The system must enforce the adopted rule rather than assume that a signature always remains sufficient. If the action depends on a resource version or a safety precondition, compare the state at execution and re-evaluate material changes.</p><p>Also bind retries to the intended action outcome. A report-generation failure after a tool call does not prove that the action failed. Reconcile authoritative operation status before repeating a consequential operation, and use idempotency where supported. Human reapproval of a new request does not, by itself, prevent duplication of an earlier request whose outcome is unknown.</p>"
+    },
+    {
+      "id": "deadlines-and-capacity",
+      "title": "A reviewer must be available before the decision expires",
+      "html": "<p>Human oversight is a service with finite capacity, context-switching costs and variable response time. Measure arrival rates, review duration, staffing coverage, queue age and the frequency of expiry or escalation. A team whose average service capacity equals the average arrival rate has no spare capacity to absorb variability. Deadline guarantees require evidence about bursts and service-time distributions, not only an arithmetic average.</p><p>The placement of review must match the time available. If an approved containment policy requires a response within seconds and qualified approval normally takes minutes, placing mandatory approval on that path can make the control ineffective. The alternative is not unrestricted automatic remediation. It may be a narrowly preauthorised temporary action with independent triggering conditions, a bounded scope, monitoring and a separate process for longer-term change.</p><figure><img src=\"../content/figures/1.3.5-2.svg\" alt=\"A conceptual decision flow first asks whether waiting is safe. When it is, route the proposal to a qualified reviewer before expiry. When waiting is unsafe, use only a tested preauthorised bounded response if its conditions are met; otherwise use the defined safe fallback and escalate. Both branches retain current authorisation and evidence.\"><figcaption><strong>Figure 1.3.5-2 — Match intervention to the available time.</strong> Original conceptual illustration, not a universal emergency policy. The organisation must define and test each response; urgency cannot create missing authority.</figcaption></figure><p>Backpressure and failure handling are part of the approval design. When qualified reviewers are unavailable, intake may need to slow, requests may expire without execution, or a separately authorised safe fallback may apply. Automatically executing an unreviewed action when its approval timer expires reverses the intended control unless that timeout behaviour is itself an explicitly authorised and evaluated policy.</p><p>Different actions can have different fallback states. For one service, preserving the current configuration while escalating is safest; for another, a predefined temporary isolation may limit damage. Document the relevant availability and harm trade-offs. “Fail closed” is not a complete design until the protected boundary and the consequence of closing it are specified.</p>"
+    },
+    {
+      "id": "human-factors",
+      "title": "Test whether oversight improves the actual decisions",
+      "html": "<p>A qualified reviewer needs the task, current target state, source provenance, uncertainty and applicable constraints. Present material evidence and exceptions at the point of decision, and make rejection, correction and escalation practical. Restricting the interface to a model's favourable summary can create the appearance of oversight while hiding the facts needed to challenge it.</p><p><strong>Automation bias</strong> includes inappropriate deference to an automated recommendation. A prominent confidence score or preselected approval can anchor judgment even when contradictory evidence is available. The opposite problem, <strong>algorithmic aversion</strong>, can cause useful recommendations to be dismissed. Neither trusting nor rejecting AI by default is the objective; reviewers should use evidence and authority appropriate to the case.</p><p>Use training and realistic exercises, but also test the workflow rather than assuming that a training completion fixes the interface. In controlled evaluations, measure whether reviewers detect deliberately included but safe-to-test recommendation errors, whether they can find the decisive source condition, and how the workload changes their decisions. Compare appropriate conditions with and without model suggestions or with a preliminary independent judgment when this serves the research question. Protect participants and production systems; use synthetic or authorised cases.</p><p>A second reviewer can add independent expertise, but two people copying the same misleading summary are not two independent evidence sources. A second model that agrees is not a substitute for checking an authoritative fact. Record the decision, relevant evidence, approved scope and execution outcome with appropriate data minimisation. Logging sensitive raw material indiscriminately can create a new disclosure path.</p>"
+    },
+    {
+      "id": "worked-scenario",
+      "title": "Worked scenario: temporary containment and permanent remediation",
+      "html": "<p>A hypothetical organisation runs an assistant that investigates suspicious outbound traffic. Its adopted policy allows a deterministic gateway to apply a 60-second egress restriction to one specifically identified sandbox workload when two independently checked indicators meet the policy. This action is reversible, tested and limited to the sandbox group. The policy does not permit the assistant to delete workloads or change production firewall rules.</p><p>After the trigger, the assistant gathers authorised evidence and prepares a longer-term proposal. A qualified owner receives the exact workload identity, current configuration, evidence and proposed policy change. If the owner approves a production firewall change, the executor checks the current authority, concrete rule parameters, target and expiry before applying it. The temporary sandbox restriction is not treated as approval for the later production action.</p><p>If the owner is unavailable, the service follows the defined expiry and escalation procedure. It does not silently convert the pending proposal into permission. If the target's state changes materially before execution, the approved preconditions are checked and the action is withheld for reassessment when they no longer hold. The human role is placed where deliberation can affect the decision; the urgent bounded action relies on its own prior authorisation and enforced limits.</p><p>Evaluation covers false containment, missed indicators, restoration after the temporary restriction, reviewer understanding, queue delays, unauthorised action attempts and the outcome of an interrupted execution. The label “human supervised” does not establish any of these properties. Each has an observable control path and evidence requirement.</p>"
+    },
+    {
+      "id": "practice",
+      "title": "Practice: size the review path and define its failure behaviour",
+      "html": "<p><strong>Exercise.</strong> Four reviewers can each complete at most one approval every 30 seconds in a simplified uninterrupted workload. Proposals arrive steadily at 10 per minute. All proposals require a current approval before execution, and the policy provides no automatic-execution fallback. Calculate the maximum aggregate service rate and the backlog increase per minute before expirations or rejected arrivals remove work. Would doubling the approval-expiry window solve the sustained overload?</p><details><summary>Reveal the worked answer</summary><p>Each reviewer can complete two approvals per minute, so four can complete eight. Arrivals exceed this maximum by two proposals per minute. That is the increase in queued work before expirations or rejected arrivals; with removals, the queue might stop growing while requests still go unserved. A longer expiry window permits a larger queue but does not remove the sustained capacity deficit. Real work adds variability and interruptions. Limit intake, adjust qualified staffing or redesign the authorised workflow, then test deadlines and fallback behaviour. Requests that expire without the required approval must not execute merely to clear the queue.</p></details><p>For a second exercise, draw the proposed action path and mark every point at which information or authority changes. Identify what the reviewer can actually see, the latest point where a rejection prevents the side effect, and what the executor must verify after approval. Include a target change, a revoked permission, a lost tool response and an unavailable reviewer. Write the permitted fallback for each case rather than relying on an abstract promise of human control.</p>"
+    },
+    {
+      "id": "misconceptions-and-references",
+      "title": "Misconceptions and further reading",
+      "html": "<p>Human involvement is not a security guarantee, and full automation is not inherently the wrong choice. A reviewer who acts too late, lacks authority or sees only an unsupported summary cannot supply the claimed protection. Equally, a tested automatic action must remain inside its defined grant; speed and a model's confidence cannot create permission. Selective operation should be explicit, not an accidental mixture of approval and automatic bypasses.</p><p>The following primary references were checked on 10 December 2026. The diagrams and operational scenarios are original illustrations, not NIST-prescribed configurations or ISC2 examination material.</p><ul><li><a href=\"https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf\" target=\"_blank\" rel=\"noopener\">NIST AI Risk Management Framework 1.0</a> — human-AI interaction, context-dependent oversight and managing risk through system roles.</li><li><a href=\"https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf\" target=\"_blank\" rel=\"noopener\">NIST AI 600-1: Generative Artificial Intelligence Profile</a> — human-AI configuration risks, including automation bias and algorithmic aversion.</li></ul>"
+    }
+  ],
+  "summary": [
+    "Operational labels matter less than who can decide, act, decline and stop each side effect.",
+    "Human review must be informed, authorised and early enough to affect the relevant outcome.",
+    "Enforce approval binding and current policy at execution; broad service permissions do not replace delegated consent.",
+    "Queue capacity and deadline evidence are part of the control, with explicit fallback for expiry and overload.",
+    "Use controlled evaluations to assess reviewer errors, independence and workload; neither trust nor agreement alone proves effective oversight."
+  ],
+  "quiz": {
+    "version": 1,
+    "questions": [
+      {
+        "id": "1.3.5-q1",
+        "prompt": "A response policy requires a decision within 20 seconds and preauthorises revocation of one session only when a current DNS-event match and an independent endpoint-process finding corroborate exfiltration. If corroboration is absent, the adopted fallback is enhanced observation and owner escalation; broader account suspension needs owner approval. Two dashboard alerts for session s18 trace to the same DNS event. Seventeen seconds remain. A permitted read-only endpoint check returns its current finding within three seconds, and a gateway revocation takes at most two more. An owner cannot respond for two minutes. Which action should the orchestrator take FIRST?",
+        "options": [
+          "Revoke s18 now, counting the two separately delivered dashboard alerts as independent corroboration, then collect the endpoint result for the incident record.",
+          "Escalate to the owner and wait without checking the endpoint, treating the shared DNS provenance as requiring human approval of any further step.",
+          "Run the permitted endpoint check now, then revoke only if it supplies the required corroboration; otherwise use the adopted observation and escalation fallback.",
+          "Suspend the whole account now to satisfy the decision window, then use the endpoint result and owner response to determine whether restoration is appropriate."
+        ],
+        "correctIndex": 2,
+        "explanation": "The two dashboards repeat one DNS event and do not yet meet the independent endpoint condition. The authorised verification can complete within the remaining window, with time for the bounded revocation if corroborated. Urgency does not waive the predicate or broaden the grant; absent corroboration, the explicit fallback applies.",
+        "optionExplanations": [
+          "Separate delivery paths do not turn one source event into the two specified indicators. Revoking first would act before the grant’s corroboration condition is established.",
+          "The current evidence is insufficient for revocation, but the policy still permits a timely read-only check. Waiting for the owner unnecessarily abandons that valid verification path; human approval is not required for the check.",
+          "Correct. The worst-case check plus revocation is five seconds, within the seventeen available. This preserves the required evidence boundary and selects the authorised fallback if the predicate remains unmet.",
+          "The prior grant covers one session under specified evidence conditions, not the entire account. A deadline and later restoration decision cannot supply missing authority for broader suspension."
+        ]
+      },
+      {
+        "id": "1.3.5-q2",
+        "prompt": "A gateway holds two independently executable remediation approvals: action A signed by approver Mina and action B signed by approver Leon. Both bind exact targets, parameters and unexpired time windows, and all target preconditions still hold. Policy requires the signer to retain the designated approval role at execution. Mina's role has now been revoked; Leon's is current. The requester and executor remain authorised for both operations, and no policy requires these independent actions to succeed as a batch. Which execution decision BEST follows the current authority?",
+        "options": [
+          "Execute both actions because each signature was valid when issued, and the requester and executor still hold the required operational permissions.",
+          "Withhold both actions and discard both approvals, because a role revocation affecting one signer invalidates the shared execution queue.",
+          "Execute A after asking the requester to reconfirm its need, and execute B under Leon's existing approval because its signature remains valid.",
+          "Withhold A until it obtains a valid current approval, and allow B to proceed after the normal checks under Leon's unaffected approval."
+        ],
+        "correctIndex": 3,
+        "explanation": "The policy makes approval-role membership a current execution condition. A lacks that condition, but B does not. Independent action semantics permit the gateway to preserve B's valid authority without treating broad execution permissions or requester confirmation as a replacement for A's approval.",
+        "optionExplanations": [
+          "Historical signature validity does not satisfy the explicit current-role requirement. The requester's and executor's permissions serve different roles from the required approval authority.",
+          "Holding an entire queue could be an adopted batch policy, but none applies here. Leon's independent approval remains valid; Mina's revocation does not automatically revoke unrelated authority.",
+          "A requester's renewed desire for the action is not the designated approval role. This would substitute a different authority path for the one the policy explicitly requires.",
+          "Correct. It enforces the current approval rule per independent action and preserves valid work without allowing the revoked authority to pass through the queue."
+        ]
+      },
+      {
+        "id": "1.3.5-q3",
+        "prompt": "Six reviewers each require at least 20 seconds for a valid approval. Proposals arrive continuously at 24 per minute; approval must occur within 90 seconds, and expired proposals must not execute. Management proposes adding two reviewers and declaring the deadline solved because the theoretical maximum service rate would equal arrivals. No burst or interruption data have been collected. Which recommendation BEST addresses the remaining evidence gap and failure behaviour?",
+        "options": [
+          "Adopt eight reviewers and certify the deadline from the matching averages, then use approval expiry to remove any exceptional queue entries.",
+          "Set intake and staffing from measured service and arrival distributions with headroom, test queue deadlines, and keep expired requests unexecuted with escalation.",
+          "Retain six reviewers and extend approval expiry to four minutes, using the larger queue to compensate for the difference between arrivals and review capacity.",
+          "Adopt eight reviewers and automatically execute requests approaching expiry, limiting the bypass to cases with the model's highest confidence scores."
+        ],
+        "correctIndex": 1,
+        "explanation": "Six reviewers can complete at most 18 approvals per minute, below 24 arrivals. Eight raise the ideal maximum to 24 but leave no allowance for variation, interruptions or bursts. Deadline evidence needs measured queue behaviour and headroom, with the specified no-execution rule preserved on expiry.",
+        "optionExplanations": [
+          "Matching an ideal maximum to arrivals does not establish a deadline guarantee. Expiry removes work without completing the required decisions and does not prove that the service objective was met.",
+          "Correct. It addresses both the unproven timing assumption and the explicit authority boundary when the queue cannot supply a valid approval in time.",
+          "A longer waiting window does not correct a sustained six-per-minute capacity deficit. It changes how long work waits, not the available review throughput.",
+          "The proposed bypass violates the rule that expired or unapproved proposals must not execute. A confidence score does not supply the missing approval authority."
+        ]
+      },
+      {
+        "id": "1.3.5-q4",
+        "prompt": "A pilot requires qualified engineers to approve consequential recommendations. The interface first shows a model's recommended decision and a green confidence badge; supporting evidence is collapsed. In controlled cases, reviewers repeatedly accept a plausible but wrong recommendation even though the available authoritative record contradicts it. The owner wants to test whether a redesigned review process produces evidence-based decisions without changing who may approve. Which intervention is MOST appropriate?",
+        "options": [
+          "Surface the decisive authoritative evidence and collect a provisional judgment before revealing the suggestion; test decisions, corrections and workload under controlled comparisons.",
+          "Keep the interface order but add a second model's recommendation beside the first; test whether reviewers approve more often when both models independently agree.",
+          "Require a second engineer to confirm the same displayed recommendation; test agreement between reviewers and treat high agreement as evidence that oversight is effective.",
+          "Replace the confidence badge with the model's benchmark accuracy while keeping the evidence collapsed; test whether the clearer aggregate score increases reviewer trust."
+        ],
+        "correctIndex": 0,
+        "explanation": "The observed failure involves deference to a salient suggestion despite contrary evidence. The proposed intervention preserves qualified approval authority, gives evidence a usable role, and tests whether judgments and workload actually improve. Agreement or trust alone is not the outcome being sought.",
+        "optionExplanations": [
+          "Correct. An initial judgment can reduce anchoring in this controlled design, while outcome and workload evaluation checks whether the intervention helps rather than assuming that interface changes guarantee safety.",
+          "Model agreement is not a substitute for checking the contradictory authoritative record. Approval frequency does not establish better decision quality or meaningful human oversight.",
+          "A second reviewer may help when providing independent expertise and evidence checking, but agreement over the same misleading presentation can reproduce correlated error.",
+          "An aggregate benchmark percentage does not resolve the case-specific contradiction. Increasing trust while obscuring evidence can retain or worsen the demonstrated deference."
+        ]
+      }
+    ]
+  }
+}

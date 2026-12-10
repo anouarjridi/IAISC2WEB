@@ -1,0 +1,139 @@
+{
+  "id": "1.3.2",
+  "title": "Lifecycle degradation (e.g., model, data, and behavioral drift)",
+  "version": 1,
+  "objectives": [
+    "Distinguish input distribution shift, concept drift, behavioural change and measured performance degradation.",
+    "Trace changing outcomes across model, data, feature, retrieval and policy versions.",
+    "Design monitoring that accounts for relevant groups, label delay and selection effects.",
+    "Identify feedback loops and sampling designs that can expose missed failures.",
+    "Choose scoped containment and validated repairs without assuming that retraining or rollback always restores safety."
+  ],
+  "prerequisites": [
+    "1.1.2 — Machine-learning paradigms",
+    "1.2.3 — Retrieval-Augmented Generation (RAG)",
+    "1.3.1 — Model reliability limitations"
+  ],
+  "sections": [
+    {
+      "id": "a-changing-system",
+      "title": "A fixed model still operates in a changing system",
+      "html": "<p>An AI deployment can become less useful or less safe even when its model weights never change. The population may change; a sensor may acquire a new format; an upstream product may change behaviour; labels may arrive later; a retrieval corpus may become obsolete; or users may adapt their behaviour in response to the system. An endpoint that remains available and returns valid JSON can still fail its intended task.</p><p><strong>Lifecycle degradation</strong> is a decline in relevant performance or safety across operation, maintenance and change. Do not equate every detected change with degradation: a seasonal shift can be harmless, while a severe failure in a rare subgroup may be hidden by stable aggregate metrics. Establish which property changed, which evidence supports that observation and whether an operating requirement is affected.</p><p>The term <strong>model drift</strong> is used inconsistently. Some teams use it for deteriorating predictions, others for changes in a learned relationship, and others for an actual change to a deployed model. In an incident record, replace the vague label with observable facts: model version unchanged; feature units changed; distribution of callers shifted; false-negative rate increased on a labelled group; or the generated action distribution changed. This makes diagnosis and remediation reviewable.</p><p>Known releases and unplanned changes also need different treatment. A provider model update or a new preprocessing rule is a versioned configuration change, not evidence that fixed weights spontaneously altered themselves. Model collapse through recursive training is another particular mechanism, covered separately in lesson 1.3.3; it is not a synonym for ordinary production drift.</p>"
+    },
+    {
+      "id": "distinguish-shifts",
+      "title": "Distinguish changes in inputs, relationships and behaviour",
+      "html": "<p>Let <strong>X</strong> represent the relevant model inputs and <strong>Y</strong> the reference outcome. These symbols describe a population, not one prediction. Input or data drift can involve a change in <strong>P(X)</strong>, the distribution of observed inputs. Concept drift concerns a change in <strong>P(Y | X)</strong>, the relationship between inputs and the target outcome. Both may occur together, but one does not prove the other.</p><table><thead><tr><th scope=\"col\">Observation</th><th scope=\"col\">Possible interpretation</th><th scope=\"col\">Evidence still needed</th></tr></thead><tbody><tr><th scope=\"row\">A new device category becomes common</th><td>Population or input distribution shift</td><td>Current outcome quality for that category; a frequency change alone does not establish failure.</td></tr><tr><th scope=\"row\">The same signals now predict a different outcome</th><td>Possible concept drift</td><td>Comparable, trustworthy labels and stable measurement definitions; a relabeling error can mimic change.</td></tr><tr><th scope=\"row\">A numeric feature increases after a telemetry update</th><td>Feature-contract or preprocessing change</td><td>Raw values, units, transformations and paired replay; retraining may be the wrong first repair.</td></tr><tr><th scope=\"row\">The assistant proposes more privileged operations</th><td>Observed behavioural change</td><td>Changes in tasks, prompts, tools, retrieval, model configuration and permissions; behaviour alone does not identify a cause.</td></tr><tr><th scope=\"row\">Measured recall falls on current labelled cases</th><td>Performance degradation on that evaluated population</td><td>Comparable sampling and label quality, subgroup effects, and the mechanism causing the decline.</td></tr></tbody></table><p>A monitor of input histograms can miss a changed input–outcome relationship. Conversely, an input-distribution alert need not imply that the relationship changed. Output distributions and model scores are useful monitoring signals, but their movement is not an authoritative ground-truth label.</p><figure><img src=\"../content/figures/1.3.2-1.svg\" alt=\"Inputs and their distribution pass through a versioned feature pipeline and model to predictions. Independent reference outcomes support performance assessment. Separate monitoring points distinguish changed input mix, changed processing and changed input-outcome relationships.\"><figcaption><strong>Figure 1.3.2-1 — Monitor the population, processing contract and outcome relationship separately.</strong> Original conceptual illustration; any quantities in the lesson are synthetic teaching examples.</figcaption></figure><p>Figure 1.3.2-1 separates the evidence paths. A signed deployment record can establish which model was loaded. It cannot establish that the current task population is representative or that a third-party label is correct. Keep those claims separate in the investigation.</p>"
+    },
+    {
+      "id": "measurement-contract",
+      "title": "Build a monitoring contract, not just a dashboard",
+      "html": "<p>A monitoring plan defines the signals, reference windows, segmentation, thresholds, owners and responses. Record the model, feature pipeline, input schema, preprocessing, retrieval configuration and relevant policy versions. Preserve the units and meaning of each feature; matching JSON types are not enough when one producer switches from seconds to milliseconds.</p><p>Monitor input quality and coverage, including missingness, new categories, out-of-range values and representation changes. Compare distributions against appropriate reference periods, accounting for seasonal patterns and known deployment changes. A statistical alert is a signal for investigation, not a diagnosis of malicious activity or a command to retrain. Large samples can make small harmless changes statistically detectable; small samples can leave serious subgroup changes uncertain.</p><p>Monitor outcomes where trustworthy labels exist: error rates, calibration, important subgroup failures and the cost of mistakes. Monitor operating consequences too, such as analyst workload, delay, abstention, tool failures, prohibited-action proposals and failed safety checks. Assess latency and availability separately from correctness. A service may meet its response-time target while repeatedly recommending an obsolete procedure.</p><p>Define how labels are acquired, delayed, corrected and linked to the exact decision. A fraud case resolved weeks later cannot be counted as benign merely because no confirmed incident exists today. A new review policy that examines only suspicious cases changes which outcomes are visible. Record cohort dates and label maturity; compare like populations and acknowledge unresolved cases.</p><p>Use several views: a stable reference cohort for regression analysis, current representative traffic for operating relevance, and critical groups that must not disappear inside an average. Avoid continuously replacing the baseline with the latest traffic without retaining a history: that can make a gradual decline look normal. At the same time, do not treat an obsolete baseline as the permanent definition of legitimate behaviour.</p>"
+    },
+    {
+      "id": "feedback-and-attribution",
+      "title": "Separate feedback effects from evidence of improvement",
+      "html": "<p>AI systems can change the world they later observe. A classifier may decide which transactions receive investigation, which accounts are restricted or which recommendations users see. Those choices affect available labels and future behaviour. A training set assembled from the system's own selected outcomes can reinforce blind spots without an explicit attack.</p><p>For example, reviewing only flagged access events provides rich labels for the flagged group, but little evidence about missed threats among unflagged events. Treating every unreviewed event as safe manufactures labels rather than observing them. Active learning that selects uncertain cases can be useful for model improvement, but that selected sample is not automatically suitable for estimating error across all operational cases.</p><p>A representative audit can sample from flagged and unflagged groups with recorded selection probabilities, then use an appropriate analysis of the resulting labels. Rare high-consequence groups may need deliberate additional sampling. The sampling design, weighting and uncertainty belong in the evaluation record; a raw percentage from an enriched audit should not be presented as the population rate without adjustment.</p><p>Attribution requires a timeline and controlled comparisons. Align a behavioural change with model releases, feature and policy updates, retrieval revisions and population changes. Reproduce relevant cases using preserved authorised evidence. Compare candidate causes under fixed conditions where possible. Temporal coincidence is useful evidence but does not, by itself, prove causation.</p><p>Do not allow diagnosis to postpone a required containment action. If an independent control has already blocked unsafe proposals, retain it while investigating. If a defined harm threshold is breached, use the pre-approved safe mode, narrower scope or suspension route. The choice should reflect impact, reversibility, available alternatives and actual evidence; a drift alarm alone does not require disabling every unaffected function.</p>"
+    },
+    {
+      "id": "respond-with-validation",
+      "title": "Repair the identified boundary and validate the response",
+      "html": "<p>Different causes require different repairs. A feature-unit mismatch may require restoring the agreed transformation. Missing or obsolete retrieval evidence may require a governed corpus update. A genuine change in the input–outcome relationship may justify collecting current labels and adapting the model. A permission defect requires an authority control. Replacing the model is not a universal remedy for all four.</p><p>Retraining introduces a new candidate, not an automatically trustworthy fix. Separate training data from representative evaluation data, preserve relevant old cases and critical groups, and check current task performance as well as previous safety requirements. A model that improves an aggregate metric while degrading a protected operation or overloading the review process may fail the release criteria.</p><figure><img src=\"../content/figures/1.3.2-2.svg\" alt=\"A monitoring signal leads to impact assessment and scoped containment, then diagnosis, a candidate repair, independent evaluation and staged release. All paths return evidence to monitoring; a failed candidate remains out of production.\"><figcaption><strong>Figure 1.3.2-2 — Treat adaptation as a controlled change with a verified exit criterion.</strong> Original conceptual illustration; any quantities in the lesson are synthetic teaching examples.</figcaption></figure><p>Figure 1.3.2-2 shows containment and learning as related but distinct work. Shadow evaluation can compare a candidate's decisions without granting it production action authority. A canary limits exposure but still needs explicit boundaries, monitoring and a stop condition. Neither technique removes the need for a meaningful outcome measure or safe handling of sensitive data.</p><p>Plan rollback across the compatible set of model, transformations, data schemas, retrieval and policies. Restoring one binary may not restore the former input contract, and rolling back access metadata must not resurrect revoked permissions. Verify the resulting system rather than assuming that an older artifact is a complete safe state.</p><p>Before closing the change, establish that the observed problem was addressed, the operating constraints are met and the monitoring still detects the relevant failure. Keep the incident's evidence, decisions and uncertainty in a governed record. Monitoring, adaptation and review continue throughout the deployment lifecycle.</p>"
+    },
+    {
+      "id": "worked-scenario",
+      "title": "Worked scenario: a changing traffic mix overwhelms review",
+      "html": "<p>An access-anomaly detector evaluates known-benign authentication events from two device classes. In a reference period, it flags nine of 900 managed-device events and ten of 100 contractor-device events. In a new period, it flags one of 100 managed-device events and 90 of 900 contractor-device events. The examples have adjudicated outcomes, unchanged labeling criteria and the same model and feature pipeline. Both periods contain 1,000 benign events.</p><table><thead><tr><th scope=\"col\">Population</th><th scope=\"col\">Reference period</th><th scope=\"col\">New period</th></tr></thead><tbody><tr><th scope=\"row\">Managed devices</th><td>9/900 flagged = 1%</td><td>1/100 flagged = 1%</td></tr><tr><th scope=\"row\">Contractor devices</th><td>10/100 flagged = 10%</td><td>90/900 flagged = 10%</td></tr><tr><th scope=\"row\">All benign events</th><td>19/1,000 flagged = 1.9%</td><td>91/1,000 flagged = 9.1%</td></tr></tbody></table><p>The aggregate false-positive rate rises because traffic composition changes, even though each displayed class has the same observed rate. These figures support an input-population shift and increased false-positive workload; they do not establish that the within-class relationship deteriorated. They also do not show whether threat detection recall changed, because this table contains benign events only.</p><p>The operational problem is real. If every flag requires investigation and the queue can handle only 50 flags per period, the new 91-case load violates that capacity. “The model has not changed” is therefore not a sufficient reason to leave the system unattended. The owner must use an approved workload-management response and assess whether current performance remains acceptable.</p><p>Raising the threshold might reduce the queue but could increase missed threats. Test that candidate against representative benign and malicious cases, important subgroups and the capacity requirement. Do not tune on this benign-only table and then claim an overall security improvement. Preserve both periods and the population breakdown so the next team can distinguish composition effects from changed within-group performance.</p>"
+    },
+    {
+      "id": "practice-and-references",
+      "title": "Safe exercise, diagnostic traps and further reading",
+      "html": "<p><strong>Exercise:</strong> construct a fictional change log containing a model revision, a telemetry format update, a new customer group and a delayed label feed. For each event, list which observation would identify it: artifact identity, raw-versus-transformed values, group frequencies or label-maturity records. Write an investigation plan for a simultaneous rise in alert volume and fall in analyst-confirmed threats. Identify which explanations remain possible before labels mature.</p><p>Then design a small audit that includes both flagged and unflagged cases. Specify who may examine the synthetic records, how selection is recorded and how unresolved outcomes remain distinguished from benign labels. State a bounded containment action that preserves a useful safe function. Do not change any live detection thresholds or use actual customer records for the exercise.</p><p>Common traps include interpreting every input shift as concept drift, treating stable input histograms as proof of stable accuracy, calling every change an attack, averaging away a critical subgroup, and retraining before checking a broken data contract. Another trap is claiming improvement because difficult cases were diverted from the measured population. Always ask which cases and labels produced the reported number.</p><p>This lesson is original web-course content. Public primary references checked on 10 December 2026:</p><ul><li><a href=\"https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf\" target=\"_blank\" rel=\"noopener\">NIST AI Risk Management Framework 1.0</a> — measurement, monitoring and changing risks across the lifecycle.</li><li><a href=\"https://papers.nips.cc/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf\" target=\"_blank\" rel=\"noopener\">Sculley et al., Hidden Technical Debt in Machine Learning Systems (2015)</a> — feedback loops, external changes and system-level maintenance.</li><li><a href=\"https://arxiv.org/abs/1906.02530\" target=\"_blank\" rel=\"noopener\">Ovadia et al., Can You Trust Your Model's Uncertainty? (2019)</a> — predictive uncertainty under dataset shift.</li><li><a href=\"https://doi.org/10.1145/2523813\" target=\"_blank\" rel=\"noopener\">Gama et al., A Survey on Concept Drift Adaptation (2014)</a> — changing input–target relationships and adaptation methods.</li></ul>"
+    }
+  ],
+  "summary": [
+    "Fixed model weights do not imply a fixed operating population, data contract or input–outcome relationship.",
+    "Input drift, concept drift, changed behaviour and degradation are different claims that require different evidence.",
+    "Monitor feature meaning, outcome quality, critical groups, workload and safety boundaries alongside latency and availability.",
+    "Account for label maturity and selection effects; unreviewed cases are not automatically benign.",
+    "Repair the demonstrated boundary and test candidates on representative current and retained reference cases.",
+    "Use scoped containment, independent evaluation and compatible rollout/rollback plans while preserving current authority restrictions."
+  ],
+  "quiz": {
+    "version": 1,
+    "questions": [
+      {
+        "id": "1.3.2-q1",
+        "prompt": "A frozen incident classifier expects elapsed time in seconds. A rollout leaves two active telemetry producers: trusted version v1 sends seconds and v2 sends milliseconds under the same numeric field. Their numeric ranges overlap, and each event carries a verified producer-version tag. Paired replay reproduces incorrect scores only when v2 values enter unchanged. Which repair should the owner validate FIRST?",
+        "options": [
+          "Divide elapsed-time values from both producers by 1,000 before inference, then verify that the overall alert volume approaches its reference level.",
+          "Infer the unit from each value’s magnitude and divide only values above a chosen boundary, then validate the combined score distribution.",
+          "Use the trusted version tag to convert v2 values and preserve v1 values, then replay equivalent events from both producers against the agreed contract.",
+          "Leave the numeric values unchanged and introduce producer-specific alert thresholds, then use reference alert volumes to select the two thresholds."
+        ],
+        "correctIndex": 2,
+        "explanation": "The model’s feature contract is known, and a trusted version tag identifies which conversion applies. A version-aware adapter restores seconds for v2 while preserving v1. Testing both paths prevents the repair from corrupting an already correct producer.",
+        "optionExplanations": [
+          "This repairs v2 but incorrectly scales values already expressed in seconds by v1. A matching aggregate volume could conceal the resulting errors in one producer group.",
+          "The ranges overlap, so magnitude cannot reliably identify units. An available trusted version tag provides the contract information that this heuristic discards.",
+          "Correct: the conversion follows the authoritative producer contract and preserves the compatible path. Paired replay of both producers checks equivalent physical inputs, not merely aggregate volume.",
+          "Separate thresholds may mask a workload symptom but leave the feature’s meaning inconsistent with the model contract. Reference volume does not establish restored decision quality."
+        ]
+      },
+      {
+        "id": "1.3.2-q2",
+        "prompt": "A security-triage model and threshold remain fixed. Last month, all cases entered automatic processing and the measured answered-case error rate was 8%. This month, a separate router diverts unfamiliar application types to manual review; the automatic path reports 2% error. Manual-review labels have not yet matured, and the case mix changed. Management wants to claim that the model adapted successfully. Which evaluation would BEST test that claim?",
+        "options": [
+          "Compare the two aggregate automatic-path percentages after equalising sample size, because the model and threshold were unchanged.",
+          "Compare model decisions on comparable cohorts with mature reference outcomes, including routed cases, and report routing and subgroup effects separately.",
+          "Count diverted cases as correct automatic abstentions and include them in the denominator, since they cannot produce an immediate automatic error.",
+          "Replay a fixed historical holdout and use unchanged accuracy there as proof that current operational quality is unchanged, without evaluating the routed cases."
+        ],
+        "correctIndex": 1,
+        "explanation": "The measured population changed when the router removed unfamiliar cases. Comparable cohorts, appropriate reference outcomes and separate routing analysis are needed before attributing the lower observed rate to model adaptation or broader system improvement.",
+        "optionExplanations": [
+          "Equal sample sizes do not make populations comparable. The routing change can lower measured error by excluding harder cases without any model adaptation.",
+          "Correct: this separates changes in who was measured from changes in decision quality, and it avoids treating unresolved manual outcomes as known successes.",
+          "Deferral may be an appropriate system response, but its eventual correctness is unresolved and it is not a correct automatic answer. Changing the denominator would misstate the claim.",
+          "A fixed holdout is useful for detecting regressions on its own population. It does not establish quality for newly routed current cases or separate the effects of the changed operating mix."
+        ]
+      },
+      {
+        "id": "1.3.2-q3",
+        "prompt": "An access detector flags 4% of events. Analysts label only flagged events, and the team wants to estimate missed threats among the other 96% before deciding whether retraining is needed. It has budget to adjudicate 400 additional events and must estimate rates for the actual event population. Which sampling plan is MOST appropriate?",
+        "options": [
+          "Probability-sample relevant unflagged strata, record inclusion probabilities, and combine the adjudicated results with existing flagged labels using the sampling design.",
+          "Spend all 400 reviews on the lowest-confidence unflagged events, then apply their raw threat rate to every unflagged event in production.",
+          "Spend all 400 reviews on the most severe flagged events, then treat the remaining unreviewed events as benign until an incident is reported.",
+          "Sample 400 additional flagged events uniformly, then use improved precision estimates from that group as the estimate of missed threats elsewhere."
+        ],
+        "correctIndex": 0,
+        "explanation": "All flagged events already have labels, so the new budget should obtain evidence from the unflagged population. A probability sample across relevant strata, including critical groups, supports estimation when selection probabilities, population shares and uncertainty are accounted for. A targeted raw rate cannot simply be extrapolated.",
+        "optionExplanations": [
+          "Correct: it obtains missing outcome evidence outside the detector’s own selection and combines it with existing labelled data under an explicit sampling design, avoiding redundant review of the already labelled flagged group.",
+          "This can be useful for active learning, but low-confidence cases are selected rather than representative. Their raw threat rate cannot be assigned to all unflagged cases.",
+          "This may prioritise urgent investigations but leaves the missed-threat population largely unobserved. Absence of an incident report is not an adjudicated benign label.",
+          "More labels among flagged events can improve precision estimates there, but do not reveal false negatives among events the detector never flagged."
+        ]
+      },
+      {
+        "id": "1.3.2-q4",
+        "prompt": "A frozen identity-advice model suddenly proposes many more role removals after a policy-document refresh. All proposals are held by an independent approval gate; no removals have executed. The documented operating plan allows read-only analysis and shadow proposals while a suspected drift event is investigated. Current labels are not yet available, and no source of the change has been isolated. Which immediate response BEST fits the evidence and operating plan?",
+        "options": [
+          "Keep the approval gate, adopt the higher proposal frequency as the new normal, and close the drift investigation because the refreshed policy documents are approved.",
+          "Keep the approval gate, tune decoding to recover the earlier proposal frequency, and treat that aggregate match as evidence that the behavioural problem is repaired.",
+          "Keep the approval gate, monitor only cases untouched by the document refresh, and use stable results there to clear the service’s wider operational behaviour.",
+          "Keep the approval gate and permitted read-only scope, compare policy/context revisions on controlled cases, and gather current outcomes before selecting a repair."
+        ],
+        "correctIndex": 3,
+        "explanation": "The change is an investigation signal, not proof of corruption, concept drift or a new authorisation requirement. The existing gate prevents execution, and the approved operating plan permits useful bounded work. Controlled comparison and current outcome evidence can identify whether the policy refresh or another factor requires a repair.",
+        "optionExplanations": [
+          "Approved source documents may justify changed decisions, but their approval does not prove that the assistant interpreted them correctly. Proposal counts alone cannot establish that the new behaviour is appropriate.",
+          "Tuning may reproduce an old frequency while changing which cases receive proposals. An aggregate match does not establish correct interpretation of the refreshed policy or identify the cause of the change.",
+          "Unaffected cases provide a useful reference but exclude the population where the change appeared. Stable results on that subset cannot clear the affected behaviour.",
+          "Correct: it preserves the effective containment boundary, follows the permitted scope and seeks evidence for attribution before changing model or action policy."
+        ]
+      }
+    ]
+  }
+}

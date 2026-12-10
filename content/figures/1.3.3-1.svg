@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc"><title id="title">The training-data policy changes the feedback path</title><desc id="desc">A recursive-replacement row moves from reference observations to a first model, its generated and filtered sample, and a successor trained on that sample instead of the original evidence. An accumulation row retains authorised reference evidence alongside traced synthetic data. Sampling and selection may change rare-case coverage; neither row guarantees an outcome.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#527580"/></marker></defs><rect width="1200" height="760" fill="#f5f8f6"/><g font-family="Arial, sans-serif">
+<text x="45" y="57" font-size="30" fill="#17333f" font-weight="bold" text-anchor="start">The training-data policy changes the feedback path</text>
+<text x="45" y="95" font-size="19" fill="#526b77" font-weight="normal" text-anchor="start">Original conceptual diagram · arrows show dependencies, not measured performance</text>
+<text x="45" y="151" font-size="25" fill="#17786f" font-weight="bold" text-anchor="start">Recursive replacement</text>
+<rect x="45" y="175" width="240" height="170" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="45" y="175" width="8" height="170" rx="4" fill="#17786f"/>
+<text x="68" y="212" font-size="23" fill="#17786f" font-weight="bold" text-anchor="start">Reference R0</text>
+<text x="68" y="248" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Observed cases</text>
+<text x="68" y="277" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Authorised source</text>
+<text x="68" y="306" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Rare cases present</text>
+<rect x="335" y="175" width="240" height="170" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="335" y="175" width="8" height="170" rx="4" fill="#17786f"/>
+<text x="358" y="212" font-size="23" fill="#17786f" font-weight="bold" text-anchor="start">Model M0</text>
+<text x="358" y="248" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Fit to R0</text>
+<text x="358" y="277" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Learn a distribution</text>
+<text x="358" y="306" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Estimation error</text>
+<rect x="625" y="175" width="240" height="170" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="625" y="175" width="8" height="170" rx="4" fill="#a87d24"/>
+<text x="648" y="212" font-size="23" fill="#a87d24" font-weight="bold" text-anchor="start">Sample S1</text>
+<text x="648" y="248" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Generate + filter</text>
+<text x="648" y="277" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Finite sample</text>
+<text x="648" y="306" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Possible omissions</text>
+<rect x="915" y="175" width="240" height="170" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="915" y="175" width="8" height="170" rx="4" fill="#a87d24"/>
+<text x="938" y="212" font-size="23" fill="#a87d24" font-weight="bold" text-anchor="start">Model M1</text>
+<text x="938" y="248" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Fit to S1</text>
+<text x="938" y="277" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">R0 no longer used</text>
+<text x="938" y="306" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Repeat the process</text>
+<path d="M288 260 L327 260" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M578 260 L617 260" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M868 260 L907 260" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<text x="600" y="390" font-size="21" fill="#17333f" font-weight="bold" text-anchor="middle">Omissions and distortions can propagate into later training data.</text>
+<text x="45" y="450" font-size="25" fill="#17786f" font-weight="bold" text-anchor="start">Accumulation with retained evidence</text>
+<rect x="45" y="475" width="240" height="155" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="45" y="475" width="8" height="155" rx="4" fill="#17786f"/>
+<text x="68" y="512" font-size="23" fill="#17786f" font-weight="bold" text-anchor="start">Retain R0</text>
+<text x="68" y="548" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Eligible observations</text>
+<text x="68" y="577" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Current authorised use</text>
+<rect x="335" y="475" width="240" height="155" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="335" y="475" width="8" height="155" rx="4" fill="#17786f"/>
+<text x="358" y="512" font-size="23" fill="#17786f" font-weight="bold" text-anchor="start">Add traced S1</text>
+<text x="358" y="548" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Known ancestry</text>
+<text x="358" y="577" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Check selection bias</text>
+<rect x="625" y="475" width="240" height="155" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="625" y="475" width="8" height="155" rx="4" fill="#17786f"/>
+<text x="648" y="512" font-size="23" fill="#17786f" font-weight="bold" text-anchor="start">Fit candidate</text>
+<text x="648" y="548" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Record mixture</text>
+<text x="648" y="577" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Check effective use</text>
+<rect x="915" y="475" width="240" height="155" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="915" y="475" width="8" height="155" rx="4" fill="#17786f"/>
+<text x="938" y="512" font-size="23" fill="#17786f" font-weight="bold" text-anchor="start">Evaluate</text>
+<text x="938" y="548" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Independent cases</text>
+<text x="938" y="577" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Important rare slices</text>
+<path d="M288 552 L327 552" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M578 552 L617 552" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M868 552 L907 552" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<text x="600" y="690" font-size="21" fill="#17333f" font-weight="bold" text-anchor="middle">Retention can preserve support; success still depends on the protocol and task.</text>
+<text x="600" y="727" font-size="18" fill="#526b77" font-weight="normal" text-anchor="middle">Stored records are useful only if training and evaluation preserve their relevant information.</text>
+</g></svg>

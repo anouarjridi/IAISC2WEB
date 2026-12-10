@@ -99,6 +99,12 @@ current latest/best scores start with attempts on the new assessment. The API
 rejects a new submission from a stale quiz version; an exact retry of an already
 stored UUID still returns its original result.
 
+Adding available lessons increases the reading-completion denominator without
+clearing earlier completed records. A learner's percentage can therefore fall
+when new material is added even though the completed-lesson count is unchanged.
+Release `2026-12-10.3` adds five lessons and six new assessments at version 1;
+existing reading versions and version 2 assessment results are preserved.
+
 The API grades questions against `api/content-manifest.json`, generated from
 the reviewed repository content. Production browser JSON omits answer keys and
 rationales; feedback comes from the API after submission. The manifest contains

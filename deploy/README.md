@@ -118,7 +118,8 @@ No GitHub workflow is configured; a commit/push does not deploy automatically.
 
 The current production suite passed **26 checks**. API tests passed 29 cases
 using an injected repository; the progress UI passed against a mock service,
-including account isolation and independent quiz versions. Course checks cover 246 routes and all 76 questions.
+including account isolation and independent quiz versions. Course checks derive
+their scope from the catalog; the module 1.3 release contains 247 routes and 104 questions.
 These local results do not prove live Cosmos persistence.
 
 After the linked release, anonymous page/JSON/SVG and forged API requests through
@@ -132,6 +133,11 @@ The advanced assessment release `2026-12-10.2` is deployed with all sixteen
 quizzes at version 2 and reading versions unchanged. New signed-in verification
 of retained reading, previous attempt history and a saved version 2 result is
 pending; the earlier owner confirmation does not establish that new check.
+
+Module 1.3 adds five reading units and six assessments at version 1 in content
+release `2026-12-10.3`. Existing reading and assessment versions remain unchanged.
+Its actual deployment and validation results are recorded in `production.json`
+and `../PROJECT_STATUS.md`.
 
 Pricing and grant assumptions are in [the migration guide](../docs/AZURE_FUNCTIONS_MIGRATION.md)
 and [storage guide](../docs/PROGRESS_STORAGE.md). Flex execution, storage and

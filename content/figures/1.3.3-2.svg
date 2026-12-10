@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc"><title id="title">A corrected corpus does not prove model recovery</title><desc id="desc">A corpus manifest and a starting-checkpoint lineage feed a controlled training run. Independent evaluation of current conditions and rare cases supplies a release gate. The release preserves a compatible rollback bundle; failed candidates remain distinguishable for investigation.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#527580"/></marker></defs><rect width="1200" height="800" fill="#f5f8f6"/><g font-family="Arial, sans-serif">
+<text x="45" y="57" font-size="30" fill="#17333f" font-weight="bold" text-anchor="start">A corrected corpus does not prove model recovery</text>
+<text x="45" y="95" font-size="19" fill="#526b77" font-weight="normal" text-anchor="start">Original conceptual diagram · preserve ancestry, then validate the resulting behaviour</text>
+<rect x="65" y="140" width="480" height="160" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="65" y="140" width="8" height="160" rx="4" fill="#17786f"/>
+<text x="88" y="177" font-size="23" fill="#17786f" font-weight="bold" text-anchor="start">Corpus ancestry</text>
+<text x="88" y="213" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Observed and generated origins</text>
+<text x="88" y="242" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Authorised use, coverage and selection</text>
+<text x="88" y="271" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Source IDs, parent records and versions</text>
+<rect x="655" y="140" width="480" height="160" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="655" y="140" width="8" height="160" rx="4" fill="#17786f"/>
+<text x="678" y="177" font-size="23" fill="#17786f" font-weight="bold" text-anchor="start">Checkpoint ancestry</text>
+<text x="678" y="213" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Starting model and previous updates</text>
+<text x="678" y="242" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Training configuration and corpus links</text>
+<text x="678" y="271" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Earlier evidence and known limitations</text>
+<path d="M305 303 L305 335 L470 335 L470 365" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M895 303 L895 335 L730 335 L730 365" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="395" y="375" width="410" height="145" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="395" y="375" width="8" height="145" rx="4" fill="#17786f"/>
+<text x="418" y="412" font-size="23" fill="#17786f" font-weight="bold" text-anchor="start">Controlled candidate</text>
+<text x="418" y="448" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Versioned training run</text>
+<text x="418" y="477" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Repair is a hypothesis, not a result</text>
+<rect x="65" y="565" width="480" height="160" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="65" y="565" width="8" height="160" rx="4" fill="#17786f"/>
+<text x="88" y="602" font-size="23" fill="#17786f" font-weight="bold" text-anchor="start">Independent assessment</text>
+<text x="88" y="638" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Protected reference and current cases</text>
+<text x="88" y="667" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Consequential rare-case slices</text>
+<text x="88" y="696" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Check selection leakage and uncertainty</text>
+<rect x="655" y="565" width="480" height="160" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/><rect x="655" y="565" width="8" height="160" rx="4" fill="#a87d24"/>
+<text x="678" y="602" font-size="23" fill="#a87d24" font-weight="bold" text-anchor="start">Release gate</text>
+<text x="678" y="638" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Compare with criteria set in advance</text>
+<text x="678" y="667" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Record model + data + configuration</text>
+<text x="678" y="696" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Validate a compatible rollback choice</text>
+<path d="M600 523 L600 543 L305 543 L305 557" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M548 645 L647 645" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<text x="600" y="775" font-size="22" fill="#17333f" font-weight="bold" text-anchor="middle">A successful job or an improved average cannot waive a failing required slice.</text>
+</g></svg>

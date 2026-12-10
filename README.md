@@ -4,13 +4,14 @@ An evolving English course project for members of one Microsoft Entra organizati
 The product goal is a self-paced learning site with original lessons, quizzes, and
 per-learner progress synchronized across devices.
 
-Current delivery: **14 complete English lessons** across modules **1.1 and 1.2**,
-**28 editable SVG figures**, and **76 explained practice questions**: four per
-lesson (56 total), eight in the module 1.1 review, and twelve in module 1.2.
+Current delivery: **19 complete English lessons** across modules **1.1–1.3**,
+**38 editable SVG figures**, and **104 explained practice questions**: four per
+lesson (76 total), eight in the module 1.1 review, twelve in module 1.2, and eight
+in module 1.3.
 The questions use advanced scenarios, credible competing choices and explanations
 for every option. The [assessment standard](docs/ASSESSMENT_STANDARD.md) targets
 the depth of judgment associated with CCSP/CISSP preparation; this is not a
-measured equivalence to either examination. All fourteen lessons are available for editorial review. The catalog also
+measured equivalence to either examination. All nineteen lessons are available for editorial review. The catalog also
 provides the full planned course index.
 
 The course is deployed to [Azure Static Web Apps](https://white-beach-07a250e0f.3.azurestaticapps.net/prototype/)
@@ -37,8 +38,9 @@ python3 -m http.server 3000 --bind 0.0.0.0
 
 Open `/prototype/#/topic/1.1.1` through your development environment's supported
 preview connection to start the first lesson. Module 1.2 starts at
-`/prototype/#/topic/1.2.1`. Reviews are at `/prototype/#/quiz/1.1` and
-`/prototype/#/quiz/1.2`; the searchable index is at `/prototype/#/curriculum`.
+`/prototype/#/topic/1.2.1`; module 1.3 starts at `/prototype/#/topic/1.3.1`.
+Reviews are at `/prototype/#/quiz/1.1`, `/prototype/#/quiz/1.2` and
+`/prototype/#/quiz/1.3`; the searchable index is at `/prototype/#/curriculum`.
 The local preview keeps practice answers in source JSON and scores in memory.
 The production build switches to the authenticated `/api` service, strips answer
 keys and rationales from browser JSON, and saves explicit completion, resume
@@ -48,7 +50,8 @@ current scores apply only to the current quiz version. See [progress storage and
 implementation and current verification limits.
 
 Web availability is **5/5 (100%)** for module 1.1, **9/9 (100%)** for module 1.2,
-**14/35 (40.0%)** for domain 1, and **14/197 (7.1%)** overall. Editorially published coverage remains **0/197**.
+**5/5 (100%)** for module 1.3, **19/35 (54.3%)** for domain 1, and
+**19/197 (9.6%)** overall. Editorially published coverage remains **0/197**.
 These are content-production measures, not learner completion or exam weights.
 
 ## Curriculum and project records
@@ -60,6 +63,7 @@ These are content-production measures, not learner completion or exam weights.
 - [Lesson structure, diagrams and figures](docs/LESSON_TEMPLATE.md)
 - [Advanced assessment design and review standard](docs/ASSESSMENT_STANDARD.md)
 - [Review record for the 76-question advanced revision](docs/ASSESSMENT_REVIEW.md)
+- [Module 1.3 sources and independent review](docs/MODULE_1_3_REVIEW.md)
 - [Content schema and authoring instructions](content/README.md)
 - [Progress storage, API behavior and costs](docs/PROGRESS_STORAGE.md)
 - [Delivery status and next milestones](PROJECT_STATUS.md)
@@ -67,8 +71,11 @@ These are content-production measures, not learner completion or exam weights.
 
 The outline originates from `anouarjridi/ISC2IA`; its source commit is recorded
 in the catalog. It contains 6 domains, 41 objectives, and 197 topics, including
-13 existing LaTeX lesson sources. Topic 1.2.9 was authored for the web because
-the book has no corresponding lesson source. The complete outline was mapped
+13 existing LaTeX lesson sources. Topic 1.2.9 and all five module 1.3 lessons
+were authored for the web because the book has no corresponding lesson sources.
+Module 1.3 covers reliability, lifecycle degradation, model collapse, evaluation
+metrics and operational modes. Its references include NIST, primary research
+and official metric documentation. The complete outline was mapped
 to the official ISC2 Artificial Intelligence Security Pilot Exam Outline,
 effective October 26, 2026; see the linked evidence and limits. The final
 credential name remains unannounced. This is an independent learning project,
@@ -114,7 +121,7 @@ npm run test:production
 The test uses `BROWSER_EXECUTABLE_PATH` when set, then `/usr/bin/chromium` if
 present, otherwise Playwright's browser. If neither browser is available, run
 `npx playwright install chromium` before testing. The suite starts its own local
-server and checks 246 routes, all fourteen lessons, 28 figures and 76 questions,
+server and checks 247 routes, all nineteen lessons, 38 figures and 104 questions,
 mobile layout, search, scoring/retry, reload behavior, and content-load recovery.
 Results and figure screenshots go to `test-results/`; the desktop overview is
 at [docs/module-1.1-desktop.png](docs/module-1.1-desktop.png). The API tests use

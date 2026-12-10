@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-10. Scope: modules 1.1–1.2, private Azure course, and persistent-progress implementation.
+Updated: 2026-12-10. Scope: modules 1.1–1.3, private Azure course, and persistent-progress implementation.
 
 The delivery ledger below is current. Dated logs later in this file preserve
 the state at each earlier milestone; their former limitations may since have
@@ -27,7 +27,7 @@ been resolved.
 | English index and structured catalog | Done | `content/catalog.json`, `docs/COURSE_INDEX.md` |
 | Editorial percentages | Done | Generated `docs/EDITORIAL_PROGRESS.md`; update after content changes |
 | Azure architecture and identity model | Implemented | Static Web Apps Standard, tenant-specific Entra, linked Flex Consumption Node.js 22 Functions and Cosmos DB serverless; see `docs/PROGRESS_STORAGE.md` |
-| Navigable course design | Tested | 246 hierarchy/review routes, fourteen lessons, 28 figures, 76 questions and quiz isolation passed; no browser errors |
+| Navigable course design | Verified | 247 hierarchy/review routes, nineteen lessons, 38 figures and 104 questions passed; no browser errors |
 | Official syllabus alignment | Pilot outline mapped | All 6 domains, 41 objectives and 197 bullets match the outline effective 2026-10-26; see `docs/OFFICIAL_ALIGNMENT.md` |
 | Entra sign-in and role enforcement | Owner sign-in confirmed | Owner confirmed course display after login on 2026-12-10; assignment required and anonymous protection verified; unassigned/external-user tests remain unperformed |
 | Persistent learner progression | Owner-confirmed save/reload | `helpme@jridi.org` confirmed lesson 1.1.1 completion persisted after reload on 2026-12-10; cross-device check remains unperformed |
@@ -35,25 +35,29 @@ been resolved.
 | Advanced assessment revision | Deployed; signed-in transition check pending | All 76 questions rewritten and independently reviewed; version 2 preserves reading and earlier attempts; see `docs/ASSESSMENT_REVIEW.md` |
 | Convert module 1.1 | Available for review | Five complete lessons, ten editable SVG figures, 20 lesson questions and eight module review questions |
 | Convert module 1.2 | Available for review | Nine lessons, eighteen SVG figures, 36 lesson questions and twelve review questions; 1.2.9 is newly authored |
-| Editorial publication | Pending | All fourteen lessons and quizzes have status `review`; source and technical checks do not replace editorial review |
-| Azure deployment | Deployed | `iaisc2web-prod` Standard in East US 2; fourteen lessons uploaded; anonymous-access and identity-redirect checks passed |
-| GitHub course release | Pushed | Course and production implementation are on `origin/main`; use Git metadata for the current documentation revision |
+| Author module 1.3 | Independently reviewed and tested | Five original web lessons, ten editable SVG figures, 20 lesson questions and eight module review questions; see `docs/MODULE_1_3_REVIEW.md` |
+| Editorial publication | Pending | All nineteen lessons and quizzes remain in editorial `review`; source and technical checks do not replace editorial publication |
+| Azure deployment | Deployed | `iaisc2web-prod` Standard in East US 2 serves the nineteen-lesson release; both deployments succeeded and post-release access checks passed |
+| GitHub course release | Versioned on main | Source and release records are tracked together; use Git metadata for the exact revision. Git pushes and Azure deployments are separate operations |
 
 ## Content baseline
 
-Source availability: **13/197 (6.6%)**. Domain 1: **13/35 (37.1%)**;
-objective 1.1: **5/5 (100%)**; objective 1.2: **8/9 (88.9%)**.
-All other objectives have only an outline.
+Source-book availability remains **13/197 (6.6%)**. Domain 1: **13/35 (37.1%)**;
+objective 1.1: **5/5 (100%)**; objective 1.2: **8/9 (88.9%)**; objective 1.3:
+**0/5**. All other objectives have only an outline in the source book.
 
-Available web lessons and topic knowledge checks: **14/197 (7.1%)** overall,
-**14/35 (40.0%)** in domain 1, **5/5 (100%)** in module 1.1, and **9/9 (100%)**
-in module 1.2. Each lesson has two figures and four questions. Module reviews
-contain eight and twelve questions respectively: **28 figures and 76 questions**
-in total. Topic 1.2.9 was authored without a source-book lesson, so the LaTeX
-source-availability count remains thirteen.
+Available web lessons and topic knowledge checks: **19/197 (9.6%)** overall,
+**19/35 (54.3%)** in domain 1, **5/5 (100%)** in module 1.1, **9/9 (100%)** in
+module 1.2, and **5/5 (100%)** in module 1.3. Each lesson has two figures and four
+questions: **38 figures and 76 lesson questions**. Module reviews contain eight,
+twelve and eight questions respectively, bringing the total to **104 questions**.
+Topic 1.2.9 and all five module 1.3 lessons are original web authorship without
+source-book lessons; they do not increase the LaTeX source-availability count.
+The nineteen-lesson content is deployed in Azure. The owner's signed-in review
+of the new module has not yet been performed.
 
 Editorially published web lessons and topic knowledge checks remain
-**0/197 (0%)**. All fourteen available lessons and their quizzes await editorial
+**0/197 (0%)**. All nineteen available lessons and their quizzes await editorial
 publication. This status is separate from Azure deployment. See the generated
 report for every domain and objective. Owner-confirmed completion and score
 persistence are recorded separately from these editorial percentages.
@@ -72,8 +76,9 @@ persistence are recorded separately from these editorial percentages.
 - Quiz-only revisions use independent assessment versions, preserving completed
   reading and prior attempts. Current score summaries exclude earlier versions.
 
-Each available lesson has four practice questions. Module 1.1 has eight review
-questions and module 1.2 has twelve, with explanations for every option and retries.
+Each available lesson has four practice questions. Modules 1.1, 1.2 and 1.3 have
+eight, twelve and eight review questions respectively, with explanations for
+every option and retries.
 Local-preview scores are temporary. The production implementation grades and
 stores attempts through the API, with versioned latest/best summaries. No pass
 threshold or mastery policy has been adopted; future rules must remain distinct
@@ -81,10 +86,60 @@ from ISC2 examination rules.
 
 ## Next milestone
 
-Confirm the signed-in assessment version 2 transition, then verify resume from another browser/device, real two-learner data isolation,
-and rejection of unassigned/external-tenant users. The assigned owner has now
-confirmed lesson completion and quiz-score persistence after reload. Continue editorial review of modules 1.1–1.2 and content
-from module 1.3.
+Review module 1.3 in the owner's signed-in production session.
+Keep the signed-in assessment version 2 transition check pending until the owner
+confirms it; the earlier save/reload confirmation concerns the previous quiz
+version. Verify resume from another browser/device, real two-learner data
+isolation, and rejection of unassigned/external-tenant users separately.
+
+Continue editorial review of modules 1.1–1.3. The next content milestone is
+**module 1.4 — Apply Data Management and Privacy in AI**, with five planned topics.
+
+## Module 1.3 — 2026-12-10
+
+Release: `2026-12-10.3`. Full validation passed and production deployment completed.
+
+- Authored five original English lessons for **Evaluate AI Limitations and
+  Performance**: reliability limitations, lifecycle degradation, model collapse,
+  standard evaluation metrics and benchmarks, and operational modes.
+- Added ten editable SVG figures, twenty advanced lesson questions and an
+  eight-question integrated review. Figures have text alternatives and captions;
+  hypothetical scenarios and illustrations are distinguished from measurements.
+- The teaching connects uncertainty and evidence quality, drift diagnosis,
+  recursive-data lineage, task-appropriate metrics and benchmarks, and the
+  authority and evidence required for human or automated operation. Synthetic
+  data, drift and human review are treated with explicit conditions rather than
+  blanket rules.
+- Primary-reference verification and separate teaching/figure and question
+  reviews support this release. Reviewers challenge the strongest alternative,
+  check teaching support and calculations, and inspect figure rendering.
+  All five bodies, ten rendered figures and twenty-eight questions passed
+  independent review after corrections. The lead also inspected representative
+  figures and a mobile lesson render. Sources and findings are recorded in
+  `docs/MODULE_1_3_REVIEW.md`.
+- New lessons and their quizzes begin at version 1; the module review also
+  begins at version 1. Existing lesson reading versions remain 1, and all
+  existing lesson/module quiz versions remain 2. Existing question IDs, content
+  and attempt history are preserved. No learner-data migration is required.
+- Availability rises to **19/197 (9.6%)** overall and **19/35 (54.3%)** in
+  domain 1. Source-book availability remains thirteen; the original book is
+  unchanged. Editorial status stays `review`.
+- Content validation and the expanded browser suite passed: **247 routes,
+  nineteen lessons, 38 figures and 104 questions**, with no browser errors.
+  All **29 API tests**, the mock progress-interface suite with catalog-derived
+  denominators, and **26 production artifact checks** passed.
+- The 44 existing lesson, quiz and figure files are byte-identical to the
+  previous release. All fourteen previous reading definitions and sixteen
+  assessment definitions in the server manifest are unchanged. Existing
+  records therefore keep their versions; adding lessons changes the available
+  reading denominator, not the completed-lesson records.
+- API deployment `cf002d6f-2874-4fc8-9af6-cf7994b2e56a` completed with CLI
+  exit 0, is active, and indexed both HTTP functions. Three direct-host
+  unsigned/forged-request probes returned 401. Frontend deployment
+  `99a7fb89-e648-4af7-b161-6e64a886e7a4` succeeded; ARM reports Ready and
+  the backend link remains Succeeded. Existing anonymous-access and tenant
+  checks passed, and four new module lesson/quiz/figure paths redirected to
+  login. Authenticated owner review of this new module remains pending.
 
 ## Advanced assessment revision — 2026-12-10
 

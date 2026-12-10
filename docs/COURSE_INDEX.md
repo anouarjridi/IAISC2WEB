@@ -36,11 +36,13 @@ Module review: 12 original practice questions, available locally for review.
 
 ### 1.3 Evaluate AI Limitations and Performance
 
-- **1.3.1** — Model reliability limitations (e.g., hallucinations, non-determinism, uncertainty) (outline only; web: planned, not available yet; quiz: planned)
-- **1.3.2** — Lifecycle degradation (e.g., model, data, and behavioral drift) (outline only; web: planned, not available yet; quiz: planned)
-- **1.3.3** — Model collapse (outline only; web: planned, not available yet; quiz: planned)
-- **1.3.4** — Standard evaluation metrics and benchmarks (outline only; web: planned, not available yet; quiz: planned)
-- **1.3.5** — Operational modes (e.g., Human-in-the-Loop (HITL) vs. automated execution) (outline only; web: planned, not available yet; quiz: planned)
+- **1.3.1** — Model reliability limitations (e.g., hallucinations, non-determinism, uncertainty) (original web lesson; no LaTeX source; web: review, available locally for review; quiz: review)
+- **1.3.2** — Lifecycle degradation (e.g., model, data, and behavioral drift) (original web lesson; no LaTeX source; web: review, available locally for review; quiz: review)
+- **1.3.3** — Model collapse (original web lesson; no LaTeX source; web: review, available locally for review; quiz: review)
+- **1.3.4** — Standard evaluation metrics and benchmarks (original web lesson; no LaTeX source; web: review, available locally for review; quiz: review)
+- **1.3.5** — Operational modes (e.g., Human-in-the-Loop (HITL) vs. automated execution) (original web lesson; no LaTeX source; web: review, available locally for review; quiz: review)
+
+Module review: 8 original practice questions, available locally for review.
 
 ### 1.4 Apply Data Management and Privacy in AI
 

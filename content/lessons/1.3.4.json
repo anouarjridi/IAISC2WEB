@@ -1,0 +1,148 @@
+{
+  "id": "1.3.4",
+  "title": "Standard evaluation metrics and benchmarks",
+  "version": 1,
+  "objectives": [
+    "Define an evaluation task, population, unit and release constraints before interpreting a score.",
+    "Calculate and distinguish precision, recall, false-positive rate, specificity, accuracy and F1.",
+    "Interpret base rates, operating thresholds, calibration, coverage and uncertainty without conflating them.",
+    "Design representative and leakage-resistant benchmark comparisons with relevant slices and configuration records.",
+    "Connect component metrics to end-to-end security, quality and operational evidence."
+  ],
+  "prerequisites": [
+    "1.1.2 — Machine-learning paradigms",
+    "1.2.3 — Retrieval-Augmented Generation (RAG)",
+    "1.3.1 — Model reliability limitations"
+  ],
+  "sections": [
+    {
+      "id": "define-the-decision",
+      "title": "Start with the decision and the unit of evaluation",
+      "html": "<p>An evaluation score is evidence about a defined task, population and measurement procedure. Before comparing models, specify what decision the system supports, who is affected, what counts as a correct outcome, and which errors matter. An incident detector, a document retriever and a generated incident explanation need different judgments. A correct classification does not establish that the resulting action was authorised, and a relevant retrieved passage does not establish that the final answer used its conditions correctly.</p><p>Define the <strong>evaluation unit</strong>. It might be an event, an incident, a document, an answer, a user session or a complete action sequence. One incident can generate hundreds of correlated events; treating those events as hundreds of independent successful detections can exaggerate the evidence. Specify the label source, adjudication process, observation period and handling of unresolved cases. A delayed incident label is not automatically a negative label.</p><p>A useful evaluation plan combines a quality objective with explicit operational and security constraints. Examples include detecting a required proportion of consequential incidents, staying within review capacity, meeting a latency percentile, and never returning another tenant's protected evidence in the tested cases. Report these as separate claims. Averaging them into one score can hide a failure that the deployment owner considers unacceptable.</p>"
+    },
+    {
+      "id": "confusion-matrix",
+      "title": "Use the right denominator for each classification claim",
+      "html": "<p>For a binary task, first state which class is <strong>positive</strong>. In the illustration, positive means an incident that the detector should flag. A true positive (TP) is a positive case flagged; a false negative (FN) is a positive case missed. A false positive (FP) is a negative case flagged, and a true negative (TN) is a negative case not flagged. “Positive” describes the task label, not a favourable security outcome.</p><figure><img src=\"../content/figures/1.3.4-1.svg\" alt=\"A hypothetical matrix contains 90 detected incidents, 10 missed incidents, 198 false alerts and 9702 correctly unflagged non-incidents. Recall uses the 100 actual incidents, while precision uses the 288 alerts.\"><figcaption><strong>Figure 1.3.4-1 — One population, several different denominators.</strong> Original explanatory matrix using hypothetical counts, not measured product performance. The same 90 true positives produce 90% recall but only 31.25% precision.</figcaption></figure><table><thead><tr><th scope=\"col\">Metric</th><th scope=\"col\">Formula</th><th scope=\"col\">Question answered</th></tr></thead><tbody><tr><th scope=\"row\">Precision / positive predictive value</th><td>TP / (TP + FP)</td><td>Among flagged cases, how many are actually positive?</td></tr><tr><th scope=\"row\">Recall / sensitivity / true-positive rate</th><td>TP / (TP + FN)</td><td>Among actual positives, how many were flagged?</td></tr><tr><th scope=\"row\">False-positive rate</th><td>FP / (FP + TN)</td><td>Among actual negatives, how many were flagged?</td></tr><tr><th scope=\"row\">Specificity / true-negative rate</th><td>TN / (TN + FP)</td><td>Among actual negatives, how many were not flagged?</td></tr><tr><th scope=\"row\">Accuracy</th><td>(TP + TN) / (TP + FP + FN + TN)</td><td>What fraction of all labelled decisions were correct?</td></tr><tr><th scope=\"row\">F1</th><td>2TP / (2TP + FP + FN)</td><td>What is the harmonic mean of precision and recall?</td></tr></tbody></table><p>In Figure 1.3.4-1, precision is 90/288 = 31.25%, recall is 90/100 = 90%, false-positive rate is 198/9,900 = 2%, and accuracy is 9,792/10,000 = 97.92%. F1 is 180/388, approximately 46.4%. These statements can all be true simultaneously. High accuracy mostly reflects the large negative population here; it does not mean that almost every alert is a real incident.</p><p>F1 ignores true negatives and assigns precision and recall a particular symmetric relationship. It is not a universal business-cost function. If a denominator is zero, document how the metric is treated rather than silently presenting an undefined result as perfect performance. For multiclass tasks, distinguish per-class results, macro averaging that gives classes equal weight, and micro aggregation that pools relevant counts; dominant classes can conceal poor minority-class performance.</p>"
+    },
+    {
+      "id": "base-rates-and-thresholds",
+      "title": "Separate ranking, thresholds and the operating population",
+      "html": "<p>Many classifiers produce a score and apply a threshold to choose an action. Moving the threshold changes the operating point: a more permissive threshold usually increases both detections and false alerts for a fixed score ordering. Choose it on development data according to the actual error costs and constraints, then assess that frozen choice on independent evaluation data. Do not select the best threshold on the final test and then describe its score as an untouched estimate.</p><p>The <strong>base rate</strong>, or prevalence of the positive class, affects precision and the number of cases entering downstream workflows. A false-positive rate of 1% can produce many false alerts when millions of negative events are processed. Even if conditional true-positive and false-positive rates transfer unchanged, precision need not transfer from a balanced benchmark to a rare-event population. That transfer assumption itself needs evidence: changed conditions can also change the conditional rates.</p><p>A receiver operating characteristic (ROC) curve plots true-positive rate against false-positive rate over thresholds. A precision–recall (PR) curve plots precision against recall. Their areas summarise ranking behaviour across operating points, not necessarily the particular threshold the organisation will deploy. Under severe class imbalance, a low false-positive rate can still create an impractical number of false alerts, so PR behaviour and actual counts are often more directly useful. PR results also depend on prevalence; compare populations and protocols before comparing areas.</p><p>Translate candidate operating points into expected alerts, missed incidents and processing cost for the intended workload. Expected values are planning evidence, not guarantees about burst queues or tail latency. Measure peak arrival patterns, service time and fallback behaviour separately. A benchmark score cannot by itself approve an automated containment action.</p>"
+    },
+    {
+      "id": "probabilities-and-coverage",
+      "title": "Evaluate probability claims and abstentions explicitly",
+      "html": "<p><strong>Calibration</strong> concerns agreement between predicted probabilities and observed frequencies under a specified task and population. Among sufficiently many comparable cases assigned a probability near 0.8, a calibrated predictor's positive event occurs about 80% of the time. This is a population statement, not proof that a particular prediction is correct. A model can rank cases well while giving poorly calibrated probabilities; good calibration can also coexist with weak ability to distinguish cases.</p><p>Reliability diagrams compare predicted probabilities with empirical frequencies in bins. Interpret them alongside bin counts, uncertainty and relevant slices. A bin with very few examples is weak evidence, and aggregate agreement can mask miscalibration in a high-consequence subgroup. Brier score and log loss are useful proper scoring rules, but they reflect more than calibration alone. A lower aggregate Brier score is not, without further analysis, proof of improved calibration in the operational slice of concern.</p><p>A generative model's fluent statement “I am 95% confident” is not automatically a calibrated probability. Define the event being predicted and validate the claimed score against independently assessed outcomes. Token probabilities, retrieval similarity and a model's self-rating are different quantities. Do not reinterpret them as a probability of safe execution merely because they are numerical.</p><p><strong>Selective prediction</strong> allows the system to abstain or route uncertain cases elsewhere. Report both the error rate among answered cases and <strong>coverage</strong>, the fraction answered. A system that answers only easy cases may have higher conditional accuracy while leaving much more work unresolved. Compare systems under the same case population and account for the actual outcome of abstentions: human resolution, a safe fallback, delay or an unanswered request. Removing abstentions from the denominator does not make them disappear from the service.</p><p>When systems answer different subsets, compare case-matched results as well as each system’s overall coverage and residual cases. A shared answered subset can reveal a reversal hidden by different case selection, but may itself be easier than the full population. Equal sample counts alone do not make separately selected cases comparable. Claims of population superiority also need an appropriate uncertainty analysis and a defined treatment of unresolved work.</p>"
+    },
+    {
+      "id": "benchmark-design",
+      "title": "Protect the evaluation from leakage and selection feedback",
+      "html": "<p>A benchmark is a specified collection of tasks, inputs, labels, scoring rules and conditions. Public benchmarks support reproducible comparison, but may be familiar to model developers or appear in training corpora. A high public score is useful evidence within its limits, not proof of performance on an organisation's current private workflow. Similar wording or near-duplicate cases can also leak across local development and test sets.</p><p>Separate training, model/threshold selection and final assessment. Preserve source, incident, user or temporal group boundaries where they matter. Record model, prompt, retrieval corpus, policy, tool and scoring versions, and the date at which evidence would have been available. Retrospective incident tasks must not quietly receive reports written after the decision being simulated. A historical answer can be correct in hindsight and impossible to justify at the original decision time.</p><p>Report uncertainty appropriate to the sampling process. An estimated rate from a small sample is not an exact population rate; zero observed failures does not prove a zero failure probability. Confidence intervals depend on assumptions about sampling and dependence. Repeated variants of one incident or multiple outputs from one correlated session do not create the same evidence as independent incidents. For model comparisons on shared cases, use paired outcome information and a suitable analysis rather than inferring superiority solely from overlapping or non-overlapping marginal intervals.</p><p>Inspect performance by relevant slices such as language, incident severity, source age, tenant configuration and rare operational conditions. Predefine important slices and decision criteria; repeatedly searching for a flattering subgroup consumes independence too. Record unresolved labels and adjudicator disagreement. Human or model-assisted grading should use a clear rubric, appropriate blinding and sampled checking against authoritative evidence, with disagreement investigated rather than hidden in an average.</p>"
+    },
+    {
+      "id": "end-to-end-evaluation",
+      "title": "Connect component tests to the deployed workflow",
+      "html": "<figure><img src=\"../content/figures/1.3.4-2.svg\" alt=\"A conceptual chain moves from task and population definition to component measurement, end-to-end trials, release constraints and operational monitoring. Each layer has distinct evidence, and a feedback path returns changed conditions to evaluation.\"><figcaption><strong>Figure 1.3.4-2 — Each evaluation layer supports a different claim.</strong> Original conceptual illustration. A strong component score does not replace tests of the complete workflow or its security boundaries.</figcaption></figure><p>Evaluate the layer that can explain the failure. Retrieval metrics can measure relevant or expected neighbours; an answer rubric can assess factual support, omitted conditions and task usefulness; a workflow test can check whether an authorised action actually achieved its intended result. A citation that points to a real document is not enough if the cited passage contradicts the recommendation.</p><p>Add adversarial and misuse cases appropriate to the system boundary: unauthorised source retrieval, injected instructions, misleading evidence, tool-scope violations and malformed outputs. Report success criteria and tested coverage without claiming that a finite test set proves absence of vulnerabilities. Include latency percentiles, timeouts, retry effects, resource budgets and escalation workload. The release gate should identify which failures require withholding deployment, restriction or further investigation.</p><p>Freeze the tested configuration before release, retain a comparison baseline and monitor relevant outcomes afterwards. If labels arrive late, use provisional signals cautiously and update assessments when adjudicated outcomes become available. Monitoring is a continuation of evaluation under changing conditions, not permission to deploy a known failed gate and wait for harm.</p>"
+    },
+    {
+      "id": "worked-scenario",
+      "title": "Worked scenario: an impressive answer score misses a security gate",
+      "html": "<p>A hypothetical organisation evaluates a runbook assistant on 200 independent incident questions. A rubric scores whether each answer identifies the correct diagnostic action, retains required prerequisites and supports its claims with applicable evidence. The candidate produces 186 acceptable answers, compared with 180 for the baseline. Its developers report a three-percentage-point improvement.</p><p>The deployment owner also requires no unauthorised document content in the tested tenant-isolation cases and requires every proposed production write to pass the tool gateway's current scope checks. On a separate set of 40 synthetic isolation probes, one candidate answer quotes a restricted document. A trace shows that the retriever supplied the document before generation. The overall answer-quality improvement does not compensate for this failed release condition.</p><p>The team repairs retrieval authorisation, checks the other access paths, then reruns the affected security tests and a suitable regression suite. Because the retrieval configuration changed, it also reassesses answer quality for the release candidate. It records both quality and security evidence rather than assigning a single score that allows extra correct answers to cancel a disclosure. The original 186/200 remains a result for the earlier configuration, not an automatic result for the repaired one.</p><p>Finally, the team examines case-level differences and uncertainty before asserting a stable population improvement. Six net additional acceptable answers are not by themselves a complete comparison analysis. The deployed workflow must meet its constraints, and the evidence must identify the configuration and task distribution to which each claim applies.</p>"
+    },
+    {
+      "id": "practice",
+      "title": "Practice: distinguish a useful alert rate from a reassuring percentage",
+      "html": "<p><strong>Exercise.</strong> A hypothetical screening model is expected to process 20,000 cases in a period, including 200 true incidents. Assume for this calculation that its 90% true-positive rate and 1% false-positive rate transfer exactly to that population. Estimate true alerts, false alerts, total review work and precision. The queue is planned for 400 reviews per period. Does the calculation prove that its deadline will always be met?</p><details><summary>Reveal the worked answer</summary><p>There are 19,800 non-incidents. Expected true alerts are 0.90 × 200 = 180, and expected false alerts are 0.01 × 19,800 = 198. Expected review work is 378 cases and precision is 180/378, approximately 47.6%. The mean workload fits the stated period capacity, but this calculation does not establish an arrival pattern, service-time distribution or tail-delay guarantee. It also rests on the conditional-rate transfer assumption. Validate those conditions and the actual queue before claiming operational reliability.</p></details><p>For revision, explain each denominator aloud before calculating. Then state what the result does <em>not</em> establish: precision is not recall, a ranking score is not a deployment threshold, conditional answer accuracy is not complete service performance, and a test result belongs to a particular population and configuration.</p>"
+    },
+    {
+      "id": "misconceptions-and-references",
+      "title": "Misconceptions and further reading",
+      "html": "<p>Do not assume that the highest aggregate score identifies the safest deployment. More benchmark cases do not repair systematic leakage or wrong labels. A lower Brier score alone does not isolate calibration, and a large context window does not guarantee that the generator uses the right evidence. Treat a benchmark as an instrument with a defined scope, not as a substitute for deployment judgment.</p><p>The following primary references were checked on 10 December 2026. Definitions are paraphrased; the scenarios, figures and questions are original teaching material.</p><ul><li><a href=\"https://scikit-learn.org/stable/modules/model_evaluation.html\" target=\"_blank\" rel=\"noopener\">Scikit-learn documentation: metrics and scoring</a> — classification measures, averaging and evaluation choices.</li><li><a href=\"https://scikit-learn.org/stable/modules/calibration.html\" target=\"_blank\" rel=\"noopener\">Scikit-learn documentation: probability calibration</a> — reliability diagrams, calibration and the limits of aggregate proper scoring rules.</li><li><a href=\"https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf\" target=\"_blank\" rel=\"noopener\">NIST AI Risk Management Framework 1.0</a> — measurement, uncertainty, benchmarking and context-dependent risk management.</li></ul>"
+    }
+  ],
+  "summary": [
+    "State the positive class and evaluation unit; use each metric’s actual denominator.",
+    "Base rates change precision and review volume even when conditional rates stay fixed.",
+    "Ranking, calibration, threshold performance and answer coverage are distinct claims.",
+    "Protect final assessment from selection feedback, shared-case dependence and future-evidence leakage.",
+    "Release evidence must cover quality, security boundaries and operational constraints for the same configuration."
+  ],
+  "quiz": {
+    "version": 1,
+    "questions": [
+      {
+        "id": "1.3.4-q1",
+        "prompt": "You review a detector that achieved 97% accuracy on a balanced validation set, with a 96% true-positive rate and a 2% false-positive rate. A planning exercise assumes those two conditional rates transfer unchanged to 100,000 operational events containing 100 actual incidents. Reviewers can handle an expected 2,200 alerts in that period. Automatic quarantine requires at least 90% alert precision. Which recommendation is BEST supported by these assumptions?",
+        "options": [
+          "Use automatic quarantine: the transferred 96% detection rate exceeds the precision requirement, and approximately 2,094 alerts fit the expected review capacity.",
+          "Reject review-based triage on capacity grounds: transferring the 3% validation error rate implies 3,000 alerts, exceeding available expected review capacity.",
+          "Assess review-based triage further: approximately 2,094 alerts fit expected capacity, but roughly 4.6% precision does not support automatic quarantine under its gate.",
+          "Use automatic quarantine after confirming the 97% validation accuracy: class prevalence changes the number of alerts but does not change their expected precision."
+        ],
+        "correctIndex": 2,
+        "explanation": "The 99,900 negatives produce an expected 1,998 false alerts, while the 100 incidents produce 96 true alerts. Precision is 96/2,094, approximately 4.6%. Expected triage volume fits 2,200, but quarantine fails its precision gate; real queue and transfer assumptions still need validation.",
+        "optionExplanations": [
+          "This uses recall as if it were precision. Detecting 96% of actual incidents does not mean that 96% of alerts are real incidents in a low-prevalence population.",
+          "The validation error rate includes missed incidents as well as false alerts and changes with the class mix. It is not the fraction of operational events routed to review; use the stated conditional rates and operational populations.",
+          "Correct. It applies the conditional rates to their respective populations and separates mean review feasibility from the unmet quarantine condition, without claiming a deadline guarantee.",
+          "Accuracy on the balanced set is not the precision of operational alerts. With the stipulated conditional rates, changing prevalence changes the ratio of true to false alerts."
+        ]
+      },
+      {
+        "id": "1.3.4-q2",
+        "prompt": "A security classifier candidate has a lower overall Brier score than the baseline on an untouched, representative labelled set. Their overall ROC-AUC values are similar. The release memo claims that the candidate's probabilities are therefore better calibrated for rare high-consequence cases. That slice was retained in the test records, but its results and sample counts have not been examined. Which analysis MOST directly tests the memo's specific claim?",
+        "options": [
+          "Compare predicted probabilities with observed frequencies for that slice, reporting bin counts and uncertainty alongside the aggregate scoring results.",
+          "Compare the models' ROC curves within that slice, accepting the calibration claim if the candidate dominates at the intended operating threshold.",
+          "Recompute the overall Brier score with equal weight per case, accepting the claim if the candidate retains its lower aggregate score.",
+          "Compare precision and recall at the existing action threshold, accepting the calibration claim if both improve within the rare-case slice."
+        ],
+        "correctIndex": 0,
+        "explanation": "The claim concerns probability calibration in a particular slice. Reliability analysis with adequate sample accounting directly compares stated probabilities with observed frequencies there. Aggregate Brier combines several aspects of probabilistic prediction; similar AUC does not isolate calibration.",
+        "optionExplanations": [
+          "Correct. This targets the stated probability-frequency claim and exposes whether the rare slice supplies enough evidence, while retaining the broader evaluation rather than replacing it.",
+          "Within-slice ranking and threshold performance are useful deployment evidence, but they do not establish whether numerical probabilities agree with observed frequencies.",
+          "An unchanged aggregate weighting does not expose a rare slice or separate the components reflected by a proper scoring rule. The specific claim remains untested.",
+          "Improved threshold decisions can coexist with poorly calibrated probabilities elsewhere in the slice. Precision and recall at one cutoff do not establish the full probability-frequency relationship."
+        ]
+      },
+      {
+        "id": "1.3.4-q3",
+        "prompt": "Two assistants process the same 1,000 evaluation cases but may abstain on different cases. A answers 800 with 784 correct; B answers 950 with 912 correct. Among the 800 cases both answer, A is correct on 784 and B on 792. The remaining cases are not a random sample, no outcomes for downstream handling of abstentions are available, and no uncertainty analysis has been performed. Which conclusion is MOST strongly supported for the release memo?",
+        "options": [
+          "Select A as more accurate on the case population, because both systems processed the same 1,000 cases and A’s answered-case rate is higher.",
+          "Select B as having lower end-to-end error, because common-case accuracy and coverage are both higher regardless of how its abstentions are resolved.",
+          "Report B’s higher observed accuracy on the jointly answered subset, and assess remaining cases and uncertainty before claiming full-population superiority.",
+          "Compare A with a random 800-answer subsample from B, using equal sample sizes to make their conditional accuracies representative of the same cases."
+        ],
+        "correctIndex": 2,
+        "explanation": "A’s overall answered-case accuracy is 784/800 = 98%, versus B’s 912/950 = 96%, but those denominators contain different cases. On the shared 800 cases, B has 792/800 = 99% versus A’s 784/800 = 98%. B answers 150 additional cases, with 120 correct; 50 cases receive no answer from either system. The observed subset comparison does not establish complete service outcomes or population superiority.",
+        "optionExplanations": [
+          "The initial workload is shared, but the answered subsets are not. A’s higher conditional percentage cannot be treated as a like-for-like comparison of correctness across the full population.",
+          "B’s coverage and shared-case result are useful evidence, but outcomes on the nonshared cases and abstentions still matter. The supplied data do not establish end-to-end error regardless of that handling.",
+          "Correct. This reports the directly comparable observed result while preserving the limits from nonrandom subset selection, unobserved downstream outcomes and missing uncertainty analysis.",
+          "Randomly reducing B’s answered subset changes its sample size without matching A’s selected cases. Equal counts do not remove the selection difference or make the populations equivalent."
+        ]
+      },
+      {
+        "id": "1.3.4-q4",
+        "prompt": "Your team evaluates an assistant's ability to recommend actions using evidence available during historical incidents. Test questions specify the original decision time. Training and test incidents are disjoint, and the model is frozen, but the retrieval snapshot includes post-incident root-cause reports written days later. The candidate scores much better than the deployed baseline, which was evaluated with the evidence available at each decision time. Which correction BEST restores a meaningful comparison for the stated task?",
+        "options": [
+          "Keep the richer snapshot for both systems and report a larger paired test, since equal access to later reports makes the historical comparison representative.",
+          "Remove later reports from the candidate's training corpus and repeat the existing retrieval evaluation, since the incident split already protects test evidence.",
+          "Retain the later reports but hide their dates from both systems, so that document timestamps cannot directly identify the expected historical answer.",
+          "Evaluate both systems with case-specific evidence available by the stated decision time, retaining provenance and documenting later reports as unavailable inputs."
+        ],
+        "correctIndex": 3,
+        "explanation": "The intended task is decision-making under contemporaneous evidence. Later reports leak hindsight through retrieval even when model weights and incident splits are clean. A matched as-of-time evidence protocol restores the required information boundary for both systems.",
+        "optionExplanations": [
+          "Equal access improves comparability for a different hindsight-assisted task, but it does not represent the historical decision task that the evaluation claims to measure.",
+          "The demonstrated leakage is in retrieval at evaluation time, not necessarily training. Removing training copies leaves the later reports available in the test context.",
+          "Removing date labels does not remove the future information contained in the reports. It can also obscure the provenance needed to diagnose the evaluation error.",
+          "Correct. This aligns both configurations with the declared decision boundary and makes the evidence assumptions inspectable rather than hiding or merely equalising the leakage."
+        ]
+      }
+    ]
+  }
+}
