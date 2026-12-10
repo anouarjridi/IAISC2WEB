@@ -1,12 +1,16 @@
 {
   "name": "iaisc2web-course",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "English AI security course preview and content validation",
   "scripts": {
     "validate": "python3 scripts/validate_course.py",
     "report": "python3 scripts/report_progress.py",
-    "test": "node scripts/check_course.cjs"
+    "test": "node scripts/check_course.cjs",
+    "test:api": "npm --prefix api test",
+    "test:progress": "node scripts/check_progress_ui.cjs",
+    "test:production": "python3 scripts/check_production_build.py",
+    "build:api": "python3 scripts/build_api.py"
   },
   "devDependencies": {
     "playwright": "1.62.1"

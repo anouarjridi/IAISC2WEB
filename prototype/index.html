@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102a36">
+  <meta name="course-runtime" content="preview">
   <title>AI Security · Learning studio</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="progress.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -19,6 +21,7 @@
   <div class="shell">
     <div class="preview-notice" role="note"><span class="preview-tag">COURSE PREVIEW</span><span>Course preview — sign-in and cloud progress are not connected.</span></div>
     <header class="topbar"><div><span class="workspace-name">AI SECURITY</span><span class="workspace-divider">/</span><span>Self-paced learning</span></div><span class="private-label">Private organization · planned</span></header>
+    <div id="progress-status" aria-live="polite" hidden></div>
     <main id="main" tabindex="-1"><p class="loading">Loading the course index…</p></main>
     <footer class="page-footer">Independent learning project. Not an official ISC2 training product. Index mapped to the ISC2 pilot outline effective October 26, 2026.</footer>
   </div>

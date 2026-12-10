@@ -72,9 +72,13 @@ handlers, forms, or embedded executable content. Use semantic headings,
 text. Image paths are relative to the preview page, for example
 `../content/figures/1.1.1-1.svg`. The renderer supplies full-size figure links.
 
-Practice answer keys are intentionally present in these JSON files. The
-current preview stores attempts only in memory. Production assessment keys
-and persisted learner records require the future authenticated backend.
+Practice answer keys are intentionally present in these repository JSON files
+for authoring and the local memory-only preview. `api/scripts/build_manifest.cjs`
+compiles the server grading manifest; the production builder removes answer
+keys and rationales from browser JSON. The production UI submits answers to the
+authenticated API and displays its saved result and feedback. Keep source
+questions, the server manifest and the public bundle on matching versions.
+Live persistence verification is tracked in `PROJECT_STATUS.md`.
 
 ## Figures
 

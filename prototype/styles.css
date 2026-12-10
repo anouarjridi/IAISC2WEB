@@ -72,3 +72,47 @@
   .coverage-label{gap:12px}
   .quiz legend{overflow-wrap:anywhere}
 }
+
+/* Learner records are shown independently from editorial coverage. */
+.progress-status{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 44px;background:#e8f4ee;border-bottom:1px solid #cfe0d8;font-size:12px;color:#24594c;overflow-wrap:anywhere}
+.progress-status[hidden]{display:none}
+.progress-status a{font-weight:650;text-decoration:underline;white-space:nowrap}
+.progress-status-error{background:#fff1df;color:#714d20}
+.progress-status .button{flex-shrink:0;padding:7px 12px;min-height:36px;font-size:11px}
+.learning-overview{padding:24px;border:1px solid #b8d7c9;border-radius:var(--radius);background:#edf6f1;margin:18px 0 28px}
+.learning-overview .section-heading{margin-bottom:20px}
+.learning-progress-label{display:flex;justify-content:space-between;gap:12px;align-items:baseline;color:var(--teal);font-size:13px;margin-bottom:10px}
+.learning-progress-label span{font-size:20px;font-weight:650}
+.learning-meter{height:7px;background:#d8e8e0}
+.learning-meter span{background:var(--teal)}
+.learning-progress-count{font-size:13px!important;font-weight:600;margin:10px 0 4px!important;color:var(--ink)}
+.learning-outline-count{font-size:11px!important;margin:0!important;color:var(--muted)}
+.learning-explanation{font-size:12px;margin:17px 0}
+.learning-overview .resume-label{font-size:12px;margin:12px 0 0;overflow-wrap:anywhere}
+.learning-card-progress{padding:15px 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.learning-card-progress .learning-progress-label{font-size:11px}
+.learning-card-progress .learning-progress-label span{font-size:15px}
+.objective-card .learning-card-progress{margin-top:18px;padding-bottom:15px;margin-bottom:0}
+.learning-unavailable{font-size:12px!important;margin:0!important}
+.lesson-completion{padding:24px;margin-top:24px;background:#edf6f1;border:1px solid #bed9cc;border-radius:var(--radius)}
+.lesson-completion h2{font-size:1.2rem}
+.lesson-completion p{font-size:13px}
+.save-error{padding:15px 18px;border-left:3px solid #a47722;background:#fff3dd;margin:17px 0;font-size:12px}
+.save-error p{margin:0 0 12px;color:#77511b}
+.save-error p:last-child{margin-bottom:0}
+.saved-quiz-summary{border-top:1px solid var(--line);margin-top:25px;padding-top:22px}
+.saved-quiz-summary h3{margin-bottom:14px}
+.saved-quiz-summary p{font-size:12px}
+.saved-score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.saved-score-grid p{padding:14px;background:#eff5f0;border-radius:8px;margin-bottom:14px}
+.saved-score-grid strong,.saved-score-grid span{display:block}
+.saved-score-grid strong{font-size:10px;color:var(--muted);margin-bottom:5px}
+.saved-score-grid span{font-size:14px;font-weight:650;color:var(--ink)}
+.text-button{border:0;background:transparent;padding:8px 0;color:var(--teal);font-size:12px;font-weight:650;text-decoration:underline}
+.text-button:disabled{color:var(--muted);text-decoration:none}
+.attempt-history{padding-left:22px;font-size:12px;margin:16px 0}
+.attempt-history li{padding:9px 0;border-bottom:1px solid var(--line)}
+.attempt-history strong{display:block;color:var(--ink)}
+.attempt-history span{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+@media(max-width:1100px){.progress-status{padding-left:30px;padding-right:30px}}
+@media(max-width:780px){.progress-status{padding:12px 20px;align-items:flex-start;flex-wrap:wrap;font-size:11px}.learning-overview,.lesson-completion{padding:20px}.learning-overview .section-heading{flex-wrap:wrap}.saved-score-grid{grid-template-columns:1fr}.saved-score-grid p{margin:0}.saved-score-grid{margin-bottom:12px}.learning-card-progress .learning-progress-label{flex-wrap:wrap}.learning-progress-label{align-items:flex-start}}

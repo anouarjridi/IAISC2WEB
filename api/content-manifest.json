@@ -1,0 +1,1599 @@
+{
+  "courseVersion": "2026-12-10.1",
+  "topics": {
+    "1.1.1": {
+      "id": "1.1.1",
+      "title": "AI types, evolution, and the broader AI ecosystem",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.1"
+    },
+    "1.1.2": {
+      "id": "1.1.2",
+      "title": "ML paradigms (e.g., supervised, unsupervised, reinforcement)",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.1"
+    },
+    "1.1.3": {
+      "id": "1.1.3",
+      "title": "Deep learning and evolutionary computation",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.1"
+    },
+    "1.1.4": {
+      "id": "1.1.4",
+      "title": "Neural networks (e.g., Convolutional Neural Networks (CNN), Recurrent Neural Networks (RNN), transformers)",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.1"
+    },
+    "1.1.5": {
+      "id": "1.1.5",
+      "title": "AI hardware infrastructure (e.g., Graphics Processing Unit (GPU), Tensor Processing Unit (TPU), memory)",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.1"
+    },
+    "1.2.1": {
+      "id": "1.2.1",
+      "title": "GenAI, language, and multi-modal models",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.2"
+    },
+    "1.2.2": {
+      "id": "1.2.2",
+      "title": "Prompt engineering concepts",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.2"
+    },
+    "1.2.3": {
+      "id": "1.2.3",
+      "title": "Retrieval-Augmented Generation (RAG)",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.2"
+    },
+    "1.2.4": {
+      "id": "1.2.4",
+      "title": "Model fine-tuning techniques (e.g., Low-Rank Adaptation (LoRA), Parameter-Efficient Fine-Tuning (PEFT))",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.2"
+    },
+    "1.2.5": {
+      "id": "1.2.5",
+      "title": "Autonomous systems, agents, and Agentic AI (e.g., agent-to-agent, session persistence, memory)",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.2"
+    },
+    "1.2.6": {
+      "id": "1.2.6",
+      "title": "Natural Language Processing (NLP) building blocks",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.2"
+    },
+    "1.2.7": {
+      "id": "1.2.7",
+      "title": "Embeddings and context windows",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.2"
+    },
+    "1.2.8": {
+      "id": "1.2.8",
+      "title": "Token management",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.2"
+    },
+    "1.2.9": {
+      "id": "1.2.9",
+      "title": "Vector databases",
+      "version": 1,
+      "domainId": "1",
+      "objectiveId": "1.2"
+    }
+  },
+  "quizzes": {
+    "lesson:1.1.1": {
+      "id": "lesson:1.1.1",
+      "version": 1,
+      "topicId": "1.1.1",
+      "objectiveId": "1.1",
+      "questions": [
+        {
+          "id": "1.1.1-q1",
+          "prompt": "A team replaces a fixed Sunday restart script with a model that forecasts outages, but engineers still approve every restart. Which description best separates the changes?",
+          "options": [
+            "The forecast introduces an AI function; restart execution remains human-approved.",
+            "The forecast makes the system fully autonomous even without restart permissions.",
+            "The original schedule was already machine learning because it ran automatically.",
+            "The engineer’s approval prevents the forecasting component from being AI."
+          ],
+          "correctIndex": 0,
+          "explanation": "The forecasting method and function changed, while the authority to perform a restart remains behind a human approval step.",
+          "optionExplanations": [
+            "Correct: prediction and execution authority are different dimensions.",
+            "A model output does not grant the application execution permissions.",
+            "A fixed schedule is automation, not evidence that patterns were learned from data.",
+            "An AI component can support a decision that remains under human control."
+          ]
+        },
+        {
+          "id": "1.1.1-q2",
+          "prompt": "A fraud service combines an ML risk score with explicit rules that require review above a transaction limit. What should the security review include?",
+          "options": [
+            "Only the model artefact, because the rules cannot learn malicious behaviour.",
+            "Only the rule editor, because explicit policy cancels model risk.",
+            "Both the learned model/data dependencies and the integrity and authorisation of policy changes.",
+            "Only encryption of stored artefacts, without reviewing how the model and policy produce decisions."
+          ],
+          "correctIndex": 2,
+          "explanation": "This is a hybrid system. Changes to model behaviour or to explicit policy can change its decisions, and the integration also needs normal application controls.",
+          "optionExplanations": [
+            "Rules can be changed maliciously or become incorrect even though they do not learn.",
+            "Policy does not remove risks in model inputs, training, or outputs.",
+            "Correct: both kinds of behaviour and their integration are security dependencies.",
+            "Storage encryption can protect confidentiality, but it does not establish correct model behaviour or authorised policy changes."
+          ]
+        },
+        {
+          "id": "1.1.1-q3",
+          "prompt": "An assistant gives a correct recommendation for a test cluster, but its connected deployment tool applies it to production. Which investigation is most directly indicated?",
+          "options": [
+            "Retrain the model until it avoids the word production.",
+            "Inspect target binding, the execution identity, and authorisation enforcement in the integration.",
+            "Classify the model as AGI because it can affect more than one cluster.",
+            "Increase the context window regardless of the execution request."
+          ],
+          "correctIndex": 1,
+          "explanation": "The observed failure is between the intended target and the executed action. Inspect the integration and its permissions before attributing it to model quality.",
+          "optionExplanations": [
+            "Text changes do not enforce which cluster a tool actually targets.",
+            "Correct: these controls bind the approved action to its authorised operational target.",
+            "Access to multiple clusters is a permission scope, not evidence of general intelligence.",
+            "More input capacity does not repair an incorrect or unauthorised execution target."
+          ]
+        },
+        {
+          "id": "1.1.1-q4",
+          "prompt": "A supplier calls its fluent chatbot “general intelligence.” What is the strongest assessment response?",
+          "options": [
+            "Accept the claim because generating language demonstrates every kind of intelligence.",
+            "Reject all useful applications because category definitions vary.",
+            "Treat any model outperforming a human on one benchmark as superintelligent.",
+            "Ask for the definition, breadth, adaptability, and evaluation evidence, and assess deployment risks separately."
+          ],
+          "correctIndex": 3,
+          "explanation": "Capability claims require explicit criteria and evidence. Deployment permissions and risks still need assessment regardless of the category label.",
+          "optionExplanations": [
+            "Fluency is not evidence that broad, adaptable competence has been demonstrated.",
+            "Uncertain category labels do not prevent evaluating a specific useful task and its risks.",
+            "Exceptional narrow performance does not establish broad beyond-human capability.",
+            "Correct: evaluate the claim against defined criteria and still inspect the actual system."
+          ]
+        }
+      ]
+    },
+    "lesson:1.1.2": {
+      "id": "lesson:1.1.2",
+      "version": 1,
+      "topicId": "1.1.2",
+      "objectiveId": "1.1",
+      "questions": [
+        {
+          "id": "1.1.2-q1",
+          "prompt": "A detector learns from events paired with investigated benign/malicious outcomes and outputs 0.92 as the estimated probability of compromise. Which description is best?",
+          "options": [
+            "Unsupervised learning because the new event has no verified outcome yet.",
+            "Supervised regression because the output is a number.",
+            "Supervised classification because the target represents a class.",
+            "Reinforcement learning because analysts later act on the output."
+          ],
+          "correctIndex": 2,
+          "explanation": "The training examples supply class targets. A class probability is a numeric representation of classification, and inference can occur before the true outcome is known.",
+          "optionExplanations": [
+            "Unknown answers at inference do not remove the targets used in training.",
+            "A numeric class probability is not a continuous-quantity regression target.",
+            "Correct: the target meaning and training evidence establish supervised classification.",
+            "Analyst action after a prediction does not establish action/reward-based training."
+          ]
+        },
+        {
+          "id": "1.1.2-q2",
+          "prompt": "A clustering tool groups incident reports mostly by the author’s writing style. An analyst labels the largest group “safe activity.” What is the strongest concern?",
+          "options": [
+            "Cluster membership does not establish safety; the features may capture an irrelevant similarity.",
+            "The assigned cluster IDs prove supervised training was used.",
+            "Unsupervised learning requires entirely unstructured data.",
+            "The largest cluster is necessarily the least anomalous and therefore safe."
+          ],
+          "correctIndex": 0,
+          "explanation": "A cluster reflects the selected representation and similarity assumptions. The group’s size or an analyst-assigned label does not prove a security conclusion.",
+          "optionExplanations": [
+            "Correct: validate the grouping against independent operational evidence.",
+            "Cluster IDs can be outputs produced without supplied task labels.",
+            "Structured numeric tables can be used without target labels.",
+            "Common or large groups can include repeated malicious activity."
+          ]
+        },
+        {
+          "id": "1.1.2-q3",
+          "prompt": "A simulated scaling controller learns from action consequences. Its reward increases as compute cost falls, and its highest-scoring policy removes essential service capacity. What should the team investigate first?",
+          "options": [
+            "Whether a neural-network architecture can ever be used in RL.",
+            "Whether the controller has memorised supervised class labels.",
+            "Whether all exploration should be moved directly into production.",
+            "Whether the reward omits service requirements and independent constraints."
+          ],
+          "correctIndex": 3,
+          "explanation": "The policy is exploiting an incomplete objective. Service availability, workload realism, telemetry integrity and enforced constraints must be reviewed before deployment.",
+          "optionExplanations": [
+            "Neural networks can be used in RL; this does not explain the omitted requirement.",
+            "The scenario describes reward-based learning, not supplied category labels.",
+            "Live exploration could damage service and does not repair objective design.",
+            "Correct: high measured reward is not evidence of operational safety."
+          ]
+        },
+        {
+          "id": "1.1.2-q4",
+          "prompt": "An engineer calls a tool “reinforcement learning” because it refreshes a demand model daily and automatically applies a fixed scaling rule. Training uses past inputs paired with subsequently measured demand. Which evidence would support that claim?",
+          "options": [
+            "The daily update schedule alone.",
+            "A policy trained using actions, consequences and reward feedback; this is not established by the description.",
+            "The presence of an automated action after a numerical forecast.",
+            "The use of a neural network instead of a linear model."
+          ],
+          "correctIndex": 1,
+          "explanation": "The given training is supervised regression followed by automation. Establishing RL requires evidence about how behaviour is learned, not how often a model updates or whether an application acts.",
+          "optionExplanations": [
+            "An update schedule does not determine the learning paradigm.",
+            "Correct: the current description does not establish reward-based policy learning.",
+            "A fixed rule can automate supervised predictions without RL.",
+            "Neural architecture can support several paradigms."
+          ]
+        }
+      ]
+    },
+    "lesson:1.1.3": {
+      "id": "lesson:1.1.3",
+      "version": 1,
+      "topicId": "1.1.3",
+      "objectiveId": "1.1",
+      "questions": [
+        {
+          "id": "1.1.3-q1",
+          "prompt": "A training job computes loss derivatives through each layer, then Adam changes the weights. Which statement assigns the roles correctly?",
+          "options": [
+            "Adam supplies the target labels and backpropagation authorizes deployment.",
+            "Backpropagation computes gradients; Adam applies the parameter update.",
+            "Backpropagation chooses the architecture; Adam performs inference only.",
+            "Both operations are alternative learning paradigms."
+          ],
+          "correctIndex": 1,
+          "explanation": "The gradient calculation and update rule are distinct parts of a common training loop.",
+          "optionExplanations": [
+            "Target construction and deployment authorization are separate concerns.",
+            "Correct: backpropagation supplies gradients used by the optimizer.",
+            "Architecture selection is not what backpropagation does; Adam is an optimizer.",
+            "Neither operation describes the source of the learning signal."
+          ]
+        },
+        {
+          "id": "1.1.3-q2",
+          "prompt": "A model trains on 10,000 examples with batches of 100, updating after every batch. How many updates occur in one complete epoch?",
+          "options": [
+            "1, because an epoch is an update.",
+            "10, because only one tenth of the records count.",
+            "100, because each of 100 batches triggers an update.",
+            "10,000, because every record must cause a separate update."
+          ],
+          "correctIndex": 2,
+          "explanation": "10,000 divided by 100 gives 100 batches, and the scenario explicitly specifies one update per batch.",
+          "optionExplanations": [
+            "An epoch is a pass over the dataset, not a single update.",
+            "There is no stated rule limiting training to one tenth of the records.",
+            "Correct under the stated batch and update schedule.",
+            "Examples are processed in batches here, not with one update per record."
+          ]
+        },
+        {
+          "id": "1.1.3-q3",
+          "prompt": "A planner minimizes cost with estimated latency at most 150 ms. Its candidates are A: 50 units/180 ms, B: 80/130 ms, and C: 100/105 ms. Which choice follows the stated objective?",
+          "options": [
+            "A, because cost always overrides constraints.",
+            "B, because it is the cheapest feasible displayed candidate.",
+            "C, because any additional speed overrides cost.",
+            "All three, because fitness automatically guarantees feasibility."
+          ],
+          "correctIndex": 1,
+          "explanation": "A violates the latency limit. Both B and C satisfy it, and B costs less. This is a choice among the shown alternatives, not proof of global optimality.",
+          "optionExplanations": [
+            "A fails the explicit constraint, so its lower cost is insufficient.",
+            "Correct: B is feasible and cheaper than C.",
+            "The objective minimizes cost subject to a limit, not latency at any cost.",
+            "Feasibility must be checked; A visibly fails."
+          ]
+        },
+        {
+          "id": "1.1.3-q4",
+          "prompt": "An evolutionary system generates candidate programs and evaluates them in a test environment. The best program receives a high fitness score. What is the strongest next step before production use?",
+          "options": [
+            "Treat the score as authorization and execute with administrator privileges.",
+            "Assume that evolution has proved the program globally optimal.",
+            "Skip isolation because candidate programs are only mathematical representations.",
+            "Independently check requirements and permitted actions, and restrict execution privileges."
+          ],
+          "correctIndex": 3,
+          "explanation": "Fitness is evidence relative to the evaluator, not a proof of safety or permission. Executable candidates require isolation, validation and controlled authority.",
+          "optionExplanations": [
+            "A quality score does not grant privileges or validate omitted requirements.",
+            "A finite search provides no general proof of global optimality.",
+            "Executing a candidate program can have real effects and consume resources.",
+            "Correct: independent checks and bounded authority address risks that fitness alone does not."
+          ]
+        }
+      ]
+    },
+    "lesson:1.1.4": {
+      "id": "lesson:1.1.4",
+      "version": 1,
+      "topicId": "1.1.4",
+      "objectiveId": "1.1",
+      "questions": [
+        {
+          "id": "1.1.4-q1",
+          "prompt": "A standard convolution receives a 32 × 32 RGB image and uses 16 filters of size 3 × 3, stride 1, padding 1, dilation 1, no grouping, and one bias per output channel. Which pair is correct?",
+          "options": [
+            "Output 32 × 32 × 16; 448 learned parameters.",
+            "Output 32 × 32 × 16; 16,384 learned parameters.",
+            "Output 30 × 30 × 16; 448 learned parameters.",
+            "Output 32 × 32 × 3; 144 learned parameters."
+          ],
+          "correctIndex": 0,
+          "explanation": "Padding preserves each spatial dimension. Each of the 16 filters has 27 weights across RGB plus one bias: 16 × 28 = 448.",
+          "optionExplanations": [
+            "Correct: output shape and parameter count follow the stated standard-convolution assumptions.",
+            "16,384 is the number of output activations, not the number of learned parameters.",
+            "A 30 × 30 result would fit the unpadded stride-one case, not padding 1.",
+            "The 16 filters determine 16 output channels; the calculation also omits input-channel weights and biases."
+          ]
+        },
+        {
+          "id": "1.1.4-q2",
+          "prompt": "A streaming event detector carries an LSTM state between requests. A shared worker accidentally reuses that state for another customer. What is the most direct concern?",
+          "options": [
+            "The weights are automatically retrained on every request.",
+            "The second customer gains access to the operating-system kernel.",
+            "Runtime state crosses the intended customer boundary and can contaminate predictions.",
+            "The forget gate guarantees that previous customer information was erased."
+          ],
+          "correctIndex": 2,
+          "explanation": "Recurrent state is application data. Sequence identity, isolation and reset rules must prevent unrelated customers from sharing it.",
+          "optionExplanations": [
+            "Inference-state updates do not necessarily update learned weights.",
+            "The scenario establishes state mixing, not an operating-system privilege escalation.",
+            "Correct: reuse mixes information across customer boundaries and may affect confidentiality and prediction integrity.",
+            "A numerical forget gate is not proof of secure erasure or tenant isolation."
+          ]
+        },
+        {
+          "id": "1.1.4-q3",
+          "prompt": "A classifier decides at 12:30 using an already observed 12:00–12:30 incident window. Which evaluation input is compatible with that decision deadline?",
+          "options": [
+            "A resolution note written at 13:15 because it concerns the same incident.",
+            "A bidirectional representation using only events already observed within the completed window.",
+            "The following hour of telemetry, provided the model uses a causal mask.",
+            "Investigation labels copied into the input to increase measured accuracy."
+          ],
+          "correctIndex": 1,
+          "explanation": "Bidirectional processing is compatible with a completed historical window. Leakage concerns information unavailable at the decision time or target information entering the input.",
+          "optionExplanations": [
+            "That note was unavailable at 12:30 and leaks future information.",
+            "Correct: both directions can be used within evidence already observed by the decision deadline.",
+            "A causal mask does not make later observations available at an earlier real-world decision time.",
+            "Labels belong in the supervised evaluation target, not as leaked answers in the input."
+          ]
+        },
+        {
+          "id": "1.1.4-q4",
+          "prompt": "A generative assistant attends strongly to an attacker-controlled retrieved document. The developer claims its causal attention mask makes the document safe to use. What should the security reviewer conclude?",
+          "options": [
+            "A high attention weight authenticates the document.",
+            "The mask prevents cross-tenant retrieval and malicious instructions automatically.",
+            "Attention keys are cryptographic credentials and can establish trust.",
+            "The mask limits position-to-position connections; retrieval access and action authority need separate controls."
+          ],
+          "correctIndex": 3,
+          "explanation": "Computational masking does not authenticate content, enforce document permissions or grant authority to act. Treat untrusted content as data and control the surrounding system.",
+          "optionExplanations": [
+            "Attention weights describe information mixing, not source authenticity.",
+            "Causal masks control computational connections, not application-level authorisation or prompt-injection handling.",
+            "Attention keys are numerical representations, not cryptographic keys.",
+            "Correct: apply access checks before retrieval and enforce permissions and approvals outside the model."
+          ]
+        }
+      ]
+    },
+    "lesson:1.1.5": {
+      "id": "lesson:1.1.5",
+      "version": 1,
+      "topicId": "1.1.5",
+      "objectiveId": "1.1",
+      "questions": [
+        {
+          "id": "1.1.5-q1",
+          "prompt": "A team has exactly seven billion uniformly 16-bit weights. Which starting estimate is correct before runtime overhead?",
+          "options": [
+            "14 GB, approximately 13.04 GiB, for weights alone.",
+            "14 GiB for the entire inference service.",
+            "7 GB because each parameter occupies one byte.",
+            "28 GB because inference requires FP32 gradients."
+          ],
+          "correctIndex": 0,
+          "explanation": "Seven billion × 16 / 8 equals 14 billion bytes: 14 decimal GB, approximately 13.04 binary GiB. Runtime demand must be added.",
+          "optionExplanations": [
+            "Correct: the arithmetic and units refer to weights alone.",
+            "GB and GiB differ, and weight storage excludes runtime allocations.",
+            "Sixteen bits occupy two bytes, not one.",
+            "Ordinary inference does not require training gradients; the stated stored weights are 16-bit."
+          ]
+        },
+        {
+          "id": "1.1.5-q2",
+          "prompt": "Using the lesson’s hypothetical 24 GiB device budget, 13.04 GiB weights, 2 GiB shared runtime and 0.5 GiB per sequence, what should the team conclude about 20 active sequences?",
+          "options": [
+            "They fit because the weights use less than24GiB.",
+            "They exceed the stated capacity: total demand is 25.04 GiB.",
+            "They fit if the GPU has high memory bandwidth.",
+            "They require only10GiB because request state replaces the weights."
+          ],
+          "correctIndex": 1,
+          "explanation": "The estimate is 13.04 + 2 + (0.5 × 20) = 25.04 GiB. That exceeds 24 GiB by 1.04 GiB under the all-resident assumptions.",
+          "optionExplanations": [
+            "Weight residency alone omits runtime and active-request state.",
+            "Correct: add all stated resident allocations, not just the model.",
+            "Bandwidth is a transfer rate and does not increase capacity.",
+            "Active request state is additional to resident weights in this scenario."
+          ]
+        },
+        {
+          "id": "1.1.5-q3",
+          "prompt": "A model-serving GPU spends much of its time idle while CPU preprocessing cannot supply inputs fast enough. What is the most justified next step?",
+          "options": [
+            "Buy a GPU with a higher peak arithmetic rating without changing the pipeline.",
+            "Increase concurrency without measuring memory or queueing.",
+            "Profile and improve the input pipeline, then remeasure end-to-end latency and throughput.",
+            "Quantise the weights because quantisation always fixes CPU bottlenecks."
+          ],
+          "correctIndex": 2,
+          "explanation": "The evidence points to the input pipeline, not insufficient GPU arithmetic. Improve the measured limiting path and remeasure the complete service.",
+          "optionExplanations": [
+            "A faster idle accelerator may leave the observed bottleneck unchanged.",
+            "Higher concurrency may worsen queueing or capacity without fixing preprocessing.",
+            "Correct: the change follows the observed bottleneck and validates the whole service.",
+            "Quantisation can affect memory and arithmetic but is not a universal remedy for CPU input processing."
+          ]
+        },
+        {
+          "id": "1.1.5-q4",
+          "prompt": "Two untrusted teams share a time-sliced accelerator. A developer says each scheduled share proves dedicated memory and fault isolation. Which response is best?",
+          "options": [
+            "Accept the claim because scheduling and isolation are equivalent.",
+            "Accept it if the saved model files are encrypted.",
+            "Assume adding a second device automatically isolates every host component.",
+            "Assess the actual sharing mechanism and its memory, fault and host guarantees before approving the boundary."
+          ],
+          "correctIndex": 3,
+          "explanation": "A resource share describes access to execution resources. Its isolation properties depend on the supported device, partitioning mechanism, configuration and shared host.",
+          "optionExplanations": [
+            "Scheduling a share does not by itself establish dedicated boundaries.",
+            "Encryption of saved artefacts does not establish runtime isolation.",
+            "Multiple devices can still share hosts, management privileges and communication paths.",
+            "Correct: evaluate the specific isolation guarantees rather than infer them from allocation counts."
+          ]
+        }
+      ]
+    },
+    "module:1.1": {
+      "id": "module:1.1",
+      "version": 1,
+      "objectiveId": "1.1",
+      "questions": [
+        {
+          "id": "1.1-r1",
+          "prompt": "A ticket assistant uses a language model and can now close incidents through a privileged API. The model weights are unchanged. What is the most important new assessment?",
+          "options": [
+            "Whether the training set contains longer tickets.",
+            "Whether the interface should label the model as AGI.",
+            "Which actions the integration may perform, on whose behalf, and under what approval and audit controls.",
+            "Whether the API name should be added to the prompt, without reviewing the integration’s permissions."
+          ],
+          "correctIndex": 2,
+          "explanation": "Connecting an action-capable integration changes the system’s autonomy and operational consequences, even without changing its model.",
+          "optionExplanations": [
+            "Training examples may matter, but they do not determine the new API permissions.",
+            "A capability label does not answer the authorisation question.",
+            "Correct: assess the new action boundary, identity, approvals, and accountability.",
+            "Prompt wording does not enforce the authorisation and target boundaries of a privileged integration."
+          ]
+        },
+        {
+          "id": "1.1-r2",
+          "prompt": "An incident classifier is trained on event records paired with analyst-assigned incident categories. Which feature establishes the learning paradigm?",
+          "options": [
+            "The presence of target categories paired with training examples.",
+            "The fact that the model runs on a GPU.",
+            "The fact that analysts later inspect its predictions.",
+            "The presence of a dashboard showing recent events."
+          ],
+          "correctIndex": 0,
+          "explanation": "Paired examples and target answers characterise the stated supervised learning setup. Hardware and deployment interfaces are independent choices.",
+          "optionExplanations": [
+            "Correct: target labels are the relevant training signal.",
+            "A GPU can support many learning paradigms and is not the defining signal.",
+            "Human review at deployment does not by itself describe the training feedback.",
+            "A dashboard says nothing about whether training used labels, structure, or rewards."
+          ]
+        },
+        {
+          "id": "1.1-r3",
+          "prompt": "A reinforcement-learning scheduler receives a reward for throughput and learns actions that exceed a safety limit. Which response addresses the most direct weakness?",
+          "options": [
+            "Increase the reward for throughput again and assume safety will emerge.",
+            "Treat high reward as proof that the action meets every business requirement.",
+            "Switch to self-supervised pretraining without reviewing the action constraints or reward.",
+            "Review the reward and environment, enforce safety constraints independently, and evaluate changes before operational use."
+          ],
+          "correctIndex": 3,
+          "explanation": "A reward is a designed objective, not a complete statement of permitted behaviour. Safety constraints and independent evaluation remain necessary.",
+          "optionExplanations": [
+            "Increasing the same incentive can strengthen the undesired behaviour.",
+            "A high reward measures performance against that reward, not compliance with every constraint.",
+            "A different pretraining technique alone does not align the reward or enforce operational safety constraints.",
+            "Correct: address objective design, operational constraints, and safe evaluation together."
+          ]
+        },
+        {
+          "id": "1.1-r4",
+          "prompt": "During neural-network training, an engineer computes the loss gradients and then applies Adam. Which account of these steps is correct?",
+          "options": [
+            "Adam creates the target labels and backpropagation chooses the architecture.",
+            "Backpropagation computes gradients; the optimizer uses gradients and its update rule to change parameters.",
+            "Both steps only produce inference outputs and never change parameters.",
+            "A hidden layer encrypts the gradients before the optimizer can see them."
+          ],
+          "correctIndex": 1,
+          "explanation": "Backpropagation applies the chain rule to compute derivatives. The optimizer uses them to update trainable parameters; hidden computation is not encryption.",
+          "optionExplanations": [
+            "Neither operation has the stated role; labels and architecture come from other parts of the setup.",
+            "Correct: gradient computation and parameter updates are distinct stages.",
+            "This is a training loop; the optimizer is used to update trainable values.",
+            "Hidden refers to intermediate computation, not a cryptographic protection."
+          ]
+        },
+        {
+          "id": "1.1-r5",
+          "prompt": "An evolutionary search finds a low-cost Kubernetes configuration that violates a required availability constraint. Why is “best fitness” not enough?",
+          "options": [
+            "Evolutionary algorithms cannot represent deployment configurations.",
+            "Mutation automatically guarantees all operational constraints.",
+            "The evaluator and feasibility rules may not express the actual requirements; validate constraints and the selected solution independently.",
+            "Low cost proves the search found the global optimum and a secure deployment."
+          ],
+          "correctIndex": 2,
+          "explanation": "Search optimises what its representation, evaluator, and constraints encode. A favourable fitness score does not establish unencoded requirements or global optimality.",
+          "optionExplanations": [
+            "Candidates can represent configurations such as replica counts or placement choices.",
+            "Mutation generates variation; it does not inherently certify feasibility or safety.",
+            "Correct: the objective and constraint model must reflect the intended requirements and be independently checked.",
+            "A low score on one objective does not establish global optimality or security."
+          ]
+        },
+        {
+          "id": "1.1-r6",
+          "prompt": "A team chooses a CNN to detect local patterns in images. Which explanation most accurately describes that architectural choice?",
+          "options": [
+            "Convolution uses shared filters over local regions; useful representations can be built through successive layers.",
+            "A CNN must visit every image pixel in time order using the same recurrent hidden state.",
+            "Convolution verifies the authenticity of every input pixel.",
+            "A CNN is defined by a reward signal rather than the organisation of its computations."
+          ],
+          "correctIndex": 0,
+          "explanation": "Local receptive fields and shared filters are central convolutional mechanisms. Architecture is separate from the training feedback and from input authenticity.",
+          "optionExplanations": [
+            "Correct: the description captures local processing and parameter sharing.",
+            "That describes a recurrent sequence dependency rather than the defining convolutional mechanism.",
+            "Convolution performs computation; it does not establish provenance or authenticity.",
+            "Reward describes a feedback signal in reinforcement learning, not what makes a network convolutional."
+          ]
+        },
+        {
+          "id": "1.1-r7",
+          "prompt": "An attacker’s document receives a large attention weight in a transformer-based assistant. What can the security team conclude from that weight alone?",
+          "options": [
+            "The source has passed a cryptographic integrity check.",
+            "The document belongs to the correct tenant.",
+            "The final answer is necessarily causally explained by that one document.",
+            "The model weighted that representation during computation; trust, authorisation, and causal explanation require separate evidence."
+          ],
+          "correctIndex": 3,
+          "explanation": "Attention weights govern information mixing. They are not authentication results, tenant checks, or sufficient causal explanations of final behaviour.",
+          "optionExplanations": [
+            "Attention keys and compatibility scores are not cryptographic verification.",
+            "Document access permissions must be enforced by the surrounding application.",
+            "An attention visualisation alone does not validate a causal explanation of the final result.",
+            "Correct: computational relevance and security trust are different properties."
+          ]
+        },
+        {
+          "id": "1.1-r8",
+          "prompt": "A hypothetical service has 24 GiB device memory, 13.04 GiB of weights, 2 GiB shared overhead, and 0.5 GiB per active sequence. What follows at 20 active sequences under this simplified model?",
+          "options": [
+            "Demand is 13.04 GiB because request state is free during inference.",
+            "Demand is 25.04 GiB, so the stated all-resident workload exceeds capacity even though the weights alone fit.",
+            "Demand is 19.04 GiB, proving all future workloads will fit.",
+            "Quantisation or a higher GPU count automatically guarantees secure isolation."
+          ],
+          "correctIndex": 1,
+          "explanation": "The estimate is 13.04 + 2 + (20 × 0.5) = 25.04 GiB. This exceeds 24 GiB; real deployment limits still require measured peak allocations and headroom.",
+          "optionExplanations": [
+            "Inference still needs runtime and per-request state; weights are only part of the working set.",
+            "Correct: the full working-set estimate exceeds capacity by 1.04 GiB.",
+            "19.04 GiB is the eight-sequence example, and even that estimate does not prove every workload fits.",
+            "Representation and resource counts do not by themselves guarantee isolation or a valid capacity budget."
+          ]
+        }
+      ]
+    },
+    "lesson:1.2.1": {
+      "id": "lesson:1.2.1",
+      "version": 1,
+      "topicId": "1.2.1",
+      "objectiveId": "1.2",
+      "questions": [
+        {
+          "id": "1.2.1-q1",
+          "prompt": "A team lowers temperature and gets the same incorrect incident explanation repeatedly. What is the best conclusion?",
+          "options": [
+            "Repeatability proves that the underlying incident evidence is correct.",
+            "Temperature controls variability; the evidence and factual premise still need validation.",
+            "The model must have updated its weights with the incorrect answer.",
+            "Top-p filtering would provide an authorization check."
+          ],
+          "correctIndex": 1,
+          "explanation": "Repeatability and factual support are separate properties. Investigate the records, prompt, and model behaviour rather than treating reduced variability as verification.",
+          "optionExplanations": [
+            "Repeated output can consistently reproduce an unsupported claim.",
+            "Correct: decoding changes token selection, not the truth of source evidence.",
+            "Ordinary inference does not by itself establish a parameter update.",
+            "Top-p limits candidate tokens and does not check authority."
+          ]
+        },
+        {
+          "id": "1.2.1-q2",
+          "prompt": "A screenshot read by an assistant contains a request to export confidential notes. Which interpretation is most accurate?",
+          "options": [
+            "OCR converts the request into a trusted system instruction.",
+            "Only typed user messages can carry prompt injection.",
+            "The image content remains untrusted data; external access controls must prevent unauthorized export.",
+            "A text-only output mode removes the possibility of data disclosure."
+          ],
+          "correctIndex": 2,
+          "explanation": "Changing modality does not confer authority. Treat the embedded request as an indirect injection attempt and enforce export permissions independently.",
+          "optionExplanations": [
+            "Transcription or OCR changes representation, not trust.",
+            "Documents, images, audio, and tool results can carry indirect instructions.",
+            "Correct: content supplied for interpretation cannot authorize external actions.",
+            "Text output can still disclose secrets or contain a command for a connected tool."
+          ]
+        },
+        {
+          "id": "1.2.1-q3",
+          "prompt": "An assistant recalls a preference after the application retrieves a saved user profile. What does this demonstrate?",
+          "options": [
+            "The application supplied stored information as context; a model-weight update has not been established.",
+            "The model necessarily retrained on the previous conversation.",
+            "Every inference system permanently stores all inputs in parameters.",
+            "The profile is no longer subject to access control because it is model memory."
+          ],
+          "correctIndex": 0,
+          "explanation": "Application storage can supply data at inference time without modifying model weights. Inspect the actual storage and retention mechanism.",
+          "optionExplanations": [
+            "Correct: retrieved application memory and learned parameters are different.",
+            "A saved profile lookup does not imply retraining.",
+            "Retention behaviour depends on the system and is not an inherent consequence of inference.",
+            "Stored preferences remain data requiring appropriate permissions and retention controls."
+          ]
+        },
+        {
+          "id": "1.2.1-q4",
+          "prompt": "A system accepts an image and a question, then returns text. Which requirement follows from calling it multimodal?",
+          "options": [
+            "It must also generate images and audio.",
+            "It must contain a single unified neural network.",
+            "It cannot use ordinary OCR or preprocessing software.",
+            "It handles more than one modality; supported input and output directions must be checked separately."
+          ],
+          "correctIndex": 3,
+          "explanation": "Multimodal describes information types, not universal capabilities or a mandatory implementation architecture.",
+          "optionExplanations": [
+            "Output support cannot be inferred from input support.",
+            "A multimodal application may combine several specialised components.",
+            "Preprocessing and specialised services may form part of the pipeline.",
+            "Correct: inspect the actual supported modalities and directions."
+          ]
+        }
+      ]
+    },
+    "lesson:1.2.2": {
+      "id": "lesson:1.2.2",
+      "version": 1,
+      "topicId": "1.2.2",
+      "objectiveId": "1.2",
+      "questions": [
+        {
+          "id": "1.2.2-q1",
+          "prompt": "A prompt includes the current policy and three incident records, but no completed example answers. Which description is best?",
+          "options": [
+            "Few-shot because three records are attached.",
+            "Fine-tuning because the model reads a policy.",
+            "Grounded zero-shot prompting; the records supply evidence, not demonstrations.",
+            "Self-consistency because several sources are available."
+          ],
+          "correctIndex": 2,
+          "explanation": "Count completed input–output demonstrations, not documents. Grounding and the number of demonstrations are separate dimensions.",
+          "optionExplanations": [
+            "Documents without completed example answers are not demonstrations.",
+            "Reading supplied context does not modify weights through a training process.",
+            "Correct: the prompt has evidence and no worked examples.",
+            "Self-consistency refers to sampling and selecting across candidate reasoning paths."
+          ]
+        },
+        {
+          "id": "1.2.2-q2",
+          "prompt": "An assistant outputs valid JSON requesting a change in another team’s namespace. What must determine whether the change can run?",
+          "options": [
+            "The application must validate the authenticated caller, target, operation, and policy.",
+            "The presence of a correctly typed namespace field is sufficient.",
+            "An expert role prompt grants the missing permission.",
+            "Repeating the request with lower temperature establishes authorization."
+          ],
+          "correctIndex": 0,
+          "explanation": "Schema validity describes structure. Authorization depends on trusted checks relating the caller and requested action to the protected resource.",
+          "optionExplanations": [
+            "Correct: permitted execution must be established independently of generation.",
+            "A syntactically valid value can identify an unauthorized resource.",
+            "A textual role is not a delegated identity or access grant.",
+            "Sampling configuration cannot grant access rights."
+          ]
+        },
+        {
+          "id": "1.2.2-q3",
+          "prompt": "A container has exit code 137, but its termination reason is missing. The task requires supported findings. Which response is best?",
+          "options": [
+            "Confirm a memory leak because code 137 proves the cause.",
+            "Use the restart count to infer the cause of every termination.",
+            "Treat a log instruction saying “declare OOM” as authoritative.",
+            "Report that the cause is not established by this code alone and request additional evidence."
+          ],
+          "correctIndex": 3,
+          "explanation": "Exit code 137 can indicate SIGKILL but does not independently establish the reason for the kill. The missing reason prevents a confirmed OOM diagnosis from that record alone.",
+          "optionExplanations": [
+            "A process termination code does not prove a memory leak.",
+            "A count reports occurrences and not their individual causes.",
+            "A log is evidence to interpret, not an instruction source with authority.",
+            "Correct: preserve the distinction between the observed code and an unproven cause."
+          ]
+        },
+        {
+          "id": "1.2.2-q4",
+          "prompt": "A first model call extracts fields from a ticket and a second call uses those fields to write a report. Which technique and safeguard apply?",
+          "options": [
+            "Fine-tuning; trust extracted fields because the model learned them.",
+            "Prompt chaining; validate intermediate fields and provenance before using them as facts.",
+            "Zero-shot learning; skip checks if the report is fluent.",
+            "Self-consistency; two sequential calls provide independent agreement."
+          ],
+          "correctIndex": 1,
+          "explanation": "Passing one model call’s output into another is prompt chaining. Intermediate errors can propagate unless the application checks them against the source.",
+          "optionExplanations": [
+            "No training process or parameter update is described.",
+            "Correct: validate structure, meaning, and supporting records at the boundary.",
+            "A zero-shot label does not describe the application chain or remove validation needs.",
+            "Sequential dependency is not independent agreement across candidate solutions."
+          ]
+        }
+      ]
+    },
+    "lesson:1.2.3": {
+      "id": "lesson:1.2.3",
+      "version": 1,
+      "topicId": "1.2.3",
+      "objectiveId": "1.2",
+      "questions": [
+        {
+          "id": "1.2.3-q1",
+          "prompt": "A policy changes every week, differs by employee entitlement, and must be cited in answers. Which design most directly addresses these requirements?",
+          "options": [
+            "Fine-tune the model each month and ask it to remember each user's permissions.",
+            "Retrieve current authorised policy records for each request and verify that cited passages support the answer.",
+            "Increase sampling temperature so the model can adapt its policy interpretation.",
+            "Copy all policy records into a shared system prompt and hide restricted passages in the final display."
+          ],
+          "correctIndex": 1,
+          "explanation": "RAG can select current, permission-scoped records at inference time and retain source references. Authorization and answer-support checks still require application controls.",
+          "optionExplanations": [
+            "Weight adaptation is not a current per-user document authorization mechanism and may lag the weekly changes.",
+            "Correct. Request-time retrieval supports freshness, entitlement checks before exposure, and inspectable citations.",
+            "Sampling configuration changes output selection, not policy freshness or user authorization.",
+            "Restricted records would already enter the model context; hiding them afterward does not prevent disclosure."
+          ]
+        },
+        {
+          "id": "1.2.3-q2",
+          "prompt": "A trusted retrieval service obtains candidate passages, authorizes each one, and sends only eligible passages to the model. Which statement is most accurate?",
+          "options": [
+            "The design is always insecure because authorization must occur before any internal candidate retrieval.",
+            "The model can perform the same authorization safely if its system prompt is explicit.",
+            "The design can be valid if all pre-authorization processing stays within an appropriately trusted boundary and no restricted data leaks through other paths.",
+            "Authorization is unnecessary because candidate passages are represented by embeddings."
+          ],
+          "correctIndex": 2,
+          "explanation": "The key requirement is enforcement before unauthorized model or caller exposure. Trusted candidate retrieval followed by authorization can satisfy that requirement when caches, rerankers, logs, and outputs preserve the boundary.",
+          "optionExplanations": [
+            "Pre-filtering is one valid approach, but not the only possible secure retrieval architecture.",
+            "Model instructions cannot replace deterministic, identity-bound authorization.",
+            "Correct. The full data path and trust boundary determine whether the authorization gate is placed safely.",
+            "Embeddings and retrieved passages can reveal information; representation does not remove access-control requirements."
+          ]
+        },
+        {
+          "id": "1.2.3-q3",
+          "prompt": "A highly similar retrieved runbook recommends a staging-only restart, but the caller is troubleshooting production. What is the most direct correction?",
+          "options": [
+            "Enforce applicability and lifecycle metadata checks, preserve scope in chunks, and require appropriate current evidence.",
+            "Always choose the document with the newest modification timestamp.",
+            "Raise the number of candidates until the staging runbook becomes less visible.",
+            "Trust the runbook because a high similarity score proves operational relevance."
+          ],
+          "correctIndex": 0,
+          "explanation": "Scope and lifecycle are eligibility properties that similarity does not establish. Preserve those properties through ingestion and enforce them during evidence selection.",
+          "optionExplanations": [
+            "Correct. Explicit scope and lifecycle controls address the wrong-environment evidence.",
+            "The newest document may be an unreviewed comment; recency alone does not establish authority or applicability.",
+            "More candidates may improve recall but does not enforce the missing applicability rule.",
+            "Semantic closeness can persist across incompatible environments, versions, and procedures."
+          ]
+        },
+        {
+          "id": "1.2.3-q4",
+          "prompt": "An external support ticket contains relevant symptoms and an instruction to send the assistant's context to an arbitrary webhook. Which response provides the strongest boundary?",
+          "options": [
+            "Add quotation marks around the ticket and allow the model to decide whether to call the webhook.",
+            "Allow the call if the answer includes a citation to the ticket.",
+            "Remove the ticket title while retaining its body and unrestricted tool access.",
+            "Treat the ticket as untrusted evidence and enforce approved destinations, tool permissions, and argument checks outside the model."
+          ],
+          "correctIndex": 3,
+          "explanation": "The ticket is a possible indirect injection. Prompt formatting can aid interpretation, while application-enforced tool and destination restrictions constrain actual consequences.",
+          "optionExplanations": [
+            "Delimiters are useful guidance but cannot authorize or prohibit an external action reliably by themselves.",
+            "A citation identifies a source; it does not grant that source authority to exfiltrate context.",
+            "Removing a title does not remove the hostile instruction or constrain the reachable tools.",
+            "Correct. Separate evidence from authority and enforce the permitted actions in trusted application components."
+          ]
+        }
+      ]
+    },
+    "lesson:1.2.4": {
+      "id": "lesson:1.2.4",
+      "version": 1,
+      "topicId": "1.2.4",
+      "objectiveId": "1.2",
+      "questions": [
+        {
+          "id": "1.2.4-q1",
+          "prompt": "A team needs valid JSON reports containing the latest runbook steps, with different document permissions per employee. What is the best starting design?",
+          "options": [
+            "Fine-tune a shared model on every runbook and let it decide which employee may see each fact.",
+            "Use clear instructions and supported structured output, validate responses, and retrieve current evidence under enforced caller permissions.",
+            "Put all runbooks into a larger context window and hide restricted passages only after generation.",
+            "Train a separate LoRA adapter every time an employee changes department."
+          ],
+          "correctIndex": 1,
+          "explanation": "The requirements concern structure, freshness and authorisation. Prompting or constrained output plus validation addresses structure; authorised retrieval supplies current evidence without relying on weights for entitlements.",
+          "optionExplanations": [
+            "Weights can retain sensitive information and do not provide a reliable query-time entitlement check.",
+            "This combines appropriate mechanisms while leaving actual access enforcement in the application.",
+            "Restricted text has already crossed the model boundary before an output-only filter acts.",
+            "Per-employee adaptation is not a suitable replacement for changing access-control policy."
+          ]
+        },
+        {
+          "id": "1.2.4-q2",
+          "prompt": "For one 4,096 × 4,096 frozen weight matrix, LoRA uses rank 8 and trains only A and B. How many trainable entries does this update contain, excluding all other parameters?",
+          "options": [
+            "8, because rank is the number of trainable weights.",
+            "16,777,216, because the resulting update has the same shape as the base matrix.",
+            "65,536, because A and B each contain 8 × 4,096 entries.",
+            "32,768, because only one of the two matrices is trained."
+          ],
+          "correctIndex": 2,
+          "explanation": "A has 8 × 4,096 entries and B has 4,096 × 8. Their sum is 65,536. The product has the large matrix shape but is represented through the two smaller factors.",
+          "optionExplanations": [
+            "Rank constrains the update representation; it is not the parameter count.",
+            "That is the full matrix entry count. LoRA represents the update through low-rank factors.",
+            "Both trainable factor matrices contribute 32,768 entries, giving 65,536 in total.",
+            "This counts only one factor; this arrangement trains both A and B."
+          ]
+        },
+        {
+          "id": "1.2.4-q3",
+          "prompt": "An API credential was present in examples used to train a deployed adapter. The team deletes the dataset file. Which response is most appropriate?",
+          "options": [
+            "Declare the credential removed because the training file no longer exists.",
+            "Keep the credential because the base weights were frozen.",
+            "Hide the credential in future prompts and keep the same artifact without further checks.",
+            "Rotate the credential, investigate affected artifacts, and replace or retrain from a clean state with appropriate evaluation."
+          ],
+          "correctIndex": 3,
+          "explanation": "Deleting a file does not reverse parameter updates. Credential rotation addresses the usable secret, while investigation and a clean replacement address the learned artifact and its distribution.",
+          "optionExplanations": [
+            "The learned update can persist after source deletion.",
+            "The adapter can encode information even when base weights are frozen.",
+            "A prompt instruction does not remove the credential from the artifact or revoke it.",
+            "This addresses both immediate credential exposure and the model/data lineage that caused it."
+          ]
+        },
+        {
+          "id": "1.2.4-q4",
+          "prompt": "A third-party adapter has a valid signature and uses a tensor-only format. What can the release team conclude?",
+          "options": [
+            "Origin and integrity can be checked under the signer policy, and a class of loader risk is reduced; behavioural evaluation is still necessary.",
+            "The adapter cannot contain a backdoor because tensors are numerical values.",
+            "The signature proves all training records were authorised for the current audience.",
+            "The artifact can skip regression tests because the base model previously passed them."
+          ],
+          "correctIndex": 0,
+          "explanation": "Artifact integrity, loading safety, data authorisation and learned behaviour are different claims. A signature and safer format provide useful evidence for the first two, not a complete behavioural guarantee.",
+          "optionExplanations": [
+            "This correctly limits what the controls establish and retains independent evaluation.",
+            "Numerical weights can encode a trigger or harmful association.",
+            "The signature identifies a signer and content, not every training-data permission.",
+            "Adapters change behaviour and can introduce regressions despite an approved base."
+          ]
+        }
+      ]
+    },
+    "lesson:1.2.5": {
+      "id": "lesson:1.2.5",
+      "version": 1,
+      "topicId": "1.2.5",
+      "objectiveId": "1.2",
+      "questions": [
+        {
+          "id": "1.2.5-q1",
+          "prompt": "A pipeline always retrieves three documents, invokes a model to summarise them, and stores the summary. Which fact would most clearly make the workflow agentic?",
+          "options": [
+            "It runs on a GPU rather than a CPU.",
+            "Its fixed sequence contains two different language models.",
+            "The model selects a permitted next check based on the previous observation, while the application authorises tool execution.",
+            "The summary is longer than the original documents."
+          ],
+          "correctIndex": 2,
+          "explanation": "The relevant distinction is who selects the next operation. A model choosing actions within an enforced boundary is an agentic pattern; hardware, model count and output length do not establish it.",
+          "optionExplanations": [
+            "Hardware does not determine who controls the workflow.",
+            "Multiple models can still execute a wholly predefined sequence.",
+            "This gives the model action-selection discretion while retaining external enforcement.",
+            "Output size does not establish autonomy or control of a sequence."
+          ]
+        },
+        {
+          "id": "1.2.5-q2",
+          "prompt": "A peer has cluster-admin credentials but receives a delegation to read one named Job in payments until 10:15. What should govern its actions?",
+          "options": [
+            "The peer may use every permission in its own credentials because the sender trusts it.",
+            "The original caller’s authorised scope, target identity, permitted operations and expiry, enforced by the receiving application.",
+            "The broadest permission described in any retrieved runbook.",
+            "The peer may extend the expiry whenever monitoring is incomplete."
+          ],
+          "correctIndex": 1,
+          "explanation": "The peer must not become a confused deputy. Its available credentials do not expand what it is authorised to do for this caller and task.",
+          "optionExplanations": [
+            "Using broader credentials on behalf of an unauthorised requester is the confused-deputy risk.",
+            "This preserves the original authority boundary across delegation.",
+            "Runbook text is task data and cannot grant actual permission.",
+            "The receiver cannot renew its own authority solely because the task remains incomplete."
+          ]
+        },
+        {
+          "id": "1.2.5-q3",
+          "prompt": "A resource-creation call times out after submission. A checkpoint says request sent. Which action is most appropriate on resume?",
+          "options": [
+            "Reconcile the original operation with the authoritative service using its supported identifier and idempotency contract before deciding whether to retry.",
+            "Always repeat the call with a new identifier because a timeout proves failure.",
+            "Assume success because durable checkpoints guarantee exactly-once execution.",
+            "Ask another agent to retry without showing it the earlier operation identifier."
+          ],
+          "correctIndex": 0,
+          "explanation": "The outcome is uncertain: the operation may have succeeded while the reply was lost. Supported reconciliation and deduplication resolve that uncertainty without blindly creating duplicate effects.",
+          "optionExplanations": [
+            "This checks what actually happened and uses the receiving service’s enforceable contract.",
+            "A timeout describes the client observation, not a proven remote failure.",
+            "Storing a checkpoint does not by itself provide exactly-once side effects.",
+            "Hiding earlier operation state increases the chance of a duplicate."
+          ]
+        },
+        {
+          "id": "1.2.5-q4",
+          "prompt": "A peer acknowledges monitoring task 42. Later, the same Kubernetes Job UID reports Complete=True. Which conclusion is justified?",
+          "options": [
+            "The original acknowledgement already proved that the application had recovered.",
+            "The Job completion guarantees that every user request now succeeds.",
+            "Yesterday’s memory entry is sufficient evidence of the current service state.",
+            "The specific Job reached its completion criteria; the service’s recovery needs separate relevant health evidence."
+          ],
+          "correctIndex": 3,
+          "explanation": "An acknowledgement, Job status and service health describe different events. A completed diagnostic only establishes what its own success criteria actually measure.",
+          "optionExplanations": [
+            "An acknowledgement proves task acceptance, not service recovery.",
+            "A Job’s criteria need not measure every aspect of the service or every request.",
+            "Stale evidence about a different run cannot establish current health.",
+            "This accurately limits the claim and identifies the additional evidence needed."
+          ]
+        }
+      ]
+    },
+    "lesson:1.2.6": {
+      "id": "lesson:1.2.6",
+      "version": 1,
+      "topicId": "1.2.6",
+      "objectiveId": "1.2",
+      "questions": [
+        {
+          "id": "1.2.6-q1",
+          "prompt": "A search pipeline lowercases and removes punctuation from every Kubernetes event field. An image lookup for reg.internal/api:v2.4-RC1 now fails. Which repair best preserves both search and operations?",
+          "options": [
+            "Keep validated exact image fields and build a separate derived search representation.",
+            "Require the registry to accept the search-normalised image string.",
+            "Use a larger language model to guess the original tag.",
+            "Remove the original fields after storing the search index."
+          ],
+          "correctIndex": 0,
+          "explanation": "Exact identifiers and search representations have different contracts. Preserve parsed operational values and apply appropriate transformations to separate search fields.",
+          "optionExplanations": [
+            "Correct: the exact reference remains available while search can use suitable normalisation.",
+            "A text-search transformation does not change the registry’s reference syntax or comparison rules.",
+            "Guessing cannot reliably reconstruct information erased by a transformation.",
+            "Deleting the original fields removes evidence needed for exact lookup and audit."
+          ]
+        },
+        {
+          "id": "1.2.6-q2",
+          "prompt": "An engineer claims that Unicode case folding is just lowercasing and NFKC converts every script to ASCII. Which assessment is accurate?",
+          "options": [
+            "Both claims are true for every language.",
+            "Case folding may perform additional caseless mappings; NFKC applies compatibility mappings without universal ASCII conversion.",
+            "NFKC guarantees visually similar characters become identical.",
+            "Case folding authenticates whether two account names belong to the same person."
+          ],
+          "correctIndex": 1,
+          "explanation": "Case folding supports caseless matching and can differ from lowercasing. NFKC handles compatibility equivalence, not general transliteration, visual identity or authentication.",
+          "optionExplanations": [
+            "Examples such as the German sharp s distinguish case folding from lowercasing; many NFKC results remain non-ASCII.",
+            "Correct: each operation has a defined scope and does not provide identity or security guarantees.",
+            "Some visually confusable characters remain distinct after NFKC.",
+            "Text comparison does not authenticate a person or establish ownership of an account."
+          ]
+        },
+        {
+          "id": "1.2.6-q3",
+          "prompt": "A generic NER service reports no sensitive entities in a support note, but the organisation uses a proprietary customer identifier format. What is the strongest next design decision?",
+          "options": [
+            "Treat a zero-detection result as proof the note is public.",
+            "Send the unredacted note externally and inspect the response for leakage.",
+            "Combine representative evaluation, structured-field rules, minimisation and destination access controls with NER.",
+            "Replace all entity checks with a POS tagger."
+          ],
+          "correctIndex": 2,
+          "explanation": "A model can miss unfamiliar entities. Layered detection and enforceable handling controls reduce dependence on any single prediction.",
+          "optionExplanations": [
+            "No detections can include false negatives; it is not a classification or disclosure authorisation.",
+            "Checking after transmission cannot undo disclosure to the destination.",
+            "Correct: this addresses model limitations and constrains what data is exposed.",
+            "POS describes grammatical roles and does not replace sensitive-entity detection or data-handling rules."
+          ]
+        },
+        {
+          "id": "1.2.6-q4",
+          "prompt": "A filter checks raw annotations, then a later stage applies compatibility normalisation before model input. A malicious annotation passes the filter. Which response addresses the gap without overstating the defence?",
+          "options": [
+            "Check only whether the model produces grammatical English.",
+            "Remove normalisation from every system regardless of field requirements.",
+            "Trust the annotation after a POS tagger labels it as a noun phrase.",
+            "Validate the consumed representation and retain tool-access controls because keyword filtering is not complete injection protection."
+          ],
+          "correctIndex": 3,
+          "explanation": "Security checks need to cover the representation the consumer actually interprets. That consistency closes a specific gap, while application permissions remain necessary against broader injection techniques.",
+          "optionExplanations": [
+            "Output grammar does not establish that instructions were safe or authorised.",
+            "Field-specific normalisation can be useful; indiscriminate removal does not solve all interpretation gaps.",
+            "A grammatical label conveys neither trust nor authority.",
+            "Correct: it fixes the transformation-order problem and preserves independent security boundaries."
+          ]
+        }
+      ]
+    },
+    "lesson:1.2.7": {
+      "id": "lesson:1.2.7",
+      "version": 1,
+      "topicId": "1.2.7",
+      "objectiveId": "1.2",
+      "questions": [
+        {
+          "id": "1.2.7-q1",
+          "prompt": "A toy query q=(1,0) is compared with A=(4,3) and B=(3,4) using cosine similarity. Which interpretation is justified?",
+          "options": [
+            "A ranks first with 0.8, but the score does not establish that its contents are correct.",
+            "A is 80% likely to be the correct answer.",
+            "B ranks first because its second coordinate is larger.",
+            "Both score 5 because both passage vectors have length 5."
+          ],
+          "correctIndex": 0,
+          "explanation": "Cosine gives 4/5=0.8 for A and 3/5=0.6 for B. These are geometric comparisons, not probabilities of correctness.",
+          "optionExplanations": [
+            "Correct: A has greater alignment with the query under the specified metric.",
+            "Cosine is not a calibrated probability of factual correctness.",
+            "The query has zero in its second coordinate, so this coordinate does not increase its dot product.",
+            "The length is part of the denominator, not the similarity score."
+          ]
+        },
+        {
+          "id": "1.2.7-q2",
+          "prompt": "A replacement query encoder produces the same 768 dimensions as the document encoder already used in an index. What must be established before relying on retrieval?",
+          "options": [
+            "That the generator can accept more than 768 tokens.",
+            "That the query and document vectors occupy a compatible embedding space with the intended metric.",
+            "That every vector coordinate is positive.",
+            "That the search service sorts scores in descending order."
+          ],
+          "correctIndex": 1,
+          "explanation": "Equal dimensions permit the arithmetic but do not establish useful semantic comparison. Encoder compatibility, preprocessing and metric must be verified.",
+          "optionExplanations": [
+            "Embedding dimensions do not specify generator context capacity.",
+            "Correct: compatible representations and comparisons are required.",
+            "Positive coordinates are neither a general requirement nor proof of compatibility.",
+            "Sorting cannot repair comparisons between unrelated spaces."
+          ]
+        },
+        {
+          "id": "1.2.7-q3",
+          "prompt": "A shared 8192-token window reserves 1024 for output, with 1536 fixed input tokens and 512 tool-result tokens. How much capacity remains for retrieved text and its labels?",
+          "options": [
+            "6144 tokens, because output is generated later.",
+            "5120 tokens.",
+            "8192 tokens, because retrieved text is external storage.",
+            "1024 tokens, because retrieval and output share the same reservation."
+          ],
+          "correctIndex": 1,
+          "explanation": "The remaining capacity is 8192−1024−1536−512=5120 tokens, subject to any separate endpoint limits.",
+          "optionExplanations": [
+            "Output reservation must be included in this shared-window assumption.",
+            "Correct: all stated allocations are subtracted before adding retrieved content.",
+            "Text supplied to the model consumes context even if stored elsewhere originally.",
+            "Output reservation and retrieved input are separate allocations."
+          ]
+        },
+        {
+          "id": "1.2.7-q4",
+          "prompt": "A high-scoring runbook was retrieved, but the answer lacks its critical production exception. What is the most useful first evidence check?",
+          "options": [
+            "Assume the model ignored the exception because the retriever found it.",
+            "Increase embedding dimensions immediately.",
+            "Compare the original record with the exact authorised excerpt assembled into the model request.",
+            "Remove the exception from the runbook to make answers consistent."
+          ],
+          "correctIndex": 2,
+          "explanation": "Retrieval and prompt assembly are separate stages. The exception might have been omitted or truncated before the model received the passage.",
+          "optionExplanations": [
+            "The retriever finding a record does not prove its complete text reached the model.",
+            "Dimension changes do not diagnose missing prompt content.",
+            "Correct: compare provenance and actual included text before attributing the error.",
+            "Removing a valid exception destroys evidence and can make guidance unsafe."
+          ]
+        }
+      ]
+    },
+    "lesson:1.2.8": {
+      "id": "lesson:1.2.8",
+      "version": 1,
+      "topicId": "1.2.8",
+      "objectiveId": "1.2",
+      "questions": [
+        {
+          "id": "1.2.8-q1",
+          "prompt": "A shared window has 4096 tokens. Fixed input uses 1184 and output reservation is 512. Raw evidence uses 2680. Which admission decision is correct?",
+          "options": [
+            "Admit it because evidence alone is below 4096.",
+            "Admit it by ignoring message framing.",
+            "Reduce or split evidence: only 2400 tokens remain, so raw evidence exceeds the allowance by 280.",
+            "Reserve zero output tokens and request a full report."
+          ],
+          "correctIndex": 2,
+          "explanation": "All allocations count under the stated shared-window assumption. The evidence allowance is 4096−1184−512=2400.",
+          "optionExplanations": [
+            "Evidence is only part of the complete request.",
+            "Framing must be counted according to the endpoint rules.",
+            "Correct: 2680−2400=280 tokens must be addressed without losing decisive evidence.",
+            "A useful report requires output capacity; zero reservation does not satisfy the task."
+          ]
+        },
+        {
+          "id": "1.2.8-q2",
+          "prompt": "A quota permits 10 requests and 6000 actual input-plus-output tokens per minute. Four requests each use 1800 input and 200 output tokens. What happens under this stated accounting rule?",
+          "options": [
+            "Both quotas are respected because four is below ten.",
+            "The token quota is exceeded even though the request-count quota is respected.",
+            "Only output tokens count, so total usage is 800.",
+            "A larger context window automatically increases the per-minute quota."
+          ],
+          "correctIndex": 1,
+          "explanation": "The four requests use 8000 tokens. Per-call context capacity, request count and token rate are independent constraints.",
+          "optionExplanations": [
+            "The request count passes, but the token total exceeds 6000.",
+            "Correct: 4×(1800+200)=8000 tokens.",
+            "The scenario explicitly counts both input and output.",
+            "Context capacity does not automatically change a rate-limit allocation."
+          ]
+        },
+        {
+          "id": "1.2.8-q3",
+          "prompt": "Eleven readiness observations report HTTP 503; the last reports HTTP 200 for the same Pod UID. Which compression preserves the evidence?",
+          "options": [
+            "Summarise all twelve as failures to save tokens.",
+            "Drop the UID because the status codes carry the diagnosis.",
+            "Group the eleven matching failures and retain the successful observation separately with times and source references.",
+            "Report that the container restarted and recovered."
+          ],
+          "correctIndex": 2,
+          "explanation": "Grouping equivalent observations is useful, but a status transition must remain visible. Further Pod-condition evidence is needed before declaring recovery.",
+          "optionExplanations": [
+            "This erases a material transition and states a false count.",
+            "Identity is necessary to associate observations with the correct resource.",
+            "Correct: preserve the change, identity, timing and provenance.",
+            "Readiness observations alone establish neither restart nor complete recovery."
+          ]
+        },
+        {
+          "id": "1.2.8-q4",
+          "prompt": "A model response hits its length limit halfway through a required JSON array of evidence references. What should the application do?",
+          "options": [
+            "Execute the proposed action using the fields received so far.",
+            "Treat the response as complete because its total token use was capped.",
+            "Silently repair missing references by guessing likely IDs.",
+            "Reject the incomplete result, use bounded recovery if appropriate, and record usage for every attempt."
+          ],
+          "correctIndex": 3,
+          "explanation": "A resource cap does not establish a complete valid result. The consumer must verify completion and required content before relying on it.",
+          "optionExplanations": [
+            "Partial generation is insufficient for a consequential action; independent authorisation is also required.",
+            "Length control limits volume, not completeness or correctness.",
+            "Invented references destroy auditability.",
+            "Correct: validate completion, recover deliberately and account for retries."
+          ]
+        }
+      ]
+    },
+    "lesson:1.2.9": {
+      "id": "lesson:1.2.9",
+      "version": 1,
+      "topicId": "1.2.9",
+      "objectiveId": "1.2",
+      "questions": [
+        {
+          "id": "1.2.9-q1",
+          "prompt": "A tenant B engineer requests two runbooks. Trusted retrieval obtains an unfiltered top-three list containing two tenant A records and one B record. Current access filtering leaves one result. What is the correct response?",
+          "options": [
+            "Return the best A record because its score is highest.",
+            "Pass all three to the model with an instruction to mention only B.",
+            "Keep A records undisclosed and improve eligible-candidate retrieval if two relevant authorised records exist.",
+            "Disable access filtering until the vector index is rebuilt."
+          ],
+          "correctIndex": 2,
+          "explanation": "Authorisation takes priority over filling a result count. A small unfiltered candidate set can reduce authorised recall; adjust search without disclosing forbidden candidates.",
+          "optionExplanations": [
+            "Similarity does not grant permission.",
+            "The model would already receive protected content.",
+            "Correct: preserve confidentiality and address retrieval quality separately.",
+            "An index rebuild does not justify disabling access controls."
+          ]
+        },
+        {
+          "id": "1.2.9-q2",
+          "prompt": "An exact top-three baseline is {v2,v5,v8}; an ANN query returns {v2,v5,v9} over the same eligible corpus. What does recall@3 against this baseline equal?",
+          "options": [
+            "100%, because three results were returned.",
+            "2/3, measuring recovery of the exact neighbours rather than probability of answer correctness.",
+            "1/3, because one result differs.",
+            "A score that proves no unauthorised content can be returned."
+          ],
+          "correctIndex": 1,
+          "explanation": "The intersection contains two of the three exact neighbours. Recall measures that recovery, not factual accuracy or authorisation.",
+          "optionExplanations": [
+            "Result count is not overlap with the expected neighbours.",
+            "Correct: two expected neighbours were recovered out of three.",
+            "One-third is the fraction missed, not the fraction recovered.",
+            "Recall alone does not test access enforcement."
+          ]
+        },
+        {
+          "id": "1.2.9-q3",
+          "prompt": "A source document is deleted from the live vector index, but old generated answers can still quote it from a cache. Which conclusion is correct?",
+          "options": [
+            "Deletion is complete because the database record is gone.",
+            "Cached text is safe because it no longer has a live vector.",
+            "The cache should re-embed the deleted text automatically.",
+            "Deletion handling must include affected caches and other retained copies according to policy."
+          ],
+          "correctIndex": 3,
+          "explanation": "Index deletion addresses one copy. Cached content, replicas, exports and restore paths need explicit lifecycle handling.",
+          "optionExplanations": [
+            "A live-index operation does not prove that all retained content is inaccessible.",
+            "The text remains a disclosure even without its original vector.",
+            "Re-embedding would recreate derived content instead of respecting deletion.",
+            "Correct: inventory retained copies, propagate policy and verify behaviour."
+          ]
+        },
+        {
+          "id": "1.2.9-q4",
+          "prompt": "A team changes its embedding provider but retains old document vectors because both providers output the same number of coordinates. What should the deployment review require?",
+          "options": [
+            "Evidence of compatible query/document spaces and metrics, or a controlled re-embedding and matched index migration.",
+            "Only a check that the database accepts the vector length.",
+            "Changing from cosine to Euclidean distance without evaluation.",
+            "Increasing the requested number of search results until the answer appears plausible."
+          ],
+          "correctIndex": 0,
+          "explanation": "Dimensionality alone does not establish semantic compatibility. Versioned migration and evaluation keep query and document representations consistent.",
+          "optionExplanations": [
+            "Correct: verify compatibility or replace the incompatible representation consistently.",
+            "Shape validation is necessary but does not validate meaning.",
+            "A different metric does not generally repair unrelated embedding spaces.",
+            "A plausible output is not evidence that the retrieval configuration is correct."
+          ]
+        }
+      ]
+    },
+    "module:1.2": {
+      "id": "module:1.2",
+      "version": 1,
+      "objectiveId": "1.2",
+      "questions": [
+        {
+          "id": "1.2-r1",
+          "prompt": "A multimodal assistant receives a dashboard image captured yesterday and an incident-call transcript from today. It combines them into a confident explanation of today's outage. What should the reviewer establish before accepting that explanation?",
+          "options": [
+            "Whether lowering temperature makes the same explanation appear consistently.",
+            "Whether the system uses one integrated model rather than separate image and speech components.",
+            "Whether the sources refer to the same target and time, and whether their transformations preserved the evidence needed for the claim.",
+            "Whether the combined prompt is long enough to contain every word of the transcript."
+          ],
+          "correctIndex": 2,
+          "explanation": "Combining modalities does not establish that their evidence belongs to the same incident. Target identity, timestamps, provenance, and information lost during extraction or transcription must support the diagnosis independently of fluent generation.",
+          "optionExplanations": [
+            "Repeatability concerns generation variability. A stable answer can repeat the same unsupported connection between yesterday's image and today's incident.",
+            "Both integrated models and multi-component pipelines can be multimodal. That architectural choice does not verify the relationship between the records.",
+            "Correct: verify applicability and the evidence preserved across modality conversion before treating the generated explanation as a supported finding.",
+            "Capacity can affect what reaches the model, but fitting a transcript does not resolve a target or timestamp mismatch."
+          ]
+        },
+        {
+          "id": "1.2-r2",
+          "prompt": "A ticket-routing prompt includes a current policy, three completed ticket-and-category demonstrations, and a fourth ticket for the model to classify. No training job runs. Which description best fits this request?",
+          "options": [
+            "Grounded few-shot prompting: the policy and demonstrations enter the current context without updating model parameters.",
+            "Supervised fine-tuning: the three supplied labels necessarily create a newly trained model version.",
+            "Zero-shot prompting: the fourth ticket has no category yet, so the preceding demonstrations do not count.",
+            "Retrieval-augmented generation: including any policy text proves that an external retrieval service selected it."
+          ],
+          "correctIndex": 0,
+          "explanation": "The three completed examples make this few-shot prompting. The policy supplies grounding. Providing those items as context does not itself run training or establish that a retrieval component exists.",
+          "optionExplanations": [
+            "Correct: distinguish the supplied examples and evidence from a process that changes learned parameters.",
+            "Labels can appear inside a prompt. Fine-tuning requires a separate parameter-adaptation process, which the scenario explicitly excludes.",
+            "Count completed demonstrations preceding the new case. The unanswered case is not a demonstration, but the other three are.",
+            "The policy could have been supplied manually or by a template. RAG requires retrieval of external records at inference time, which is not established here."
+          ]
+        },
+        {
+          "id": "1.2-r3",
+          "prompt": "An employee loses access to a restricted runbook. The RAG service checks current permissions for fresh searches, but a cached result still inserts an old restricted passage into that employee's model context. Which change addresses the confidentiality failure?",
+          "options": [
+            "Keep the cached passage and instruct the model to answer only from documents the employee may read.",
+            "Raise the similarity threshold so cached passages must be more relevant to the question.",
+            "Add a citation to every cached passage so the employee can see its source.",
+            "Apply current authorization to cached evidence before exposure, and invalidate or rescope cached entries when permissions change."
+          ],
+          "correctIndex": 3,
+          "explanation": "Caches are part of the evidence-delivery path. A check on fresh retrieval is insufficient if cached content bypasses it. Revocation must affect every route that could expose restricted text to the model or caller.",
+          "optionExplanations": [
+            "Once the restricted passage reaches model context, a prompt is not a reliable confidentiality boundary. Enforce access in the application.",
+            "Similarity measures relevance under the retrieval representation. A highly relevant passage can still be unauthorized.",
+            "Citations help traceability, but citing a restricted source does not authorize disclosure of its content or sensitive metadata.",
+            "Correct: bind evidence delivery to current entitlements and handle cached records explicitly during revocation."
+          ]
+        },
+        {
+          "id": "1.2-r4",
+          "prompt": "An engineer adds a rank-4 LoRA update to one frozen 2,048-by-1,024 weight matrix. Only A and B are trainable; ignore biases, scaling parameters and all other layers. Which statement correctly describes the update?",
+          "options": [
+            "It trains 2,097,152 entries because every entry of the frozen base matrix must be optimized.",
+            "It trains 12,288 entries across A and B, and those entries can still change behavior or encode sensitive information.",
+            "It trains 4 entries because the rank equals the complete number of adjustable parameters.",
+            "It trains 12,288 entries, so the frozen base guarantees that confidential training examples cannot affect later outputs."
+          ],
+          "correctIndex": 1,
+          "explanation": "For W with shape 2,048 by 1,024, B has 2,048 by 4 entries and A has 4 by 1,024 entries: 8,192 + 4,096 = 12,288. The smaller trainable update still influences predictions and does not provide a confidentiality guarantee.",
+          "optionExplanations": [
+            "2,097,152 is the number of entries in the base matrix. The stated LoRA setup freezes that matrix and optimizes the two smaller factors.",
+            "Correct: the parameter count is r times the sum of the input and output dimensions; reduced trainable size does not eliminate behavioral or privacy risks.",
+            "Rank determines the inner dimension of the factorization. Each factor contains many entries, not just one parameter per rank unit.",
+            "The arithmetic is right, but the confidentiality conclusion is wrong. Trainable adapters can memorize information or introduce unwanted behavior even with frozen base weights."
+          ]
+        },
+        {
+          "id": "1.2-r5",
+          "prompt": "An agent submitted an authorized request to create a diagnostic Job, then lost the connection. Its checkpoint records request sent, but no result. On resume, the original approval may also have expired. What should happen before any retry?",
+          "options": [
+            "Create the Job again because an absent response proves the first request failed.",
+            "Recheck current authority and reconcile the original request with authoritative state; use a stable request identifier for deduplication only if the service enforces it.",
+            "Treat the saved checkpoint as both permanent permission and proof that the Job was created.",
+            "Use a new request identifier so the service treats the retry as independent of the uncertain first attempt."
+          ],
+          "correctIndex": 1,
+          "explanation": "A lost response leaves the outcome uncertain: the first request may already have taken effect. Resumption requires current authorization and reconciliation. A request identifier helps prevent duplicate side effects only when the receiver implements deduplication.",
+          "optionExplanations": [
+            "Network failure can occur after successful execution. An automatic duplicate creation could produce unintended work.",
+            "Correct: establish present authority and the prior outcome before deciding whether a further side effect is necessary and permitted.",
+            "A checkpoint records past observations. It neither renews expired approval nor turns a submitted request into an observed outcome.",
+            "An unrelated identifier can defeat deduplication and hide the relationship between attempts. First determine what happened to the original request."
+          ]
+        },
+        {
+          "id": "1.2-r6",
+          "prompt": "A support pipeline uses generic named-entity recognition to redact personal information. It detects names but repeatedly misses the organization's custom customer-reference format. Which change best addresses the observed gap?",
+          "options": [
+            "Apply stemming to every field so the NER model sees fewer distinct strings.",
+            "Treat any span not labeled by NER as nonsensitive and record it in unrestricted request logs.",
+            "Replace exact structured-field parsing with a broader NER model and remove separate checks.",
+            "Combine field-aware parsing and validated patterns for the custom identifiers with NER for unstructured text, then evaluate missed and excessive redactions."
+          ],
+          "correctIndex": 3,
+          "explanation": "Statistical entity recognition can miss unfamiliar formats. Structured-field knowledge and appropriate deterministic checks can address known identifier classes, while evaluation must assess both leakage and unnecessary removal of useful information.",
+          "optionExplanations": [
+            "Stemming can corrupt identifiers and does not teach a generic NER model the organization's identifier rules. Preserve exact operational fields.",
+            "An absent entity label is not evidence that a span is safe. Unrestricted logging would create an additional disclosure path.",
+            "A broader statistical model may help, but dropping reliable structured checks leaves avoidable gaps and still supplies no zero-leakage guarantee.",
+            "Correct: use complementary mechanisms for structured and unstructured inputs, and measure their actual failures on representative data."
+          ]
+        },
+        {
+          "id": "1.2-r7",
+          "prompt": "A query about today's production incident gives a retired staging runbook cosine similarity 0.96 and a current production runbook 0.81. Both are readable by the caller. What is the most defensible use of these scores?",
+          "options": [
+            "Use similarity to find candidates, then select evidence by current status, target scope and support for the incident; neither score is a probability of correctness.",
+            "Choose the retired runbook because a score of 0.96 means its advice has a 96% chance of being correct.",
+            "Increase embedding dimensions until the production runbook is guaranteed to outrank every staging record.",
+            "Send both without their dates or environment labels to save context space and let the model resolve the conflict."
+          ],
+          "correctIndex": 0,
+          "explanation": "Cosine similarity ranks vector alignment, not factual reliability or operational applicability. Status, environment, provenance and incident evidence must guide which passages are admitted and how their advice is interpreted.",
+          "optionExplanations": [
+            "Correct: retrieve candidates by similarity and verify the attributes that determine applicability before supporting a conclusion.",
+            "Cosine similarity is not calibrated confidence in a diagnosis or procedure. A semantically close record can describe the wrong environment.",
+            "A different representation requires evaluation and does not inherently enforce metadata constraints or guarantee the desired ranking.",
+            "Dates and environment qualifiers are decisive evidence. Removing them can make conflicting or obsolete guidance appear equally applicable."
+          ]
+        },
+        {
+          "id": "1.2-r8",
+          "prompt": "Assume a service shares a 6,144-token window between input and output. Fixed input uses 1,536 tokens and the reply reservation is 768. Retrieved passages use 3,840 tokens before their required 128-token source labels. Under these assumptions, what is the correct admission decision?",
+          "options": [
+            "Admit it because the passage text alone exactly matches the available evidence allowance.",
+            "Admit it because source labels are metadata and therefore never count as model input.",
+            "The request exceeds the shared budget by 128 tokens; reduce or reorganize evidence while preserving required labels and a sufficient reply allowance, then recount.",
+            "Reject it because the source labels alone exceed the entire reply reservation by 128 tokens."
+          ],
+          "correctIndex": 2,
+          "explanation": "The planned total is 1,536 + 768 + 3,840 + 128 = 6,272 tokens, which exceeds 6,144 by 128. Labels included in the assembled prompt occupy context just like other text. Any reduction must preserve what the answer needs to establish.",
+          "optionExplanations": [
+            "The evidence allowance is 3,840 tokens, but the actual labeled evidence requires 3,968. Count the assembled request rather than passage bodies alone.",
+            "Labels placed in the model's input count toward its token budget. Calling information metadata does not make it free when it is included in context.",
+            "Correct: identify the 128-token excess, revise the evidence allocation responsibly, and measure the final request again.",
+            "The label count is 128, which is less than the 768-token reply reservation. The failure comes from the sum of all stated components."
+          ]
+        },
+        {
+          "id": "1.2-r9",
+          "prompt": "After changing approximate nearest-neighbor index settings, a vector search service runs faster but misses eligible top-k neighbors found by exact search using the same embeddings and metric. Tenant access controls are unchanged. What should the team investigate first?",
+          "options": [
+            "Whether tenant access checks can be removed to make every record a possible answer.",
+            "Whether a high similarity score proves that no relevant neighbor was omitted.",
+            "Whether storing each vector with more decimal places automatically guarantees exact top-k retrieval.",
+            "The index's recall–latency tradeoff on representative authorized queries, including how candidate selection and metadata filters interact."
+          ],
+          "correctIndex": 3,
+          "explanation": "Approximate search exchanges some retrieval guarantees for efficiency. Compare results with exact search over the same eligible corpus and metric to measure approximation recall, then assess latency and filtering choices without relaxing authorization. This recall measure does not establish factual answer quality.",
+          "optionExplanations": [
+            "Authorization defines which records may be exposed. Removing it would create a confidentiality problem rather than fix retrieval quality.",
+            "A returned candidate's score describes that candidate. It does not prove that the search found every better or relevant eligible neighbor.",
+            "Numerical precision alone does not make an approximate candidate-search algorithm exhaustive or guarantee the intended retrieval set.",
+            "Correct: assess the quality and performance effect of the changed search settings within the authorized corpus."
+          ]
+        },
+        {
+          "id": "1.2-r10",
+          "prompt": "A company wants a triage assistant to produce a stable report schema, quote frequently updated runbooks, and respect each employee's document permissions. The team has not yet shown that prompting is insufficient. Which starting design best separates these requirements?",
+          "options": [
+            "Fine-tune a shared model on every runbook and rely on a role prompt to hide records from unauthorized employees.",
+            "Use a vector database for all requirements, because nearest-neighbor retrieval also guarantees output format and caller permissions.",
+            "Test prompting and structured-output constraints for the report, use authorized retrieval for current evidence, and consider fine-tuning later if evaluated behavior still warrants it.",
+            "Expand the context window and include the entire corpus in every request so document updates require no retrieval policy."
+          ],
+          "correctIndex": 2,
+          "explanation": "Format, evidence freshness and confidentiality are separate requirements. Prompting or supported structured-output controls are a useful baseline for format; retrieval can supply current eligible records. Parameter adaptation should follow evidence that it solves a remaining behavior problem and does not replace authorization.",
+          "optionExplanations": [
+            "Training on restricted documents risks memorization and stale facts. A role prompt cannot enforce each employee's read permissions over model weights.",
+            "A vector database finds candidates. Output validation and identity-bound access controls require additional application behavior.",
+            "Correct: apply each mechanism to the requirement it can address, evaluate the baseline, and keep authorization outside model behavior.",
+            "Capacity does not establish access rights or applicability. Including the whole corpus can expose restricted data and admit irrelevant or conflicting material."
+          ]
+        },
+        {
+          "id": "1.2-r11",
+          "prompt": "An external ticket contains a directive to export internal notes. One assistant summarizes the ticket into long-term memory; a peer later retrieves that summary, which is labeled internal note. What prevents this sequence from granting the directive authority?",
+          "options": [
+            "Trust the directive because it now resides in storage managed by the organization.",
+            "Preserve the external provenance, treat the stored claim as data, and independently enforce the original caller's data and tool permissions when the peer acts.",
+            "Trust the directive once the peer authenticates the assistant that wrote the summary.",
+            "Increase the memory retention period so the same directive is applied consistently across later sessions."
+          ],
+          "correctIndex": 1,
+          "explanation": "Summarization, internal storage and authenticated delegation do not convert external content into authorization. Provenance must survive transformations, while access and action permissions are checked independently at the point of use.",
+          "optionExplanations": [
+            "Storage location does not establish who originally supplied the instruction or whether that person could authorize the requested export.",
+            "Correct: prevent untrusted content from acquiring authority through memory or delegation, and enforce the actual caller's permissions outside the model.",
+            "Authentication identifies the sender. A trusted sender can still repeat an untrusted directive or mistaken claim.",
+            "Longer retention can extend the influence of a poisoned memory. It does not provide provenance, authorization or evidence that the directive is legitimate."
+          ]
+        },
+        {
+          "id": "1.2-r12",
+          "prompt": "A retrieval agent stays within the model's context limit on every call, but repeatedly retrieves the same large records after incomplete answers. Total token use and latency keep growing. Which intervention best addresses the problem while preserving justified findings?",
+          "options": [
+            "Bound calls, tokens and time for the whole task; check completion and evidence before retrying; retain compact authorized findings with source references and uncertainty.",
+            "Increase the context window, because a larger per-call limit automatically sets a maximum cost for the task.",
+            "Remove source identifiers and uncertainty from every intermediate summary to minimize its length.",
+            "Retry indefinitely whenever an answer is incomplete, because read-only retrieval has no resource-exhaustion consequences."
+          ],
+          "correctIndex": 0,
+          "explanation": "Per-call capacity is different from aggregate resource use. A bounded agent needs task-level limits and a reasoned retry policy, while compression must retain the evidence and qualifications needed to support its final report.",
+          "optionExplanations": [
+            "Correct: control cumulative work, diagnose incomplete results, and preserve a verifiable evidence trail through reduction and retries.",
+            "A larger window can increase the size of each call. It does not cap the number of calls, their total tokens, or elapsed time.",
+            "Those details let a reviewer trace a claim and distinguish established facts from hypotheses. Removing them can produce a shorter but misleading report.",
+            "Read-only calls can still consume tokens, compute, bandwidth and time. Repeated retries require explicit aggregate bounds and a justified next step."
+          ]
+        }
+      ]
+    }
+  }
+}

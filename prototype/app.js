@@ -3,6 +3,7 @@
 const main = document.querySelector('#main');
 const navigation = document.querySelector('#navigation');
 const menuButton = document.querySelector('.menu-toggle');
+const learning = window.CourseProgress;
 let domains = [];
 let officialOutline = null;
 let allTopics = [];
@@ -34,14 +35,14 @@ function coverage(topics) {
 
 function domainCard(domain, index) {
   const topics = topicsOf(domain);
-  return `<a class="domain-card" href="#/domain/${encodeURIComponent(domain.id)}"><div class="card-top"><span class="domain-icon">${String(index + 1).padStart(2, '0')}</span><span class="badge">${availableCount(topics) ? 'Lessons available for review' : sourceCount(topics) ? 'Writing in progress' : 'Planned'}</span></div><h3>${escapeHTML(domain.title)}</h3><p>${domain.objectives.length} objectives · ${topics.length} topics</p>${coverage(topics)}<div class="card-bottom"><span>Web lessons: ${publishedCount(topics)}/${topics.length} published</span><b>Explore domain <span aria-hidden="true">→</span></b></div></a>`;
+  return `<a class="domain-card" href="#/domain/${encodeURIComponent(domain.id)}"><div class="card-top"><span class="domain-icon">${String(index + 1).padStart(2, '0')}</span><span class="badge">${availableCount(topics) ? 'Lessons available for review' : sourceCount(topics) ? 'Writing in progress' : 'Planned'}</span></div><h3>${escapeHTML(domain.title)}</h3><p>${domain.objectives.length} objectives · ${topics.length} topics</p>${learning.enabled ? `<div class="learning-card-progress" data-progress-scope="domain:${escapeHTML(domain.id)}"></div>` : ''}${coverage(topics)}<div class="card-bottom"><span>Web lessons: ${publishedCount(topics)}/${topics.length} published</span><b>Explore domain <span aria-hidden="true">→</span></b></div></a>`;
 }
 
 function overview() {
   const objectiveCount = domains.reduce((sum, domain) => sum + domain.objectives.length, 0);
   const available = availableCount(allTopics), published = publishedCount(allTopics);
   const firstLesson = allTopics.find(hasLesson);
-  main.innerHTML = `<section class="hero"><div><div class="eyebrow">A structured path to AI security</div><h1>Build understanding.<br>Put it into practice.</h1><p class="lede">Explore your learning path, work through practical scenarios, and check your understanding one topic at a time.</p><a class="button" href="${firstLesson ? `#/topic/${encodeURIComponent(firstLesson.id)}` : '#/curriculum'}">${firstLesson ? 'Start learning' : 'Explore the course'} <span aria-hidden="true">→</span></a></div><aside class="hero-side"><span class="small-label">YOUR LEARNING EXPERIENCE</span><h2>One place to keep growing.</h2><p>English lessons, visual explanations, practice questions, and module reviews in a single guided course.</p><a class="text-link" href="#/curriculum">Browse the full course index →</a></aside></section><section class="stats" aria-label="Course development overview"><div class="stat"><strong>${domains.length}</strong><span>Learning domains</span><small>${objectiveCount} objectives in the local outline</small></div><div class="stat"><strong>${allTopics.length}</strong><span>Topics in the course plan</span><small>English content and quizzes</small></div><div class="stat"><strong>${sourceCount(allTopics)} <span>/ ${allTopics.length}</span></strong><span>Existing source lessons</span><small>${percent(sourceCount(allTopics), allTopics.length)}% source coverage</small></div><div class="stat"><strong>${available} <span>/ ${allTopics.length}</span></strong><span>Web lessons available</span><small>${published} published · ${Math.max(0, available - published)} awaiting publication</small></div></section><div class="section-heading"><h2>Your learning domains</h2><p>Choose a domain to explore its objectives.</p></div><section class="domain-grid" aria-label="Domains">${domains.map(domainCard).join('')}</section><section class="info-panel"><h3>Your learning progress will belong to you.</h3><p>In the planned platform, your organization’s Microsoft Entra account will keep lesson completion, quiz attempts, and domain progress in sync across devices. This preview has no signed-in learner and records no learning progress. The percentages above describe content development, not your learning. Available lessons may still be awaiting editorial review and publication.</p></section>`;
+  main.innerHTML = `<section class="hero"><div><div class="eyebrow">A structured path to AI security</div><h1>Build understanding.<br>Put it into practice.</h1><p class="lede">Explore your learning path, work through practical scenarios, and check your understanding one topic at a time.</p><a class="button" href="${firstLesson ? `#/topic/${encodeURIComponent(firstLesson.id)}` : '#/curriculum'}">${firstLesson ? 'Start learning' : 'Explore the course'} <span aria-hidden="true">→</span></a></div><aside class="hero-side"><span class="small-label">YOUR LEARNING EXPERIENCE</span><h2>One place to keep growing.</h2><p>English lessons, visual explanations, practice questions, and module reviews in a single guided course.</p><a class="text-link" href="#/curriculum">Browse the full course index →</a></aside></section>${learning.enabled ? '<section class="learning-overview" data-progress-scope="course"></section>' : ''}<section class="stats" aria-label="Course development overview"><div class="stat"><strong>${domains.length}</strong><span>Learning domains</span><small>${objectiveCount} objectives in the local outline</small></div><div class="stat"><strong>${allTopics.length}</strong><span>Topics in the course plan</span><small>English content and quizzes</small></div><div class="stat"><strong>${sourceCount(allTopics)} <span>/ ${allTopics.length}</span></strong><span>Existing source lessons</span><small>${percent(sourceCount(allTopics), allTopics.length)}% source coverage</small></div><div class="stat"><strong>${available} <span>/ ${allTopics.length}</span></strong><span>Web lessons available</span><small>${published} published · ${Math.max(0, available - published)} awaiting publication</small></div></section><div class="section-heading"><h2>Your learning domains</h2><p>Choose a domain to explore its objectives.</p></div><section class="domain-grid" aria-label="Domains">${domains.map(domainCard).join('')}</section>${learning.enabled ? '<section class="info-panel"><h3>Reading and practice, tracked separately.</h3><p>Your reading completion and quiz results are saved to your account. Course availability describes how much material has been authored; it is separate from your learning progress. Lessons can be read while they await editorial publication.</p></section>' : '<section class="info-panel"><h3>Your learning progress will belong to you.</h3><p>In the planned platform, your organization’s Microsoft Entra account will keep lesson completion, quiz attempts, and domain progress in sync across devices. This preview has no signed-in learner and records no learning progress. The percentages above describe content development, not your learning. Available lessons may still be awaiting editorial review and publication.</p></section>'}`;
 }
 
 function topicRows(topics) {
@@ -49,7 +50,7 @@ function topicRows(topics) {
 }
 
 function objectiveCard(objective, shownTopics = null) {
-  return `<section class="objective-card"><div class="objective-header"><span class="objective-id">${escapeHTML(objective.id)}</span><div><h3><a href="#/objective/${encodeURIComponent(objective.id)}">${escapeHTML(objective.title)}</a></h3><p>${objective.topics.length} topics · ${availableCount(objective.topics)} web lessons available · ${publishedCount(objective.topics)} published</p></div></div>${coverage(objective.topics)}${shownTopics ? topicRows(shownTopics) : ''}</section>`;
+  return `<section class="objective-card"><div class="objective-header"><span class="objective-id">${escapeHTML(objective.id)}</span><div><h3><a href="#/objective/${encodeURIComponent(objective.id)}">${escapeHTML(objective.title)}</a></h3><p>${objective.topics.length} topics · ${availableCount(objective.topics)} web lessons available · ${publishedCount(objective.topics)} published</p></div></div>${learning.enabled ? `<div class="learning-card-progress" data-progress-scope="objective:${escapeHTML(objective.id)}"></div>` : ''}${coverage(objective.topics)}${shownTopics ? topicRows(shownTopics) : ''}</section>`;
 }
 
 function curriculum() {
@@ -60,17 +61,18 @@ function curriculum() {
     const count = results.reduce((sum, result) => sum + result.matched.length, 0);
     document.querySelector('#curriculum-results').innerHTML = results.length ? results.map(result => objectiveCard(result.objective, result.matched)).join('') : '<div class="empty-state"><h2>No matching topics</h2><p>Try a different search term or a topic identifier such as 1.2.3.</p></div>';
     document.querySelector('#search-count').textContent = `${count} of ${allTopics.length} topics shown`;
+    bindLearningProgress();
   };
   document.querySelector('#topic-search').addEventListener('input', event => renderResults(event.target.value));
   renderResults('');
 }
 
 function domainPage(domain) {
-  main.innerHTML = `${breadcrumb([{ title: `Domain ${domain.id}` }])}<div class="eyebrow">Domain ${escapeHTML(domain.id)}</div><h1>${escapeHTML(domain.title)}</h1><p class="lede">${domain.objectives.length} objectives · ${topicsOf(domain).length} topics. Follow the objectives in order or revisit the areas you want to strengthen.</p>${domain.pilotExamWeightPercent != null ? `<p class="review-note">Pilot exam weight: <strong>${escapeHTML(domain.pilotExamWeightPercent)}%</strong> · examination emphasis, separate from the content availability below.</p>` : ''}<div class="info-panel"><h3>Content development, at a glance</h3>${coverage(topicsOf(domain))}<p class="coverage-note">Available web lessons can be read now; publication and learner completion are separate. Synchronized learner progress is not connected.</p></div><div class="section-heading"><h2>Learning objectives</h2><a class="text-link" href="#/curriculum">Full course index →</a></div><div class="objective-list">${domain.objectives.map(objective => objectiveCard(objective)).join('')}</div>`;
+  main.innerHTML = `${breadcrumb([{ title: `Domain ${domain.id}` }])}<div class="eyebrow">Domain ${escapeHTML(domain.id)}</div><h1>${escapeHTML(domain.title)}</h1><p class="lede">${domain.objectives.length} objectives · ${topicsOf(domain).length} topics. Follow the objectives in order or revisit the areas you want to strengthen.</p>${domain.pilotExamWeightPercent != null ? `<p class="review-note">Pilot exam weight: <strong>${escapeHTML(domain.pilotExamWeightPercent)}%</strong> · examination emphasis, separate from the content availability below.</p>` : ''}${learning.enabled ? `<section class="learning-overview" data-progress-scope="domain:${escapeHTML(domain.id)}"></section>` : ''}<div class="info-panel"><h3>Content development, at a glance</h3>${coverage(topicsOf(domain))}<p class="coverage-note">Available web lessons can be read now; publication and learner completion are separate.${learning.enabled ? '' : ' Synchronized learner progress is not connected.'}</p></div><div class="section-heading"><h2>Learning objectives</h2><a class="text-link" href="#/curriculum">Full course index →</a></div><div class="objective-list">${domain.objectives.map(objective => objectiveCard(objective)).join('')}</div>`;
 }
 
 function objectivePage(domain, objective) {
-  main.innerHTML = `${breadcrumb([{ title: `Domain ${domain.id}`, href: `#/domain/${encodeURIComponent(domain.id)}` }, { title: `Objective ${objective.id}` }])}<div class="eyebrow">Objective ${escapeHTML(objective.id)}</div><h1>${escapeHTML(objective.title)}</h1><p class="lede">${objective.topics.length} topics to develop your understanding, with practical knowledge checks as lessons become available.</p><section class="objective-card">${coverage(objective.topics)}${topicRows(objective.topics)}</section><div class="info-panel"><h3>Review what you have learned</h3>${objective.quizPath ? `<p>Bring this module’s concepts together with original scenario questions. Your practice score is temporary and does not update learner progress.</p><a class="button secondary module-quiz-link" href="#/quiz/${encodeURIComponent(objective.id)}">Take the module ${escapeHTML(objective.id)} review →</a>` : '<p>An objective-level quiz is planned. It has not been authored yet. Quiz completion and scores will be tracked separately from content coverage.</p>'}</div>`;
+  main.innerHTML = `${breadcrumb([{ title: `Domain ${domain.id}`, href: `#/domain/${encodeURIComponent(domain.id)}` }, { title: `Objective ${objective.id}` }])}<div class="eyebrow">Objective ${escapeHTML(objective.id)}</div><h1>${escapeHTML(objective.title)}</h1><p class="lede">${objective.topics.length} topics to develop your understanding, with practical knowledge checks as lessons become available.</p>${learning.enabled ? `<section class="learning-overview" data-progress-scope="objective:${escapeHTML(objective.id)}"></section>` : ''}<section class="objective-card">${coverage(objective.topics)}${topicRows(objective.topics)}</section><div class="info-panel"><h3>Review what you have learned</h3>${objective.quizPath ? `<p>Bring this module’s concepts together with original scenario questions. ${learning.enabled ? 'Your scores and attempts are saved separately from reading completion.' : 'Your practice score is temporary and does not update learner progress.'}</p><a class="button secondary module-quiz-link" href="#/quiz/${encodeURIComponent(objective.id)}">Take the module ${escapeHTML(objective.id)} review →</a>` : '<p>An objective-level quiz is planned. It has not been authored yet. Quiz completion and scores will be tracked separately from content coverage.</p>'}</div>`;
 }
 
 async function loadContent(path) {
@@ -84,7 +86,7 @@ async function loadContent(path) {
 }
 
 function validateQuestions(questions) {
-  if (!Array.isArray(questions) || !questions.length || questions.some(question => !question.prompt || !Array.isArray(question.options) || question.options.length < 2 || !Number.isInteger(question.correctIndex) || question.correctIndex < 0 || question.correctIndex >= question.options.length)) throw new Error('Invalid question data');
+  if (!Array.isArray(questions) || !questions.length || questions.some(question => !question.prompt || !Array.isArray(question.options) || question.options.length < 2 || (!learning.enabled && (!Number.isInteger(question.correctIndex) || question.correctIndex < 0 || question.correctIndex >= question.options.length)))) throw new Error('Invalid question data');
 }
 
 function quizMarkup(questions, attempt) {
@@ -95,6 +97,7 @@ function quizMarkup(questions, attempt) {
 
 function mountQuiz(container, questions, key) {
   validateQuestions(questions);
+  if (learning.enabled) return learning.mountQuiz(container, questions, key);
   const draw = () => {
     container.innerHTML = `<div class="eyebrow">Put your understanding into practice</div><h2>Check your understanding</h2>${quizMarkup(questions, quizAttempts.get(key))}`;
     container.querySelector('#quiz-form').addEventListener('submit', event => {
@@ -126,7 +129,7 @@ function lessonMarkup(lesson) {
   if (!Array.isArray(lesson.sections) || !lesson.sections.length || lesson.sections.some(section => !section.id || !section.title || typeof section.html !== 'string')) throw new Error('Invalid lesson sections');
   validateQuestions(lesson.quiz?.questions);
   const sections = lesson.sections.map((section, index) => ({ ...section, anchor: `lesson-section-${index}` }));
-  return `<div class="lesson-layout"><div class="lesson-body"><article class="lesson" aria-label="Lesson content"><section aria-labelledby="lesson-goal"><h2 id="lesson-goal">What you will learn</h2><ul>${(lesson.objectives || []).map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul></section>${lesson.prerequisites?.length ? `<section class="prerequisites" aria-labelledby="lesson-prerequisites"><h2 id="lesson-prerequisites">Before you begin</h2><ul>${lesson.prerequisites.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul></section>` : ''}${sections.map(section => `<section class="lesson-section" aria-labelledby="${section.anchor}"><h2 id="${section.anchor}">${escapeHTML(section.title)}</h2>${section.html}</section>`).join('')}<section class="lesson-summary" aria-labelledby="lesson-summary"><h2 id="lesson-summary">Revision summary</h2><ul>${(lesson.summary || []).map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul></section></article><section id="knowledge-check" class="quiz" aria-label="Lesson knowledge check"></section></div><aside class="lesson-side"><details class="lesson-toc" open><summary>In this lesson</summary><nav aria-label="In this lesson"><a href="#lesson-goal" data-scroll="lesson-goal">Learning objectives</a>${lesson.prerequisites?.length ? '<a href="#lesson-prerequisites" data-scroll="lesson-prerequisites">Before you begin</a>' : ''}${sections.map(section => `<a href="#${section.anchor}" data-scroll="${section.anchor}">${escapeHTML(section.title)}</a>`).join('')}<a href="#lesson-summary" data-scroll="lesson-summary">Revision summary</a><a href="#knowledge-check" data-scroll="knowledge-check">Knowledge check</a></nav></details><p>Original practice content. These are not official ISC2 exam questions.</p></aside></div>`;
+  return `<div class="lesson-layout"><div class="lesson-body"><article class="lesson" aria-label="Lesson content"><section aria-labelledby="lesson-goal"><h2 id="lesson-goal">What you will learn</h2><ul>${(lesson.objectives || []).map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul></section>${lesson.prerequisites?.length ? `<section class="prerequisites" aria-labelledby="lesson-prerequisites"><h2 id="lesson-prerequisites">Before you begin</h2><ul>${lesson.prerequisites.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul></section>` : ''}${sections.map(section => `<section class="lesson-section" aria-labelledby="${section.anchor}"><h2 id="${section.anchor}">${escapeHTML(section.title)}</h2>${section.html}</section>`).join('')}<section class="lesson-summary" aria-labelledby="lesson-summary"><h2 id="lesson-summary">Revision summary</h2><ul>${(lesson.summary || []).map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul></section></article>${learning.enabled ? `<section class="lesson-completion" id="lesson-completion" data-lesson-completion="${escapeHTML(lesson.id)}"></section><div id="resume-save-status"></div>` : ''}<section id="knowledge-check" class="quiz" aria-label="Lesson knowledge check"></section></div><aside class="lesson-side"><details class="lesson-toc" open><summary>In this lesson</summary><nav aria-label="In this lesson"><a href="#lesson-goal" data-scroll="lesson-goal">Learning objectives</a>${lesson.prerequisites?.length ? '<a href="#lesson-prerequisites" data-scroll="lesson-prerequisites">Before you begin</a>' : ''}${sections.map(section => `<a href="#${section.anchor}" data-scroll="${section.anchor}">${escapeHTML(section.title)}</a>`).join('')}<a href="#lesson-summary" data-scroll="lesson-summary">Revision summary</a><a href="#knowledge-check" data-scroll="knowledge-check">Knowledge check</a></nav></details><p>Original practice content. These are not official ISC2 exam questions.</p></aside></div>`;
 }
 
 function enhanceLesson() {
@@ -171,6 +174,10 @@ async function topicPage(domain, objective, topic, version) {
     if (String(lesson.id) !== topic.id) throw new Error('Lesson identity mismatch');
     container.innerHTML = lessonMarkup(lesson);
     enhanceLesson();
+    if (learning.enabled) {
+      learning.mountCompletion(container.querySelector('#lesson-completion'), topic, lesson.version);
+      learning.visit(topic, lesson.version);
+    }
     mountQuiz(container.querySelector('#knowledge-check'), lesson.quiz.questions, `lesson:${lesson.id}@${lesson.version}`);
   } catch {
     contentCache.delete(topic.lessonPath);
@@ -179,7 +186,7 @@ async function topicPage(domain, objective, topic, version) {
 }
 
 async function moduleQuizPage(domain, objective, version) {
-  main.innerHTML = `${breadcrumb([{ title: `Domain ${domain.id}`, href: `#/domain/${encodeURIComponent(domain.id)}` }, { title: `Objective ${objective.id}`, href: `#/objective/${encodeURIComponent(objective.id)}` }, { title: 'Module review' }])}<div class="eyebrow">Module ${escapeHTML(objective.id)} review</div><h1>Apply what you have learned</h1><p class="lede">${escapeHTML(objective.title)}</p><p class="review-note">This is an original practice assessment, not an official ISC2 exam. No pass threshold or saved learner progress is applied.</p><div id="module-quiz-content"><p class="loading" role="status">Loading the module review…</p></div><a class="text-link" href="#/objective/${encodeURIComponent(objective.id)}">← Return to module ${escapeHTML(objective.id)}</a>`;
+  main.innerHTML = `${breadcrumb([{ title: `Domain ${domain.id}`, href: `#/domain/${encodeURIComponent(domain.id)}` }, { title: `Objective ${objective.id}`, href: `#/objective/${encodeURIComponent(objective.id)}` }, { title: 'Module review' }])}<div class="eyebrow">Module ${escapeHTML(objective.id)} review</div><h1>Apply what you have learned</h1><p class="lede">${escapeHTML(objective.title)}</p><p class="review-note">This is an original practice assessment, not an official ISC2 exam. ${learning.enabled ? 'Scores and attempts are saved to your account. Reading completion is tracked separately.' : 'No saved learner progress is applied.'} No official examination pass threshold is applied.</p><div id="module-quiz-content"><p class="loading" role="status">Loading the module review…</p></div><a class="text-link" href="#/objective/${encodeURIComponent(objective.id)}">← Return to module ${escapeHTML(objective.id)}</a>`;
   const container = document.querySelector('#module-quiz-content');
   try {
     const quiz = await loadContent(objective.quizPath);
@@ -191,6 +198,21 @@ async function moduleQuizPage(domain, objective, version) {
     contentCache.delete(objective.quizPath);
     if (version === routeVersion) loadFailure(container, 'module review');
   }
+}
+
+function bindLearningProgress() {
+  if (!learning.enabled) return;
+  main.querySelectorAll('[data-progress-scope]').forEach(node => {
+    const [scope,id] = node.dataset.progressScope.split(':');
+    if (scope === 'course') learning.mountOverview(node, allTopics);
+    else if (scope === 'domain') {
+      const domain = domains.find(item => item.id === id);
+      if (domain) learning.mountSummary(node, topicsOf(domain));
+    } else if (scope === 'objective') {
+      const objective = domains.flatMap(item => item.objectives).find(item => item.id === id);
+      if (objective) learning.mountSummary(node, objective.topics);
+    }
+  });
 }
 
 function renderRoute({ focus = true } = {}) {
@@ -214,6 +236,7 @@ function renderRoute({ focus = true } = {}) {
     else main.innerHTML = `${breadcrumb([{ title: 'Page not found' }])}<div class="empty-state"><h1>Page not found</h1><p>This topic or route is not in the course index.</p><a class="button" href="#/curriculum">Return to the course index</a></div>`;
     activeDomain = domain?.id;
   }
+  bindLearningProgress();
   document.querySelectorAll('[data-nav]').forEach(link => {
     const active = link.dataset.nav === view || link.dataset.nav === `domain-${activeDomain}`;
     if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
@@ -257,6 +280,7 @@ async function initialize() {
     document.querySelector('#domain-navigation').innerHTML = domains.map((domain, index) => `<a class="domain-link" data-nav="domain-${escapeHTML(domain.id)}" href="#/domain/${encodeURIComponent(domain.id)}"><span class="domain-number">${String(index + 1).padStart(2, '0')}</span><span>${escapeHTML(shortTitles[index] || domain.title)}</span></a>`).join('');
     window.addEventListener('hashchange', () => renderRoute());
     renderRoute({ focus: false });
+    void learning.initialize(allTopics);
   } catch {
     main.innerHTML = '<div class="error" role="alert"><h1>The course index could not load.</h1><p>Serve the repository root over HTTP, then open the /prototype/ route. The content/catalog.json file must be available.</p><button class="button secondary" id="retry-catalog" type="button">Try again</button></div>';
     document.querySelector('#retry-catalog').addEventListener('click', initialize);

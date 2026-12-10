@@ -1,0 +1,249 @@
+# Persistent learner progress and storage costs
+
+Updated: **2026-12-10**. The API and progress UI are implemented and tested
+locally, and the Cosmos account, database and container are created. The new
+Azure release and its bounded retry both failed while deploying managed
+Functions. The activation blocker remains unresolved; its root cause is unknown.
+No successful live persistence check is claimed.
+The existing private course site and Entra sign-in were already confirmed by
+the owner. Authenticated save/reload and cross-device checks remain pending.
+
+## Selected hosting and resources
+
+The browser calls `/api` on the existing Azure Static Web Apps Standard site.
+Azure runs the API as managed Azure Functions with the `node:22` runtime. There
+is no separately exposed Function App endpoint or separately selected Functions
+hosting plan. The API uses the locked `@azure/functions` and `@azure/cosmos`
+dependencies in `api/package-lock.json`.
+
+| Component | Selected configuration | Status at this update |
+| --- | --- | --- |
+| Course hosting | Existing `iaisc2web-prod`, Static Web Apps Standard | Deployed; the owner confirmed course access |
+| API | Managed Azure Functions, same-origin `/api`, Node.js 22 | Local/host checks passed; both Azure deployment attempts failed |
+| Cosmos DB account | `cosmos-iaisc2web-prod`, serverless, East US 2 | Created |
+| Database | `course` | Created |
+| Container | `learnerProgress`, partition key `/learnerKey` | Created |
+| Consistency and transport | Session consistency; minimum TLS 1.2 | Selected account configuration |
+| Backup | Periodic, locally redundant, every four hours, eight-hour retention | Selected account configuration |
+
+The account disables key-based metadata writes. This restricts resource
+management using account keys; it does not turn a data-access key into a
+read-only or per-learner credential. Application authorization remains necessary.
+
+Single-tenant Entra authentication and the enterprise application's existing
+assignment requirement remain in place. The managed API receives requests
+through the Static Web Apps edge, which supplies the authenticated principal.
+The API must require an authenticated `aad` principal and derive ownership
+server-side. It must not accept a browser-supplied learner ID as authority.
+
+## Credentials and the hosting tradeoff
+
+Managed Static Web Apps Functions do not support managed identity or Key Vault
+references. The selected implementation therefore keeps a dedicated Cosmos
+account key in **backend Static Web Apps application settings only**. The key
+must never appear in browser files, the public course JSON, Git, deployment
+reports, or logs. The endpoint and database/container names are configuration;
+the account key is the secret.
+
+The user-assigned managed identity already used for Entra sign-in federation
+is separate from database access. It does not give the managed Functions API
+an identity for Cosmos DB. A future requirement for identity-based database
+access would require revisiting the backend hosting choice.
+
+The API reads `COSMOS_ENDPOINT`, `COSMOS_KEY`, `COSMOS_DATABASE`,
+`COSMOS_CONTAINER`, `COURSE_TENANT_ID`, `COURSE_SITE_ID`, and `COURSE_ORIGIN`
+from backend configuration. `COURSE_ORIGIN` must be the site's exact HTTPS
+origin; `COURSE_SITE_ID` is a stable server-owned scope. Changing the tenant
+or site scope changes the derived learner key.
+
+Keep this Cosmos account dedicated to the course. Rotate its keys by updating
+the backend setting, verifying access, and then retiring the old key. No
+credential value belongs in these instructions.
+
+## What is stored
+
+Each learner's partition key is a SHA-256 digest scoped by the tenant, site,
+`aad` provider, and Static Web Apps user ID. This is a pseudonymous identifier,
+not an Entra object ID and not anonymization. No email address is stored in
+Cosmos DB. The response includes a separate opaque `user.id` for frontend
+account-change detection and `displayName` for display; neither is accepted
+from the browser as authority to select stored records.
+
+The Static Web Apps user ID is specific to the site. Deleting a user from the
+app and adding them again can create a new ID and therefore a new learner
+partition. Do not silently merge records based on an email address. Any future
+account-migration process needs explicit ownership verification.
+
+| Record | Purpose and behavior |
+| --- | --- |
+| Lesson completion | Explicit learner action, tied to the lesson/content version; opening a page does not complete it |
+| Resume location | The most recently acknowledged visit, used to resume learning independently of completion |
+| Quiz attempt | Immutable, server-graded submission with a UUID used for idempotent retries |
+| Quiz summary | Latest and best results kept separately, with bounded recent history for display |
+| Version and timestamps | Identify which content and assessment were completed; record server-confirmed changes |
+
+The `progress` document in each learner partition contains versioned lesson
+and quiz records, a revision counter, the resume location, and the twenty most
+recent attempt summaries. Separate `attempt:<uuid>` documents retain immutable
+submission results. Previous-version completions remain identifiable as old
+versions; they do not silently count as completion of a changed lesson. Latest
+and best scores are calculated separately for each quiz version.
+
+The API grades questions against `api/content-manifest.json`, generated from
+the reviewed repository content. Production browser JSON omits answer keys and
+rationales; feedback comes from the API after submission. The manifest contains
+the assessment data required for grading without lesson HTML.
+
+Optimistic concurrency through ETags and transactional batches within the
+learner partition protects related updates. A quiz retry uses the same attempt
+UUID so a network retry cannot silently create duplicate attempts. Only a
+successful server acknowledgement may be displayed as a saved change.
+
+The interface does not use browser storage for progress, tokens, or an offline
+write queue. A failed save must remain visibly unsaved and offer a retry. The
+stored server state, rather than a local percentage, supports resuming on
+another device after login.
+
+## API contract
+
+The implementation is in `api/src/service.cjs`, with Cosmos access in
+`api/src/repository.cjs`. Every route derives the learner partition from the
+edge-authenticated principal; no route accepts another learner's partition key.
+
+| Request | JSON body or query | Successful response |
+| --- | --- | --- |
+| `GET /api/progress` | None | Full snapshot: opaque user ID/display name, course version, revision, update time, lesson records, resume location, quiz summaries and recent attempts |
+| `PUT /api/progress/lessons/{topicId}` | `{ "version": 1, "completed": true }` | Full acknowledged snapshot; `false` explicitly clears completion for that version |
+| `PUT /api/progress/resume` | `{ "topicId": "1.1.1", "version": 1 }` | Full acknowledged snapshot; does not complete the lesson |
+| `POST /api/progress/attempts` | `{ "attemptId": "<UUID>", "quizId": "lesson:1.1.1", "version": 1, "answers": [0, 1, 2, 3] }` | Stored score, timestamp, version, submitted answers, per-option feedback and resulting progress revision |
+| `GET /api/progress/attempts` | Optional `quizId`; `limit` from 1 to 50, default 20 | `{ "attempts": [...], "hasMore": true/false, "nextCursor": null }` |
+
+Quiz IDs use `lesson:<topicId>` or `module:<objectiveId>`, for example
+`module:1.2`. Answers are zero-based option indices in question order. Every
+question must be answered. The API validates the available content and version
+against its own manifest. Reusing the same attempt UUID with the same payload
+returns the original result; reusing it for different answers returns a
+conflict. The recent-history endpoint is intentionally bounded; it does not yet
+provide pagination through all retained attempts.
+
+Writes require JSON, the exact configured `Origin`, and
+`X-Course-Request: 1`; a supplied Fetch Metadata site must be `same-origin`.
+Bodies are limited to 8,192 bytes. Responses use `Cache-Control: no-store`.
+The `x-ms-client-principal` header is trusted only because this managed API is
+behind the Static Web Apps edge. The same code must not be exposed as an
+independent public server that accepts caller-supplied principal headers.
+
+Errors use `{ "error": { "code": "...", "message": "..." } }`.
+The implemented statuses distinguish invalid input (400), missing authentication
+(401), rejected request origin (403), unavailable content/route (404), stale
+content or idempotency/concurrency conflict (409), oversized bodies (413), wrong
+content type (415), and unavailable storage (503). Raw database diagnostics,
+credentials, and internal learner keys are not returned. A 503 is never
+presented as a successful save.
+
+## Database cost
+
+The following **East US 2 retail prices in USD** were verified using the Azure
+Retail Prices API on 2026-12-10. They are estimates before tax, not a quotation
+of the MCT subscription's invoice or remaining credit.
+
+| Meter | Retail price |
+| --- | ---: |
+| Azure Cosmos DB serverless request units | **$0.25 per 1 million RU** |
+| Azure Cosmos DB data stored | **$0.25 per GB per month** |
+
+For example, **1 GB stored for a month plus 1 million RU costs approximately
+$0.50 for those two meters**. The estimate excludes additional consumption,
+any separately charged backup or data transfer, and other services. It is not
+a guaranteed bill or a spending cap.
+
+An RU is a measure of database work, not one HTTP request. Reads, writes,
+queries, document size, indexing, and retries affect consumption. A page visit
+or quiz submission may cause more than one database operation. Actual request
+charges and storage should be measured before projecting a learner count into
+a monthly bill. Serverless avoids a provisioned-throughput reservation; it
+does not make operations or storage free.
+
+The existing Static Web Apps Standard base price is approximately **$9/month**,
+with 100 GB bandwidth included and then $0.20/GB at the checked retail rate.
+The managed API uses that Static Web Apps offering subject to its quotas; no
+additional standalone Functions plan was selected. Using the simple database
+example, the combined base and database estimate is **$9.50/month before tax**,
+excluding additional consumption and other charges. Remaining MCT credit and
+the actual subscription's billing treatment are unknown. No free-service or
+zero-cost guarantee is made.
+
+## Retention and recovery
+
+Records have no automatic expiry in this initial design. A bounded recent
+history returned to the interface does not mean older immutable attempts have
+been deleted. An authorized learner-data deletion process remains a separate
+future implementation; the API does not expose a general administrative delete
+operation merely to support learner progress.
+
+The selected four-hour/eight-hour periodic backup policy is not continuous
+point-in-time recovery. Locally redundant backups are not a cross-region
+disaster-recovery arrangement. Restore permissions, procedures, and a recovery
+exercise must be established before claiming a tested recovery capability.
+
+## Verification record and remaining checks
+
+The 26 API tests passed using an injected repository. The progress UI's mock-API
+suite passed, including account isolation, and eleven production-build checks
+passed. These tests cover the implemented contract and package boundaries;
+they do not prove access to the live database.
+
+The direct Cosmos integration check was blocked by the Cloud environment's
+proxy with `CONNECT 403`. No successful live persistence check was obtained.
+This describes the development environment's network path, not a confirmed
+failure of the Azure-hosted API. Deployment
+`7d7438e3-bff4-4108-9eeb-9c84ee9d0cd2` failed after 199 seconds with “Failed
+to deploy Azure Functions”; Azure records build status `Failed`. The bounded
+retry `76d99d49-120b-4d5e-9382-064f39a5489b` failed after 76.778 seconds
+with the same error. No further unchanged retries are being made. The root
+cause remains unknown. The earlier static course is the last successful
+release; the new progress API is not verified.
+
+A further local check loaded the actual packaged API using checksum-verified
+Node.js 22.24.0, Core Tools 4.17.0 and Functions runtime 4.1055.300.26527. Both
+HTTP routes indexed. Web/script host lifecycles were healthy, but storage health
+was unhealthy because `AzureWebJobsStorage` was deliberately omitted. No source,
+extension-bundle or feature-flag changes were needed for this temporary-copy
+check. It proves package loading, not live storage or managed-host activation.
+The next technical step is Azure managed-host diagnostics or evaluation of a
+separately hosted linked Consumption Functions backend as a future choice;
+none has been created. See [diagnostic evidence](AZURE_DEPLOYMENT_DIAGNOSTICS.md).
+
+Before describing synchronized progress as verified, record live evidence for:
+
+- API authorization, learner ownership, and rejection of forged ownership or
+  unauthorized requests.
+- Explicit completion, resume location, content-version handling, and correct
+  server scoring with immutable, idempotent attempts.
+- Concurrent writes, retries after ambiguous network failures, and visible
+  save failures without an invented saved state.
+- Reload and cross-device persistence, plus isolation between two learner
+  identities.
+- A production bundle without answer keys, rationales, credentials, or
+  backend-only files in browser-accessible paths.
+- Actual resource settings, deployment health, and observed database charges.
+
+These live checks remain pending; passing local and mocked checks must not be
+reported as successful Azure persistence.
+
+## Sources
+
+- [Static Web Apps managed Functions](https://learn.microsoft.com/en-us/azure/static-web-apps/apis-functions):
+  integrated `/api`, managed-identity and Key Vault limitations, and no separate
+  external managed-Functions endpoint.
+- [Static Web Apps configuration](https://learn.microsoft.com/en-us/azure/static-web-apps/configuration#platform):
+  the supported-runtime table includes `node:22`; checked live on 2026-12-10.
+- [Static Web Apps user information](https://learn.microsoft.com/en-us/azure/static-web-apps/user-information):
+  the site-specific user ID, edge-supplied principal, and user lifecycle behavior.
+- [Static Web Apps application settings](https://learn.microsoft.com/en-us/azure/static-web-apps/application-settings)
+  and [quotas](https://learn.microsoft.com/en-us/azure/static-web-apps/quotas).
+- [Cosmos DB serverless](https://learn.microsoft.com/en-us/azure/cosmos-db/serverless)
+  and [periodic backup](https://learn.microsoft.com/en-us/azure/cosmos-db/periodic-backup-restore-introduction).
+- [Azure Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices):
+  the verified serverless RU meter is `Azure Cosmos DB serverless` / `RUs` /
+  `1M RUs`, filtered to East US 2; storage uses the `Data Stored` meter.

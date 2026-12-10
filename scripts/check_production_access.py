@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check anonymous protection and the Entra redirect without using learner credentials."""
 import argparse
+import base64
 import concurrent.futures
 import http.cookiejar
 import json
@@ -46,6 +47,21 @@ def main():
 
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         checks = list(pool.map(check, paths))
+    # The edge must reject an unsigned caller even if it supplies plausible
+    # platform identity headers. The function header is not a public credential.
+    forged = base64.b64encode(json.dumps({
+        'identityProvider': 'aad', 'userId': '0' * 32,
+        'userDetails': 'synthetic-access-check', 'userRoles': ['authenticated'],
+    }).encode()).decode()
+    api_checks = []
+    for headers in [{}, {'x-ms-client-principal': forged}]:
+        request = urllib.request.Request(base + '/api/progress', headers=headers)
+        status, location, body = get(urllib.request.build_opener(NoRedirect()), request)
+        assert status in {302, 401, 403}, ('Anonymous API access', status)
+        if status == 302:
+            assert urllib.parse.urlparse(location).path == '/.auth/login/aad'
+        assert not any(marker in body for marker in [b'"lessons"', b'"quizzes"', b'"learnerKey"'])
+        api_checks.append({'forgedPrincipal': bool(headers), 'status': status, 'rejected': True})
     for provider in ['github', 'twitter']:
         status, _, _ = get(urllib.request.build_opener(NoRedirect()), base + '/.auth/login/' + provider)
         assert status == 404, (provider, status)
@@ -67,6 +83,7 @@ def main():
     else:
         raise AssertionError('Sign-in did not reach the tenant authorization endpoint')
     result = {'passed': True, 'site': base, 'protectedPaths': checks,
+              'anonymousApiChecks': api_checks,
               'otherProvidersBlocked': True, 'tenantRedirectVerified': True,
               'authenticatedCourseView': 'Requires an assigned user to sign in interactively.'}
     output = Path(__file__).resolve().parents[1] / 'test-results/production-access.json'

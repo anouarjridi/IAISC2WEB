@@ -14,8 +14,11 @@ The course is deployed to [Azure Static Web Apps](https://white-beach-07a250e0f.
 with tenant-specific Microsoft Entra sign-in. Anonymous access to the page and
 course assets redirects to login. The enterprise application requires assignment;
 `helpme@jridi.org` is the initial assigned learner. On 2026-12-10, the owner
-confirmed successful sign-in and course display. Synchronized progress and server-side scoring
-are not implemented. See [deployment instructions](deploy/README.md) and
+confirmed successful sign-in and course display. Synchronized-progress and
+server-scoring code is implemented and tested locally, including loading under
+a real Functions host. Two managed-Functions deployments failed with the same
+activation error; the root cause is unknown. The earlier static course remains
+the last successful release, and authenticated save/reload is not verified. See [deployment instructions](deploy/README.md) and
 [current status](PROJECT_STATUS.md).
 
 ## Explore the course
@@ -31,8 +34,12 @@ Open `/prototype/#/topic/1.1.1` through your development environment's supported
 preview connection to start the first lesson. Module 1.2 starts at
 `/prototype/#/topic/1.2.1`. Reviews are at `/prototype/#/quiz/1.1` and
 `/prototype/#/quiz/1.2`; the searchable index is at `/prototype/#/curriculum`.
-Practice answers are visible in the downloaded JSON. Scores stay in memory and
-clear on reload; learner progress is not synchronized or persisted.
+The local preview keeps practice answers in source JSON and scores in memory.
+The production build switches to the authenticated `/api` service, strips answer
+keys and rationales from browser JSON, and saves explicit completion, resume
+location and server-graded attempts in Cosmos DB. Only acknowledged saves count
+as saved. See [progress storage and costs](docs/PROGRESS_STORAGE.md) for the
+implementation and current verification limits.
 
 Web availability is **5/5 (100%)** for module 1.1, **9/9 (100%)** for module 1.2,
 **14/35 (40.0%)** for domain 1, and **14/197 (7.1%)** overall. Editorially published coverage remains **0/197**.
@@ -46,6 +53,7 @@ These are content-production measures, not learner completion or exam weights.
 - [Architecture and Azure recommendation](docs/ARCHITECTURE.md)
 - [Lesson structure, diagrams and figures](docs/LESSON_TEMPLATE.md)
 - [Content schema and authoring instructions](content/README.md)
+- [Progress storage, API behavior and costs](docs/PROGRESS_STORAGE.md)
 - [Delivery status and next milestones](PROJECT_STATUS.md)
 - [Structured curriculum](content/catalog.json)
 
@@ -89,6 +97,10 @@ Playwright, and Chromium:
 python3 scripts/validate_course.py
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
+npm --prefix api ci --ignore-scripts --no-audit --no-fund
+npm run test:api
+npm run test:progress
+npm run test:production
 ```
 
 The test uses `BROWSER_EXECUTABLE_PATH` when set, then `/usr/bin/chromium` if
@@ -97,16 +109,20 @@ present, otherwise Playwright's browser. If neither browser is available, run
 server and checks 246 routes, all fourteen lessons, 28 figures and 76 questions,
 mobile layout, search, scoring/retry, reload behavior, and content-load recovery.
 Results and figure screenshots go to `test-results/`; the desktop overview is
-at [docs/module-1.1-desktop.png](docs/module-1.1-desktop.png).
+at [docs/module-1.1-desktop.png](docs/module-1.1-desktop.png). The API tests use
+an injected repository and progress-UI tests use a mock service; their passing
+results do not prove live Cosmos DB persistence.
 
-## Intended implementation
+## Implementation
 
-The proposed production stack is a TypeScript web interface, Azure Static Web
-Apps with tenant-specific Entra authentication, Azure Functions, and Cosmos DB.
-The current interface uses plain HTML/CSS/JavaScript and structured JSON lessons
-with HTML sections. Content stays separate from rendering so future lessons can
-be added without redesigning the site. Backend framework and storage plan choices
-remain open; see the architecture proposal.
+The interface uses plain HTML/CSS/JavaScript with structured JSON lessons and
+HTML sections. The backend uses CommonJS JavaScript on Node.js 22, packaged as
+managed Azure Functions within the existing Static Web Apps Standard site.
+Cosmos DB serverless stores versioned progress and immutable quiz attempts.
+No TypeScript migration or separate Functions hosting plan is implemented.
+Content remains separate from rendering so future lessons can be added without
+redesigning the site. See [the architecture](docs/ARCHITECTURE.md) and
+[storage design and verification limits](docs/PROGRESS_STORAGE.md).
 
 The initial course baseline was pushed to GitHub as commit `01ec0f4`; the
 expanded course and production implementation were pushed as `aceb1b3` on `main`.

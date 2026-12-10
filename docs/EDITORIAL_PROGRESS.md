@@ -5,7 +5,7 @@ Generated from `content/catalog.json`; regenerate with `python3 scripts/report_p
 These percentages measure course production, not learner completion or official exam weights.
 Available web lessons have complete local content and assets. Review status means they still await editorial publication.
 Published columns record editorial release, not Azure hosting. Production course: https://white-beach-07a250e0f.3.azurestaticapps.net/prototype/
-Topic quiz coverage counts topics with authored knowledge checks, not the number of questions. Scores remain temporary in this course preview.
+Topic quiz coverage counts topics with authored knowledge checks, not the number of questions. Local-preview scores are temporary; the production implementation uses server-graded, saved attempts. See [storage and verification status](PROGRESS_STORAGE.md).
 
 | Domain / objective | Topics | Source available | Web available | Web published | Quiz available | Quiz published |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -82,5 +82,5 @@ Topic quiz coverage counts topics with authored knowledge checks, not the number
 - Module 1.1: 8 original questions; local practice, awaiting publication.
 - Module 1.2: 12 original questions; local practice, awaiting publication.
 
-Learner progress will be calculated separately on the server for each assigned course version.
+Learner percentages use acknowledged, versioned lesson-completion records and remain separate from this editorial report.
 Planned subjects remain clearly marked as planned and cannot count as completed learning.

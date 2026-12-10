@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-10. Scope: modules 1.1–1.2, verified pilot-outline mapping, and private Azure deployment work.
+Updated: 2026-12-10. Scope: modules 1.1–1.2, private Azure course, and persistent-progress implementation.
 
 The delivery ledger below is current. Dated logs later in this file preserve
 the state at each earlier milestone; their former limitations may since have
@@ -23,17 +23,17 @@ been resolved.
 | Inventory source curriculum | Done | 6 domains, 41 objectives, 197 topics; 13 lesson sources |
 | English index and structured catalog | Done | `content/catalog.json`, `docs/COURSE_INDEX.md` |
 | Editorial percentages | Done | Generated `docs/EDITORIAL_PROGRESS.md`; update after content changes |
-| Azure architecture and identity model | Implementation underway | Static Web Apps Standard production bundle with tenant-specific authentication; see `deploy/README.md` |
+| Azure architecture and identity model | Implemented | Static Web Apps Standard, tenant-specific Entra, managed Node.js 22 Functions and Cosmos DB serverless; see `docs/PROGRESS_STORAGE.md` |
 | Navigable course design | Tested | 246 hierarchy/review routes, fourteen lessons, 28 figures, 76 questions and quiz isolation passed; no browser errors |
 | Official syllabus alignment | Pilot outline mapped | All 6 domains, 41 objectives and 197 bullets match the outline effective 2026-10-26; see `docs/OFFICIAL_ALIGNMENT.md` |
 | Entra sign-in and role enforcement | Owner sign-in confirmed | Owner confirmed course display after login on 2026-12-10; assignment required and anonymous protection verified; unassigned/external-user tests remain unperformed |
-| Persistent learner progression | Not started | Server-owned identity; database, versioning and cross-device tests |
-| Production quiz scoring | Not started | Server-side question keys, attempts, score and feedback |
+| Persistent learner progression | Code tested; deployment blocked | Cosmos resources created; explicit completion, resume and versioned records implemented; authenticated save/reload pending |
+| Production quiz scoring | Code tested; deployment blocked | Server manifest, immutable idempotent attempts, latest/best scores; production browser JSON omits answer material |
 | Convert module 1.1 | Available for review | Five complete lessons, ten editable SVG figures, 20 lesson questions and eight module review questions |
 | Convert module 1.2 | Available for review | Nine lessons, eighteen SVG figures, 36 lesson questions and twelve review questions; 1.2.9 is newly authored |
 | Editorial publication | Pending | All fourteen lessons and quizzes have status `review`; source and technical checks do not replace editorial review |
 | Azure deployment | Deployed | `iaisc2web-prod` Standard in East US 2; fourteen lessons uploaded; anonymous-access and identity-redirect checks passed |
-| GitHub release | Pushed | Course and production implementation `aceb1b3` is on `origin/main` |
+| GitHub course release | Pushed | Course and production implementation are on `origin/main`; use Git metadata for the current documentation revision |
 
 ## Content baseline
 
@@ -51,13 +51,13 @@ source-availability count remains thirteen.
 Editorially published web lessons and topic knowledge checks remain
 **0/197 (0%)**. All fourteen available lessons and their quizzes await editorial
 publication. This status is separate from Azure deployment. See the generated
-report for every domain and objective. No learner completion is stored yet.
+report for every domain and objective. Live learner-save verification remains pending.
 
-## Proposed progress contract
+## Progress contract
 
 - Reading: explicitly completed required lessons / required lessons in the
   assigned release, shown for each objective, domain, and overall course.
-- Assessments: latest score, best score, and pass status tracked separately.
+- Assessments: latest score, best score, and attempt history tracked separately; no pass threshold is adopted.
 - Mastery: a separate indicator combining reading and passed quizzes only
   after the course owner agrees on that rule.
 - Unpublished topics stay visible as planned. Display coverage of the full
@@ -67,17 +67,62 @@ report for every domain and objective. No learner completion is stored yet.
 
 Each available lesson has four practice questions. Module 1.1 has eight review
 questions and module 1.2 has twelve, with explanations for every option and retries.
-Scores are temporary and clear on reload. No pass threshold or mastery policy
-has been adopted; future rules must remain distinct from ISC2 examination rules.
+Local-preview scores are temporary. The production implementation grades and
+stores attempts through the API, with versioned latest/best summaries. No pass
+threshold or mastery policy has been adopted; future rules must remain distinct
+from ISC2 examination rules.
 
 ## Next milestone
 
-Verify rejection of an unassigned user and an external-tenant identity. The
-owner has confirmed successful login and course display with the assigned account.
-Add saved learner progress and verify resume from another browser/device, using
-two learner accounts for isolation and one administrator. Continue editorial review
+Obtain Azure managed-host diagnostics for the two failed activation attempts,
+or evaluate separately hosted linked Consumption Functions as a future hosting
+choice; no such resource has been created. Then complete a successful release
+and verify authenticated save, reload, and resume from another browser/device. The owner previously confirmed sign-in and
+course display; that does not verify the new persistence feature. Then check
+two-learner data isolation and rejection of unassigned/external-tenant users. Continue editorial review
 of modules 1.1–1.2 and content authoring from module 1.3. Pilot-outline mapping
 is complete; instructional review and future operational-outline tracking remain.
+
+## Persistent progress implementation — 2026-12-10
+
+- Created `cosmos-iaisc2web-prod` in East US 2 with serverless capacity,
+  database `course`, and container `learnerProgress` partitioned by
+  `/learnerKey`. The API uses the existing Static Web Apps Standard managed
+  Functions integration with Node.js 22; no standalone Functions plan was added.
+- The backend Cosmos key is held only in Static Web Apps application settings.
+  Existing Entra sign-in still uses managed-identity federation without a client
+  secret. No database credential is included in source or browser bundles.
+- Added explicit versioned lesson completion, resume location, server-graded
+  immutable quiz attempts, UUID retry protection, latest/best summaries, and
+  acknowledged-save UI states. Production JSON omits answer keys and rationales.
+  The local preview remains memory-only; no browser storage was introduced.
+- All **26 API tests** passed using an injected repository. The progress UI's
+  mock-service checks passed, including account isolation. All **11 production
+  build checks** passed. These checks do not prove live database persistence.
+- Progress deployment `7d7438e3-bff4-4108-9eeb-9c84ee9d0cd2` failed after
+  199 seconds with “Failed to deploy Azure Functions”; Azure
+  resource-manager build status is `Failed`. The bounded retry
+  `76d99d49-120b-4d5e-9382-064f39a5489b` also failed after 76.778 seconds
+  with the same error. The root cause is unknown; no further unchanged retries
+  are being made.
+  The earlier static course remains deployed; this failure does not establish
+  a working progress API or successful live saves.
+- A checksum-verified Node.js 22.24.0 / Core Tools 4.17.0 local host run
+  loaded the packaged API from a temporary copy and indexed both HTTP routes.
+  Web/script host lifecycles were healthy; storage health was unhealthy because
+  `AzureWebJobsStorage` was deliberately omitted. This verifies package loading,
+  not live Cosmos or Azure managed-host activation. Azure activation remains
+  blocked after both attempts. See `docs/AZURE_DEPLOYMENT_DIAGNOSTICS.md`.
+- The direct Cosmos integration check was blocked by the Cloud proxy with
+  `CONNECT 403`. No successful live persistence check was obtained. This is a
+  limitation of the development environment's path to Cosmos, not evidence that
+  the Azure-hosted API cannot connect. Authenticated real-user save/reload and
+  cross-device verification remain pending.
+- Verified East US 2 retail prices: **USD 0.25 per million RU** and **USD 0.25
+  per GB-month**. One GB plus one million RU is approximately **USD 0.50/month
+  before tax**, excluding additional charges. The existing Static Web Apps
+  Standard base is approximately USD 9/month. Remaining MCT credit is unknown;
+  see `docs/PROGRESS_STORAGE.md` for assumptions, retention and backup limits.
 
 ## Module 1.2 and production work — 2026-12-10
 

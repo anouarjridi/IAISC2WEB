@@ -7,24 +7,34 @@ remain in editorial review despite being available on the production host.
 
 The production artifact serves the course at `/prototype/` and its data at
 `/content/`. Azure Static Web Apps authenticates requests before serving those
-files. This deployment does not yet save lesson completion or practice scores.
-Answer keys remain in the authenticated course JSON because these are practice
-quizzes, not a protected examination service.
+files. The new progress release packages a managed Node.js 22 API for Cosmos
+DB persistence and server grading. Both managed-Functions deployment attempts
+failed with the same activation error. The root cause is unknown; the earlier
+static course remains the last successful release, and authenticated
+save/reload has not yet been verified. Production browser JSON omits answer
+keys and rationales; feedback is returned by the API after submission.
 
 ## Build and validate
 
 From the repository root, using the intended Microsoft Entra tenant UUID:
 
 ```sh
+npm --prefix api ci --ignore-scripts --no-audit --no-fund
+npm run test:api
+npm run test:progress
 python3 scripts/check_production_build.py
 python3 scripts/build_production.py --tenant-id YOUR_TENANT_UUID
+python3 scripts/build_api.py
 ```
 
-The generated `dist/` contains only the three course-interface files, the
-catalog, referenced lessons/quizzes/figures, the Azure configuration, and small
-build metadata. It excludes repository history, scripts, documentation, package
-caches, source-book files, and unrelated content. The original preview is not
-modified. Do not deploy the repository root.
+The generated `dist/` contains the course interface, catalog, sanitized
+lessons/quizzes, figures, Azure configuration, and small build metadata. It
+excludes repository history, scripts, documentation, backend files, package
+caches, and source-book files. Its `course-runtime` mode is `azure`.
+`api-dist/` separately contains the managed Functions handlers, locked runtime
+dependencies, and server grading manifest; it is not part of the static
+content directory. The source preview remains unchanged. Deploy both generated
+artifacts through the deployment helper, never the repository root.
 
 `--output` accepts a dedicated directory under this repository, excluding source
 and metadata directories. Rebuilding replaces only an empty directory or a
@@ -41,6 +51,10 @@ Modified or unrecognized files cause the build to stop rather than erase them.
 - Application setting `AZURE_CLIENT_ID`: the Entra application's client ID.
 - Application setting `OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID`: the managed
   identity's client ID, not the application client ID or identity object ID.
+- Backend settings `COSMOS_ENDPOINT`, `COSMOS_KEY`, `COSMOS_DATABASE`,
+  `COSMOS_CONTAINER`, `COURSE_TENANT_ID`, `COURSE_SITE_ID`, and `COURSE_ORIGIN`;
+  see [the API configuration](../api/README.md). The Cosmos key belongs only in
+  backend application settings, never in the frontend or deployment metadata.
 - Entra assignment/role policies matching the authorized organization learners.
   The tenant-specific issuer alone does not distinguish member from guest users.
 
@@ -52,7 +66,9 @@ The root route redirects authenticated readers to `/prototype/`.
 Use the deployment token only through the supported deployment tool's private
 environment input. Never add it, an Azure token, or an application secret to
 this repository or the artifact. The managed-identity configuration above does
-not require an application client secret.
+not require an Entra application client secret. The managed Functions backend
+has no managed-identity/Key Vault-reference support, so its Cosmos credential
+is a separate account key held only in backend settings.
 
 ## Current resources and subsequent releases
 
@@ -65,9 +81,14 @@ West Europe metadata location does not change the app's hosting region.
 
 The verified public retail base price is **USD 9/month**, excluding taxes and
 usage beyond the included 100 GB bandwidth (USD 0.20/GB). This is a retail
-estimate, not verification of the account's remaining MCT credit. No Front Door
-add-on, Functions app, or database was provisioned for this release. The Static
-Web App incurs charges while the Standard resource exists.
+estimate, not verification of the account's remaining MCT credit. The new
+progress release uses managed Functions inside the existing Static Web Apps
+plan and Cosmos account `cosmos-iaisc2web-prod` (serverless, East US 2), database
+`course`, container `learnerProgress`, partition `/learnerKey`. No separate
+Functions hosting plan or Front Door add-on was selected. Cosmos retail rates
+are USD 0.25 per million RU plus USD 0.25 per GB-month; see [cost assumptions and
+retention](../docs/PROGRESS_STORAGE.md). The Static Web App incurs charges while
+the Standard resource exists.
 
 The Entra application uses `AzureADMyOrg`. Its enterprise application requires
 assignment, and the initial assigned account was verified as a tenant `Member`.
@@ -83,8 +104,11 @@ After content edits, validate and build before uploading:
 ```sh
 python3 scripts/report_progress.py
 npm test
+npm run test:api
+npm run test:progress
 python3 scripts/check_production_build.py
 python3 scripts/build_production.py --tenant-id 951ccdc4-80f8-4326-886e-678171aa9cf6
+python3 scripts/build_api.py
 python3 scripts/deploy_azure.py \
   --subscription-id 5f3e6f83-9c48-4f06-bf21-f3f1d18a1908 \
   --resource-group rg-iaisc2web-prod --site-name iaisc2web-prod \
@@ -103,12 +127,36 @@ neither written to a file nor printed. Azure CLI authentication is required;
 `--az` can select an existing CLI or the Cloud wrapper. No GitHub workflow is
 configured yet; committing files does not automatically deploy them.
 
-Release verification passed for all 246 course routes, all 76 questions, seven
-offline artifact checks, and live anonymous protection of page/JSON/SVG paths.
+The course release passed all 246 course routes, all 76 questions, and live
+anonymous protection of page/JSON/SVG paths. The new persistence implementation
+passed 26 API tests using an injected repository, the mock progress-UI suite
+including account isolation, and eleven production-build checks.
 The sign-in redirect targets the intended tenant and application, including the
 platform's initial nonce-cookie redirect. The owner confirmed successful interactive sign-in and course display on
 2026-12-10. Negative tests with unassigned/external identities remain unperformed;
 they are not established by the anonymous redirect test.
+
+Progress deployment `7d7438e3-bff4-4108-9eeb-9c84ee9d0cd2` failed after
+199 seconds with “Failed to deploy Azure Functions”; Azure build status is
+`Failed`. The bounded retry `76d99d49-120b-4d5e-9382-064f39a5489b` failed
+after 76.778 seconds with the same error. No further unchanged retries are
+being made. The root cause is unknown; the earlier static course remains the
+last successful release.
+A direct live Cosmos integration check was blocked by the Cloud proxy with
+`CONNECT 403`; it did not establish persistence success or failure from Azure.
+Authenticated real-user completion/quiz save, reload, and cross-device checks
+remain pending. Record the deployment outcome and these checks before claiming
+verified cloud progress.
+
+Further runtime diagnosis loaded a temporary copy of the API using official,
+checksum-verified Node.js 22.24.0 and Core Tools 4.17.0 (Functions runtime
+4.1055.300.26527). Both HTTP routes indexed, and web/script lifecycles were
+healthy. Storage health was unhealthy because `AzureWebJobsStorage` was omitted;
+this is not a Cosmos test or an Azure activation result. Obtain managed-host
+diagnostics or evaluate separately hosted linked Consumption Functions as a
+future choice; no such resource has been created. See
+[the diagnostic record](../docs/AZURE_DEPLOYMENT_DIAGNOSTICS.md)
+for the failure evidence and unresolved limits.
 
 ## Release checks
 

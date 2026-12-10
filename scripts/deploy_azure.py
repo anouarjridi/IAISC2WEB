@@ -16,7 +16,8 @@ import subprocess
 import tempfile
 import urllib.request
 
-from build_production import ROOT, check_owned_output, tenant_uuid
+from build_production import ROOT, tenant_uuid, validate_public_bundle
+from build_api import validate_api_bundle
 
 CLIENT_BUILD = 'a58ffd5ddfced557500b295844f2490acc313951'
 CLIENT_SHA256 = '0a3c8166b05fa427ed57386d9ba3d82d4f3f3e4f66fabc26c1f934fa705458fa'
@@ -61,7 +62,9 @@ def main():
     tenant = tenant_uuid(args.tenant_id)
     subscription = tenant_uuid(args.subscription_id)
     output = ROOT / 'dist'
-    check_owned_output(output)
+    validate_public_bundle(output)
+    api_output = ROOT / 'api-dist'
+    validate_api_bundle(api_output)
     config = json.loads((output / 'staticwebapp.config.json').read_text())
     expected_issuer = f'https://login.microsoftonline.com/{tenant}/v2.0'
     registration = config['auth']['identityProviders']['azureActiveDirectory']['registration']
@@ -77,9 +80,21 @@ def main():
     if site['sku']['name'] != 'Standard':
         raise ValueError('Tenant-specific authentication requires a Standard Static Web App.')
     settings = az_json(args.az, ['staticwebapp', 'appsettings', 'list', *scope]).get('properties', {})
-    for key in ['AZURE_CLIENT_ID', 'OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID']:
+    for key in ['AZURE_CLIENT_ID', 'OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID',
+                'COSMOS_ENDPOINT', 'COSMOS_KEY', 'COSMOS_DATABASE', 'COSMOS_CONTAINER',
+                'COURSE_TENANT_ID', 'COURSE_SITE_ID', 'COURSE_ORIGIN']:
         if not settings.get(key):
             raise ValueError(f'Missing required Azure application setting: {key}')
+    if settings['COURSE_TENANT_ID'] != tenant:
+        raise ValueError('The progress API has a different identity tenant.')
+    if settings['COURSE_SITE_ID'].lower() != site['id'].lower():
+        raise ValueError('The progress API is configured for a different Static Web App resource.')
+    if settings['COURSE_ORIGIN'] != f"https://{site['defaultHostname']}":
+        raise ValueError('The progress API origin does not match the deployed site.')
+    secret_bytes = settings['COSMOS_KEY'].encode()
+    for path in output.rglob('*'):
+        if path.is_file() and secret_bytes in path.read_bytes():
+            raise ValueError('A Cosmos credential was found in the frontend artifact; refusing deployment.')
     client = deployment_client(Path(args.client_cache))
     secrets = az_json(args.az, ['staticwebapp', 'secrets', 'list', *scope])
     token = secrets['properties']['apiKey']
@@ -87,7 +102,8 @@ def main():
     env.update({
         'DEPLOYMENT_ACTION': 'upload', 'DEPLOYMENT_PROVIDER': 'SwaCli',
         'REPOSITORY_BASE': str(ROOT), 'APP_LOCATION': str(output),
-        'CONFIG_FILE_LOCATION': str(output), 'API_LOCATION': '',
+        'CONFIG_FILE_LOCATION': str(output), 'API_LOCATION': str(api_output),
+        'FUNCTION_LANGUAGE': 'node', 'FUNCTION_LANGUAGE_VERSION': '22',
         'SKIP_APP_BUILD': 'true', 'SKIP_API_BUILD': 'true',
         'DEPLOYMENT_TOKEN': token, 'VERBOSE': 'false',
         'SWA_RUNTIME_CONFIG_LOCATION': str(output),
@@ -97,7 +113,7 @@ def main():
         'DOTNET_CLI_TELEMETRY_OPTOUT': '1',
     })
     env.pop('DEPLOYMENT_ENVIRONMENT', None)
-    print(f"Uploading protected course to https://{site['defaultHostname']}", flush=True)
+    print(f"Uploading protected course and progress API to https://{site['defaultHostname']}", flush=True)
     with tempfile.TemporaryDirectory(prefix='iaisc2-upload-') as working:
         process = subprocess.Popen([str(client)], cwd=working, env=env, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT, text=True)

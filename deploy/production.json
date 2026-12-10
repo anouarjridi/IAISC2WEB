@@ -21,5 +21,62 @@
   "deploymentId": "4543c29a-cab1-493e-9f70-9a2d6cbbfe02",
   "courseUrl": "https://white-beach-07a250e0f.3.azurestaticapps.net/prototype/",
   "liveAnonymousAccessChecks": "passed",
-  "interactiveSignInCheck": "Confirmed by helpme@jridi.org on 2026-12-10: signed in and course displayed."
+  "interactiveSignInCheck": "Confirmed by helpme@jridi.org on 2026-12-10: signed in and course displayed.",
+  "progressApi": {
+    "hosting": "Static Web Apps managed Azure Functions",
+    "runtime": "node:22",
+    "deploymentStatus": "failed",
+    "deploymentId": "76d99d49-120b-4d5e-9382-064f39a5489b",
+    "courseVersion": "2026-12-10.1",
+    "authentication": "SWA edge authenticated Entra principal",
+    "credentials": "Cosmos account key stored only in backend SWA application settings",
+    "authenticatedPersistenceCheck": "not performed: managed API deployment failed",
+    "deploymentFailure": "Both uploads failed during Azure Functions activation. Local Functions host starts successfully; Azure activation root cause remains unknown.",
+    "deploymentAttempts": [
+      {
+        "id": "7d7438e3-bff4-4108-9eeb-9c84ee9d0cd2",
+        "status": "Failed",
+        "pollingSeconds": 199.21
+      },
+      {
+        "id": "76d99d49-120b-4d5e-9382-064f39a5489b",
+        "status": "Failed",
+        "pollingSeconds": 76.78
+      }
+    ],
+    "validation": {
+      "apiUnitTests": 26,
+      "productionBuildChecks": 11,
+      "progressUi": "passed against mock API",
+      "localFunctionsHost": "Running; 2 HTTP routes indexed, Node22.24.0, CoreTools4.17.0, Functions4.1055.300.26527",
+      "liveCosmos": "blocked by Cloud proxy CONNECT403",
+      "liveSwaAnonymousProtection": "passed, including forged principal rejection; does not prove API activation"
+    }
+  },
+  "cosmos": {
+    "accountName": "cosmos-iaisc2web-prod",
+    "endpoint": "https://cosmos-iaisc2web-prod.documents.azure.com:443/",
+    "region": "eastus2",
+    "capacityMode": "serverless",
+    "database": "course",
+    "container": "learnerProgress",
+    "partitionKey": "/learnerKey",
+    "consistency": "Session",
+    "minimumTlsVersion": "Tls12",
+    "status": "Succeeded",
+    "backup": {
+      "type": "Periodic",
+      "intervalMinutes": 240,
+      "retentionHours": 8,
+      "redundancy": "Local"
+    },
+    "directCloudIntegrationCheck": "blocked: outbound proxy returned CONNECT 403; not passed",
+    "pricing": {
+      "checkedAt": "2026-12-10",
+      "currency": "USD",
+      "perMillionRU": 0.25,
+      "perGbMonth": 0.25,
+      "basis": "Azure Retail Prices API, East US 2; excludes tax and additional charges; MCT credit coverage unverified"
+    }
+  }
 }
