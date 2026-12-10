@@ -23,9 +23,9 @@ function getService() {
 
 const handler = createHandler(getService);
 
-// The anonymous Function auth level is safe only behind the SWA platform's
-// authenticated /api/* route and private managed-Functions integration. There is
-// no independent publicly callable Function endpoint in this deployment.
+// Anonymous trigger auth is safe only behind SWA's authenticated /api/* routes.
+// A separately linked Function App must additionally enforce Easy Auth v2 with
+// its exclusive Azure Static Web Apps provider before this code is deployed.
 app.http('learnerProgress', {route: 'progress', methods: ['GET'], authLevel: 'anonymous', handler});
 app.http('learnerProgressOperations', {route: 'progress/{*path}', methods: ['GET', 'PUT', 'POST'], authLevel: 'anonymous', handler});
 

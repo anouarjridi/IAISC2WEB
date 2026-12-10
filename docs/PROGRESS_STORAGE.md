@@ -1,25 +1,25 @@
 # Persistent learner progress and storage costs
 
-Updated: **2026-12-10**. The API and progress UI are implemented and tested
-locally, and the Cosmos account, database and container are created. The new
-Azure release and its bounded retry both failed while deploying managed
-Functions. The activation blocker remains unresolved; its root cause is unknown.
-No successful live persistence check is claimed.
-The existing private course site and Entra sign-in were already confirmed by
-the owner. Authenticated save/reload and cross-device checks remain pending.
+Updated: **2026-12-10**. The Cosmos resources and a linked Flex Consumption
+Function App are created. The corrected API ZIP deployed, both HTTP routes
+indexed, and three direct-host rejection probes returned 401. The linked
+frontend release succeeded. On 2026-12-10, the owner confirmed lesson 1.1.1
+completion and its quiz score remained saved after reload. Real cross-device
+and second-learner isolation checks remain unperformed.
 
 ## Selected hosting and resources
 
-The browser calls `/api` on the existing Azure Static Web Apps Standard site.
-Azure runs the API as managed Azure Functions with the `node:22` runtime. There
-is no separately exposed Function App endpoint or separately selected Functions
-hosting plan. The API uses the locked `@azure/functions` and `@azure/cosmos`
-dependencies in `api/package-lock.json`.
+The browser calls `/api` on the existing Static Web Apps Standard site, which
+proxies requests to `func-iaisc2web-prod` in East US 2. The separate Function App
+uses Node.js 22, 512 MB, at most forty instances, and no always-ready instances.
+Easy Auth v2 protects its direct endpoint. The prior managed-Functions failures
+are historical; see [the migration record](AZURE_FUNCTIONS_MIGRATION.md).
+The API uses locked dependencies in `api/package-lock.json`.
 
 | Component | Selected configuration | Status at this update |
 | --- | --- | --- |
 | Course hosting | Existing `iaisc2web-prod`, Static Web Apps Standard | Deployed; the owner confirmed course access |
-| API | Managed Azure Functions, same-origin `/api`, Node.js 22 | Local/host checks passed; both Azure deployment attempts failed |
+| API | Linked Flex Consumption Functions, same-origin `/api`, Node.js 22 | Corrected ZIP deployed; two routes indexed; direct-host rejection passed |
 | Cosmos DB account | `cosmos-iaisc2web-prod`, serverless, East US 2 | Created |
 | Database | `course` | Created |
 | Container | `learnerProgress`, partition key `/learnerKey` | Created |
@@ -30,25 +30,26 @@ The account disables key-based metadata writes. This restricts resource
 management using account keys; it does not turn a data-access key into a
 read-only or per-learner credential. Application authorization remains necessary.
 
-Single-tenant Entra authentication and the enterprise application's existing
-assignment requirement remain in place. The managed API receives requests
-through the Static Web Apps edge, which supplies the authenticated principal.
-The API must require an authenticated `aad` principal and derive ownership
-server-side. It must not accept a browser-supplied learner ID as authority.
+Single-tenant Entra authentication and the application's assignment requirement
+remain unchanged. The linked API requires Easy Auth v2's exclusive
+AzureStaticWebApps provider bound to the course hostname, HTTPS, Return401 and
+no excluded paths. The API validates the authenticated `aad` principal and
+derives ownership server-side; caller-supplied learner IDs are not authoritative.
 
 ## Credentials and the hosting tradeoff
 
-Managed Static Web Apps Functions do not support managed identity or Key Vault
-references. The selected implementation therefore keeps a dedicated Cosmos
-account key in **backend Static Web Apps application settings only**. The key
-must never appear in browser files, the public course JSON, Git, deployment
-reports, or logs. The endpoint and database/container names are configuration;
-the account key is the secret.
+The current API retains Cosmos account-key access. The seven Cosmos/COURSE
+settings were transferred in memory to the Function App and matched on readback;
+no secret values were printed or written to files. After verifying the match,
+the legacy Cosmos/COURSE settings were removed from Static Web Apps; its two
+Entra federation settings remain. The Cosmos key is now configured only in the
+Function App backend, never browser content, Git, reports or logs. The endpoint and
+database/container names are configuration; the account key is the secret.
 
-The user-assigned managed identity already used for Entra sign-in federation
-is separate from database access. It does not give the managed Functions API
-an identity for Cosmos DB. A future requirement for identity-based database
-access would require revisiting the backend hosting choice.
+The former managed hosting lacked backend managed identity. The linked Function
+App supports it, but a Cosmos RBAC/managed-identity migration is a separate,
+unimplemented change. The existing identity used for Entra sign-in federation
+continues its original role.
 
 The API reads `COSMOS_ENDPOINT`, `COSMOS_KEY`, `COSMOS_DATABASE`,
 `COSMOS_CONTAINER`, `COURSE_TENANT_ID`, `COURSE_SITE_ID`, and `COURSE_ORIGIN`
@@ -129,9 +130,9 @@ provide pagination through all retained attempts.
 Writes require JSON, the exact configured `Origin`, and
 `X-Course-Request: 1`; a supplied Fetch Metadata site must be `same-origin`.
 Bodies are limited to 8,192 bytes. Responses use `Cache-Control: no-store`.
-The `x-ms-client-principal` header is trusted only because this managed API is
-behind the Static Web Apps edge. The same code must not be exposed as an
-independent public server that accepts caller-supplied principal headers.
+The principal header is trusted only through the verified Static Web Apps link
+and backend Easy Auth boundary. The same handlers must not run as an
+unprotected public server accepting caller-supplied principal headers.
 
 Errors use `{ "error": { "code": "...", "message": "..." } }`.
 The implemented statuses distinguish invalid input (400), missing authentication
@@ -166,10 +167,11 @@ does not make operations or storage free.
 
 The existing Static Web Apps Standard base price is approximately **$9/month**,
 with 100 GB bandwidth included and then $0.20/GB at the checked retail rate.
-The managed API uses that Static Web Apps offering subject to its quotas; no
-additional standalone Functions plan was selected. Using the simple database
-example, the combined base and database estimate is **$9.50/month before tax**,
-excluding additional consumption and other charges. Remaining MCT credit and
+The API now uses a separately metered Flex Consumption plan, plus Functions
+storage and telemetry. Using the simple database example, the Static Web Apps
+base plus database subtotal is **$9.50/month before tax**; that subtotal excludes
+Flex compute/executions, storage, logs and other charges. See the migration cost
+table for those rates and the limits of shared grants and ingestion caps. Remaining MCT credit and
 the actual subscription's billing treatment are unknown. No free-service or
 zero-cost guarantee is made.
 
@@ -189,7 +191,7 @@ exercise must be established before claiming a tested recovery capability.
 ## Verification record and remaining checks
 
 The 26 API tests passed using an injected repository. The progress UI's mock-API
-suite passed, including account isolation, and eleven production-build checks
+suite passed, including account isolation, and 25 production-build checks
 passed. These tests cover the implemented contract and package boundaries;
 they do not prove access to the live database.
 
@@ -201,8 +203,9 @@ failure of the Azure-hosted API. Deployment
 to deploy Azure Functions”; Azure records build status `Failed`. The bounded
 retry `76d99d49-120b-4d5e-9382-064f39a5489b` failed after 76.778 seconds
 with the same error. No further unchanged retries are being made. The root
-cause remains unknown. The earlier static course is the last successful
-release; the new progress API is not verified.
+cause remains unproven. At that stage, the static course remained the last
+successful release. The subsequent linked deployment below supersedes that
+blocked deployment state.
 
 A further local check loaded the actual packaged API using checksum-verified
 Node.js 22.24.0, Core Tools 4.17.0 and Functions runtime 4.1055.300.26527. Both
@@ -210,26 +213,26 @@ HTTP routes indexed. Web/script host lifecycles were healthy, but storage health
 was unhealthy because `AzureWebJobsStorage` was deliberately omitted. No source,
 extension-bundle or feature-flag changes were needed for this temporary-copy
 check. It proves package loading, not live storage or managed-host activation.
-The next technical step is Azure managed-host diagnostics or evaluation of a
-separately hosted linked Consumption Functions backend as a future choice;
-none has been created. See [diagnostic evidence](AZURE_DEPLOYMENT_DIAGNOSTICS.md).
+The subsequent linked Flex migration deployed a corrected ZIP with explicit
+0755/0644 directory/file permissions. Two API routes indexed and direct-host
+rejection passed. The permission defect explains the first linked ZIP host
+validation error; it does not prove the cause of the earlier managed failures.
+See [migration evidence](AZURE_FUNCTIONS_MIGRATION.md) for current deployment
+state and owner-confirmed authenticated-save evidence.
 
-Before describing synchronized progress as verified, record live evidence for:
+The linked frontend also deployed successfully. Link/auth readback and direct
+anonymous/forged-principal rejection passed; the build checks validate omission
+of server answer material from browser assets. These are separate from live
+learner-data behavior.
 
-- API authorization, learner ownership, and rejection of forged ownership or
-  unauthorized requests.
-- Explicit completion, resume location, content-version handling, and correct
-  server scoring with immutable, idempotent attempts.
-- Concurrent writes, retries after ambiguous network failures, and visible
-  save failures without an invented saved state.
-- Reload and cross-device persistence, plus isolation between two learner
-  identities.
-- A production bundle without answer keys, rationales, credentials, or
-  backend-only files in browser-accessible paths.
-- Actual resource settings, deployment health, and observed database charges.
-
-These live checks remain pending; passing local and mocked checks must not be
-reported as successful Azure persistence.
+The owner separately completed lesson 1.1.1, submitted its quiz and reloaded
+on 2026-12-10, confirming: “Oui, la progression et le score sont conservés”.
+This confirms the authenticated Azure API save/reload journey for that learner.
+It does not turn the blocked direct Cloud-to-Cosmos test into a passing check.
+Cross-device resume, real two-learner isolation and negative Entra identities
+remain untested; mock isolation checks cover only their controlled scenarios.
+Live failure/concurrency behavior and actual consumption can be checked
+separately as needed.
 
 ## Sources
 

@@ -14,11 +14,13 @@ The course is deployed to [Azure Static Web Apps](https://white-beach-07a250e0f.
 with tenant-specific Microsoft Entra sign-in. Anonymous access to the page and
 course assets redirects to login. The enterprise application requires assignment;
 `helpme@jridi.org` is the initial assigned learner. On 2026-12-10, the owner
-confirmed successful sign-in and course display. Synchronized-progress and
-server-scoring code is implemented and tested locally, including loading under
-a real Functions host. Two managed-Functions deployments failed with the same
-activation error; the root cause is unknown. The earlier static course remains
-the last successful release, and authenticated save/reload is not verified. See [deployment instructions](deploy/README.md) and
+confirmed successful sign-in and course display. The progress API is now deployed
+as a linked Flex Consumption Function App; both HTTP routes are indexed and
+direct-host anonymous/forged-principal probes return 401. The linked frontend
+release also succeeded. On 2026-12-10, the owner confirmed that lesson 1.1.1
+completion and its quiz score remained saved after reload. Cross-device and
+second-learner isolation checks remain unperformed. See [deployment instructions](deploy/README.md),
+[the migration record](docs/AZURE_FUNCTIONS_MIGRATION.md), and
 [current status](PROJECT_STATUS.md).
 
 ## Explore the course
@@ -117,9 +119,11 @@ results do not prove live Cosmos DB persistence.
 
 The interface uses plain HTML/CSS/JavaScript with structured JSON lessons and
 HTML sections. The backend uses CommonJS JavaScript on Node.js 22, packaged as
-managed Azure Functions within the existing Static Web Apps Standard site.
+a separate Flex Consumption Function App linked to Static Web Apps Standard.
 Cosmos DB serverless stores versioned progress and immutable quiz attempts.
-No TypeScript migration or separate Functions hosting plan is implemented.
+The linked app uses 512 MB instances, a maximum of forty instances, and no
+always-ready instances. Its runtime charges, storage and telemetry are
+additional to Static Web Apps and Cosmos; see the migration cost guidance.
 Content remains separate from rendering so future lessons can be added without
 redesigning the site. See [the architecture](docs/ARCHITECTURE.md) and
 [storage design and verification limits](docs/PROGRESS_STORAGE.md).

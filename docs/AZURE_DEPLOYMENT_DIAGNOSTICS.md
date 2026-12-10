@@ -1,8 +1,12 @@
 # Managed API deployment diagnostics
 
-Updated: **2026-12-10**. This is local support context, not a support request
-posted externally. **The root cause is unknown.** The earlier static course
-remains deployed; the new progress API and live persistence are unverified.
+Historical managed-API evidence, **2026-12-10**. This is local support context,
+not a support request posted externally. **The managed-failure root cause remains
+unproven.** A subsequent linked Flex migration fixed a real package-permission
+defect and activated the API; see [current migration evidence](AZURE_FUNCTIONS_MIGRATION.md).
+The owner subsequently confirmed completion and quiz-score persistence after
+reload on 2026-12-10; cross-device and second-real-learner isolation remain
+unverified.
 
 ## Observed Azure failure
 
@@ -63,19 +67,19 @@ operations were used during this check.
 A direct Cosmos integration check from the Cloud development environment was
 blocked by its proxy with `CONNECT 403`. It produced no successful live
 persistence result and does not demonstrate failure from the Azure-hosted API.
-Successful managed-host activation, authenticated completion/quiz saves, reload
-and cross-device persistence, and real two-learner data isolation remain to be
-verified. The owner's earlier confirmed login/course display tested the static
-course, not this new progress implementation.
+The managed-host attempts remain failed. After the linked migration, the owner
+confirmed completion and quiz-score persistence after reload on 2026-12-10.
+That end-to-end confirmation does not make the direct Cloud-to-Cosmos test pass.
+Cross-device and second-real-learner isolation checks remain unperformed.
 
-## Next technical step
+## Subsequent migration
 
-Obtain Azure managed-host activation diagnostics for both deployment IDs, or
-evaluate a separately hosted linked Consumption Functions backend as a future
-hosting choice. No such backend has been provisioned; it would need its own
-identity, endpoint protection, deployment and cost evaluation. A local host
-pass does not justify attributing the failure to Azure itself. The previous
-static course remains the last successful production release.
+A linked Flex Consumption Function App was provisioned and protected. Its first
+ZIP produced an explicit permission-validation error; fixing generated file and
+directory modes allowed the corrected ZIP to deploy and both routes to index.
+That demonstrates recovery of the linked host, not a proven common cause for
+the managed failures recorded above. The migration document contains resource,
+authentication, deployment and owner-confirmed live-save evidence.
 
 ## Uncorroborated similar reports
 

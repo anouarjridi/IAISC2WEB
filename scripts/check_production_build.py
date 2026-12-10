@@ -1,17 +1,156 @@
 #!/usr/bin/env python3
 """Offline production-bundle checks; does not establish live Azure authorization."""
 import json
+from copy import deepcopy
+import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
+import zipfile
 
 from build_production import (ROOT, OWNER_FILE, ANSWER_FIELDS, build, collect_sources,
                               public_questions, sha256, validate_public_bundle)
-from build_api import API_OWNER_FILE, build_api, validate_api_bundle
+from build_api import API_OWNER_FILE, build_api, validate_api_bundle, write_api_zip
+from deploy_azure import (ARM_API_VERSION, backend_upload_settings, function_resource_id,
+                          read_function_settings, validate_backend_mode, validate_linked_backend)
 
 TENANT = '11111111-2222-4333-8444-555555555555'
+
+
+class LinkedBackendTests(unittest.TestCase):
+    def setUp(self):
+        self.subscription = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
+        self.function_id = (f'/subscriptions/{self.subscription}/resourceGroups/course-rg/'
+                            'providers/Microsoft.Web/sites/course-api')
+        self.site = {'defaultHostname': 'course-example.azurestaticapps.net'}
+        self.function = {'id': self.function_id, 'httpsOnly': True, 'publicNetworkAccess': 'Enabled'}
+        self.links = [{'backendResourceId': self.function_id, 'provisioningState': 'Succeeded', 'routingPath': None}]
+        self.auth = {'properties': {
+            'platform': {'enabled': True, 'runtimeVersion': '~1'},
+            'globalValidation': {'requireAuthentication': True, 'unauthenticatedClientAction': 'Return401', 'excludedPaths': []},
+            'identityProviders': {'azureStaticWebApps': {'enabled': True,
+                'registration': {'clientId': self.site['defaultHostname']}}},
+            'httpSettings': {'requireHttps': True},
+        }}
+
+    def validate(self, auth=None, links=None, function=None):
+        validate_linked_backend(self.site, self.function if function is None else function,
+                                self.links if links is None else links,
+                                self.auth if auth is None else auth, self.function_id)
+
+    def test_exact_enforced_link_accepts_auth_v2_schema_with_runtime_tilde_one(self):
+        self.validate()
+        auth = deepcopy(self.auth)
+        auth['properties']['globalValidation']['unauthenticatedClientAction'] = 'Return403'
+        self.validate(auth=auth)
+
+    def test_arm_registration_collection_with_nested_properties(self):
+        registrations = {'value': [{
+            'id': '/subscriptions/example/resourceGroups/course-rg/providers/Microsoft.Web/staticSites/course/linkedBackends/course-api',
+            'name': 'course-api',
+            'type': 'Microsoft.Web/staticSites/linkedBackends',
+            'properties': {'backendResourceId': self.function_id, 'region': 'East US 2',
+                           'provisioningState': 'Succeeded', 'routingPath': None},
+        }]}
+        self.validate(links=registrations)
+        registrations['value'].append(deepcopy(registrations['value'][0]))
+        with self.assertRaisesRegex(ValueError, 'exactly one'):
+            self.validate(links=registrations)
+
+    def test_linked_upload_has_no_managed_api_or_runtime(self):
+        targets = backend_upload_settings('linked', Path('/unused/api-dist'))
+        self.assertEqual(targets, {'API_LOCATION': ''})
+        managed = backend_upload_settings('managed', Path('/expected/api-dist'))
+        self.assertEqual(managed, {'API_LOCATION': '/expected/api-dist', 'FUNCTION_LANGUAGE': 'node',
+                                  'FUNCTION_LANGUAGE_VERSION': '22'})
+
+    def test_existing_linked_backend_rejects_managed_upload(self):
+        for site in [{'linkedBackends': self.links}, {'properties': {'linkedBackends': self.links}}]:
+            with self.subTest(site=site), self.assertRaisesRegex(ValueError, 'already has a linked backend'):
+                validate_backend_mode(site, 'managed')
+            validate_backend_mode(site, 'linked')
+        for site in [{}, {'linkedBackends': None}, {'linkedBackends': []}]:
+            validate_backend_mode(site, 'managed')
+
+    def test_function_settings_use_arm_post_list_and_properties_shape(self):
+        properties = {'COURSE_SITE_ID': '/example/staticSite', 'COURSE_TENANT_ID': TENANT}
+        with patch('deploy_azure.az_json', return_value={'properties': properties}) as command:
+            self.assertEqual(read_function_settings('test-az', self.function_id), properties)
+            command.assert_called_once_with('test-az', ['rest', '--method', 'POST', '--url',
+                f'https://management.azure.com{self.function_id}/config/appsettings/list?api-version={ARM_API_VERSION}'])
+        for response in [[], {}, {'properties': []}]:
+            with self.subTest(response=response), patch('deploy_azure.az_json', return_value=response):
+                with self.assertRaisesRegex(ValueError, 'ARM properties object'):
+                    read_function_settings('test-az', self.function_id)
+
+    def test_function_resource_must_belong_to_selected_subscription_and_not_be_slot(self):
+        self.assertEqual(function_resource_id(self.function_id, self.subscription), self.function_id)
+        for value in [None, self.function_id + '/slots/staging', self.function_id.replace(self.subscription, TENANT)]:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                function_resource_id(value, self.subscription)
+
+    def test_missing_multiple_or_different_backend_link_rejected(self):
+        for links in [[], self.links * 2, [{'backendResourceId': self.function_id + '-other', 'provisioningState': 'Succeeded'}]]:
+            with self.subTest(links=links), self.assertRaises(ValueError):
+                self.validate(links=links)
+        function = deepcopy(self.function)
+        function['id'] += '-other'
+        with self.assertRaises(ValueError):
+            self.validate(function=function)
+
+    def test_incomplete_or_wrong_path_backend_link_rejected(self):
+        for state in [None, 'Creating', 'Failed']:
+            links = deepcopy(self.links)
+            links[0]['provisioningState'] = state
+            with self.subTest(state=state), self.assertRaises(ValueError):
+                self.validate(links=links)
+        links = deepcopy(self.links)
+        links[0]['routingPath'] = '/different-api'
+        with self.assertRaises(ValueError):
+            self.validate(links=links)
+
+    def test_disabled_auth_bypasses_and_wrong_swa_binding_rejected(self):
+        variants = [
+            (('platform', 'enabled'), False),
+            (('globalValidation', 'requireAuthentication'), False),
+            (('globalValidation', 'unauthenticatedClientAction'), 'AllowAnonymous'),
+            (('globalValidation', 'unauthenticatedClientAction'), 'RedirectToLoginPage'),
+            (('globalValidation', 'excludedPaths'), ['/api/*']),
+            (('httpSettings', 'requireHttps'), False),
+            (('identityProviders', 'azureStaticWebApps', 'enabled'), False),
+            (('identityProviders', 'azureStaticWebApps', 'registration', 'clientId'), 'another.azurestaticapps.net'),
+        ]
+        for path, value in variants:
+            auth = deepcopy(self.auth)
+            target = auth['properties']
+            for name in path[:-1]:
+                target = target[name]
+            target[path[-1]] = value
+            with self.subTest(path=path, value=value), self.assertRaises(ValueError):
+                self.validate(auth=auth)
+
+    def test_extra_authentication_providers_rejected(self):
+        for name, value in [('azureActiveDirectory', {'enabled': True}),
+                            ('gitHub', {'registration': {'clientId': 'other'}}),
+                            ('customOpenIdConnectProviders', {'other': {'enabled': True}})]:
+            auth = deepcopy(self.auth)
+            auth['properties']['identityProviders'][name] = value
+            with self.subTest(provider=name), self.assertRaises(ValueError):
+                self.validate(auth=auth)
+        auth = deepcopy(self.auth)
+        auth['properties']['identityProviders']['azureActiveDirectory'] = {'enabled': False}
+        self.validate(auth=auth)
+
+    def test_insecure_or_unreachable_backend_rejected(self):
+        for key, value in [('httpsOnly', False), ('publicNetworkAccess', 'Disabled')]:
+            function = deepcopy(self.function)
+            function[key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.validate(function=function)
 
 
 class ProductionBuildTests(unittest.TestCase):
@@ -23,7 +162,14 @@ class ProductionBuildTests(unittest.TestCase):
         cls.sources = collect_sources()
         cls.before = {path: sha256(ROOT / path) for path in cls.sources}
         cls.api_output = cls.directory / 'api-bundle'
-        cls.api_result = build_api(cls.api_output)
+        cls.api_source_modes = {path: stat.S_IMODE(path.stat().st_mode)
+                                for path in (ROOT / 'api').rglob('*')
+                                if path.is_file() and 'node_modules' not in path.parts}
+        previous_umask = os.umask(0o077)
+        try:
+            cls.api_result = build_api(cls.api_output)
+        finally:
+            os.umask(previous_umask)
 
     @classmethod
     def tearDownClass(cls):
@@ -93,6 +239,48 @@ class ProductionBuildTests(unittest.TestCase):
             self.assertFalse((self.api_output / path).exists())
         self.assertTrue((self.api_output / 'node_modules/@azure/functions/package.json').is_file())
         self.assertTrue((self.api_output / 'node_modules/@azure/cosmos/package.json').is_file())
+
+    def test_api_permissions_are_portable_under_restrictive_umask(self):
+        for path in [self.api_output, *self.api_output.rglob('*')]:
+            expected = 0o755 if path.is_dir() else 0o644
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), expected, str(path))
+        self.assertEqual({path: stat.S_IMODE(path.stat().st_mode) for path in self.api_source_modes},
+                         self.api_source_modes, 'Building must not change source or configuration permissions.')
+
+    def test_api_rejects_unreadable_files_and_untraversable_directories(self):
+        for relative, mode, message in [('.', 0o700, 'directory'),
+                                        ('src', 0o744, 'directory'),
+                                        ('node_modules/@azure/functions', 0o700, 'directory'),
+                                        ('src/functions.cjs', 0o600, 'file'),
+                                        (API_OWNER_FILE, 0o600, 'file')]:
+            path = self.api_output / relative
+            original = stat.S_IMODE(path.stat().st_mode)
+            try:
+                path.chmod(mode)
+                with self.subTest(path=relative), self.assertRaisesRegex(ValueError, 'API bundle ' + message):
+                    validate_api_bundle(self.api_output)
+            finally:
+                path.chmod(original)
+
+    def test_api_zip_preserves_explicit_linux_modes_and_root_layout(self):
+        archive = self.directory / 'api-portable.zip'
+        result = write_api_zip(self.api_output, archive)
+        self.assertEqual(result['sha256'], sha256(archive))
+        with zipfile.ZipFile(archive) as bundle:
+            self.assertIn('host.json', bundle.namelist())
+            self.assertIn('src/', bundle.namelist())
+            expected_paths = {path.relative_to(self.api_output).as_posix() + ('/' if path.is_dir() else '')
+                              for path in self.api_output.rglob('*')}
+            self.assertEqual(set(bundle.namelist()), expected_paths)
+            for entry in bundle.infolist():
+                self.assertEqual(entry.create_system, 3)
+                expected_mode = (stat.S_IFDIR | 0o755) if entry.is_dir() else (stat.S_IFREG | 0o644)
+                self.assertEqual(entry.external_attr >> 16, expected_mode, entry.filename)
+            self.assertEqual(bundle.read('src/functions.cjs'), (self.api_output / 'src/functions.cjs').read_bytes())
+        before = archive.read_bytes()
+        with self.assertRaises(FileExistsError):
+            write_api_zip(self.api_output, archive)
+        self.assertEqual(archive.read_bytes(), before)
 
     def test_api_rejects_stale_runtime_and_missing_http_handler(self):
         output = self.directory / 'stale-api'

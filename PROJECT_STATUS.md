@@ -23,12 +23,12 @@ been resolved.
 | Inventory source curriculum | Done | 6 domains, 41 objectives, 197 topics; 13 lesson sources |
 | English index and structured catalog | Done | `content/catalog.json`, `docs/COURSE_INDEX.md` |
 | Editorial percentages | Done | Generated `docs/EDITORIAL_PROGRESS.md`; update after content changes |
-| Azure architecture and identity model | Implemented | Static Web Apps Standard, tenant-specific Entra, managed Node.js 22 Functions and Cosmos DB serverless; see `docs/PROGRESS_STORAGE.md` |
+| Azure architecture and identity model | Implemented | Static Web Apps Standard, tenant-specific Entra, linked Flex Consumption Node.js 22 Functions and Cosmos DB serverless; see `docs/PROGRESS_STORAGE.md` |
 | Navigable course design | Tested | 246 hierarchy/review routes, fourteen lessons, 28 figures, 76 questions and quiz isolation passed; no browser errors |
 | Official syllabus alignment | Pilot outline mapped | All 6 domains, 41 objectives and 197 bullets match the outline effective 2026-10-26; see `docs/OFFICIAL_ALIGNMENT.md` |
 | Entra sign-in and role enforcement | Owner sign-in confirmed | Owner confirmed course display after login on 2026-12-10; assignment required and anonymous protection verified; unassigned/external-user tests remain unperformed |
-| Persistent learner progression | Code tested; deployment blocked | Cosmos resources created; explicit completion, resume and versioned records implemented; authenticated save/reload pending |
-| Production quiz scoring | Code tested; deployment blocked | Server manifest, immutable idempotent attempts, latest/best scores; production browser JSON omits answer material |
+| Persistent learner progression | Owner-confirmed save/reload | `helpme@jridi.org` confirmed lesson 1.1.1 completion persisted after reload on 2026-12-10; cross-device check remains unperformed |
+| Production quiz scoring | Owner-confirmed saved score | Owner submitted the lesson quiz and confirmed the score persisted after reload; production browser JSON omits answer material |
 | Convert module 1.1 | Available for review | Five complete lessons, ten editable SVG figures, 20 lesson questions and eight module review questions |
 | Convert module 1.2 | Available for review | Nine lessons, eighteen SVG figures, 36 lesson questions and twelve review questions; 1.2.9 is newly authored |
 | Editorial publication | Pending | All fourteen lessons and quizzes have status `review`; source and technical checks do not replace editorial review |
@@ -51,7 +51,8 @@ source-availability count remains thirteen.
 Editorially published web lessons and topic knowledge checks remain
 **0/197 (0%)**. All fourteen available lessons and their quizzes await editorial
 publication. This status is separate from Azure deployment. See the generated
-report for every domain and objective. Live learner-save verification remains pending.
+report for every domain and objective. Owner-confirmed completion and score
+persistence are recorded separately from these editorial percentages.
 
 ## Progress contract
 
@@ -74,14 +75,51 @@ from ISC2 examination rules.
 
 ## Next milestone
 
-Obtain Azure managed-host diagnostics for the two failed activation attempts,
-or evaluate separately hosted linked Consumption Functions as a future hosting
-choice; no such resource has been created. Then complete a successful release
-and verify authenticated save, reload, and resume from another browser/device. The owner previously confirmed sign-in and
-course display; that does not verify the new persistence feature. Then check
-two-learner data isolation and rejection of unassigned/external-tenant users. Continue editorial review
-of modules 1.1–1.2 and content authoring from module 1.3. Pilot-outline mapping
-is complete; instructional review and future operational-outline tracking remain.
+Verify resume from another browser/device, real two-learner data isolation,
+and rejection of unassigned/external-tenant users. The assigned owner has now
+confirmed lesson completion and quiz-score persistence after reload. Continue editorial review of modules 1.1–1.2 and content
+from module 1.3.
+
+## Linked Flex Functions migration — 2026-12-10
+
+- Created `func-iaisc2web-prod` in East US 2 with Node.js 22, 512 MB, maximum
+  forty instances and `alwaysReady: []`; storage is `stiaisc2webapi5f3e`.
+  Application Insights uses `log-iaisc2web-prod`, with thirty-day retention and
+  a 0.05 GB/day ingestion cap. The cap is not a hard spending cap.
+- Linked the Function App to the existing course. Modern ARM `linkedBackends`
+  shows the Succeeded mapping; the legacy function collection was empty.
+  Entra tenant, assignment rules, learner-key site scope and origin are unchanged.
+- Hardened backend Easy Auth to the exclusive SWA provider with HTTPS,
+  Return401 and no excluded paths. Three direct-host attack probes passed
+  before code deployment and again after the corrected deployment.
+- First linked ZIP `ecf5f069-38ba-4870-953e-eb101e52cd13` was accepted but
+  trigger sync/host returned 503. Logs showed ZIP permission validation failure.
+  Generated artifacts had 0600 files/0700 directories; the builder now applies
+  0644/0755 and explicit ZIP directory entries without changing source modes.
+- Corrected ZIP deployment `a32f1848-d76e-483d-87d0-b14fbde16ea9` completed
+  with CLI exit 0. Both HTTP routes indexed, and direct-host probes returned
+  401. This establishes linked-host recovery; it does not prove that the earlier
+  managed-host failures shared the same cause.
+- All **25 production checks** passed. API contract tests (26) and mock progress
+  UI checks remain the local contract evidence. Seven backend settings were
+  transferred and verified in memory; no secret values were printed or saved.
+- After verifying that all seven legacy SWA Cosmos/COURSE settings matched
+  the Function App, removed them from Static Web Apps. Readback confirms only
+  `AZURE_CLIENT_ID` and `OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID` remain there.
+  The Cosmos key is now configured only in the Function App backend settings.
+- Linked frontend deployment `1823a33d-8cbc-4e33-aebd-ef4d2f1ff94f`
+  succeeded in 15.7 seconds; ARM reports Ready. The Succeeded backend mapping
+  remains intact. Post-release SWA anonymous page/JSON/SVG and forged API
+  requests redirect to the intended Entra login, with other providers disabled.
+  Direct backend probes returned 401 again after configuration.
+- On 2026-12-10, `helpme@jridi.org` marked lesson 1.1.1 complete, submitted its
+  quiz, reloaded, and confirmed: “Oui, la progression et le score sont conservés”.
+  This is owner-confirmed end-to-end Azure API persistence for that learner.
+  Actual cross-device and second-real-learner isolation tests remain unperformed;
+  mock account-isolation checks are separate evidence.
+- Flex, Functions storage and telemetry add separate meters. See
+  `docs/AZURE_FUNCTIONS_MIGRATION.md` for reproducible commands, verified retail
+  rates, shared-grant assumptions and remaining verification limits.
 
 ## Persistent progress implementation — 2026-12-10
 

@@ -1,23 +1,32 @@
 # Learner progress API
 
-This Node.js 22 API runs as **managed Azure Functions behind Azure Static Web
-Apps**. The production `/api/*` route must require authentication. Managed
-Functions have no independently callable public function endpoint; this is the
-trust boundary that makes the edge-injected `x-ms-client-principal` authoritative.
-Do not host these handlers as an unrestricted standalone HTTP server.
+This Node.js 22 API runs in **Flex Consumption Functions linked to Azure Static
+Web Apps**. The production `/api/*` route requires authentication, and the
+Function App's direct hostname is protected by Easy Auth v2 with the exclusive
+AzureStaticWebApps provider bound to the course hostname. Direct anonymous and
+forged-principal probes must return 401/403 before code or credentials are
+installed. The edge-supplied principal is trusted only within that verified
+integration; do not expose these handlers as an unrestricted standalone server.
+
+The linked deployment indexes both HTTP routes and passed the direct-host
+probes. On 2026-12-10, the owner confirmed lesson 1.1.1 completion and its quiz
+score persisted after reload. Real cross-device and second-learner isolation
+checks remain unperformed; see [the migration record](../docs/AZURE_FUNCTIONS_MIGRATION.md).
 
 ## Runtime configuration
 
-Required Azure application settings:
+Required backend Function App application settings:
 
 - `COSMOS_ENDPOINT`, `COSMOS_KEY`, `COSMOS_DATABASE`, `COSMOS_CONTAINER`.
 - `COURSE_TENANT_ID`: the single tenant configured by Static Web Apps.
 - `COURSE_SITE_ID`: the stable full ARM identifier of this Static Web App.
 - `COURSE_ORIGIN`: its exact HTTPS origin, without a trailing slash.
 
-Managed Functions do not support managed identity, so the Cosmos key is held
-only in Azure application settings. It is never part of a frontend bundle,
-manifest, log, response or repository file. The database and container are
+The current migration retains account-key access, with the Cosmos key held
+only in backend Azure application settings. The linked Function App supports
+managed identity, but a database RBAC migration has not been implemented. The
+Cosmos key is never part of a frontend bundle, manifest, log, response or
+repository file. The database and container are
 provisioned separately; the API does not create metadata using the account key.
 The container partition key is `/learnerKey`.
 
@@ -104,11 +113,31 @@ downloadable lesson and quiz JSON.
 The 26 API tests cover identity isolation, same-name users, origin guards,
 caller-field rejection, content versions, scoring, idempotency, concurrent
 updates, history bounds, storage failures, stream limits and SDK conflict forms.
-They use an injected repository; a separate real-Cosmos integration check and
-deployed-browser verification are needed before claiming live persistence.
+They use an injected repository and do not establish live persistence. The owner
+separately confirmed completion and quiz-score persistence after reload on
+2026-12-10. The direct Cloud-to-Cosmos integration check was blocked by the proxy
+and remains unpassed; actual cross-device and second-real-learner checks remain
+unperformed.
 
 For integration checks, import `createService` from `src/service.cjs` and
 `CosmosRepository` from `src/repository.cjs`. Use an isolated synthetic
 `COURSE_SITE_ID` namespace and delete only the synthetic partitions created by
 that check. Runtime code has no test-identity bypass or configurable anonymous
 mode.
+
+## Portable deployment artifact
+
+From the repository root, build a package with explicit portable permissions:
+
+```sh
+python3 scripts/build_api.py --zip /tmp/iaisc2-api-portable.zip
+```
+
+The builder normalizes generated directories to 0755 and files to 0644,
+validates read/traversal access, and records explicit ZIP directory entries.
+It preserves source permissions and excludes deployment credentials. The
+previous restrictive generated permissions caused the first linked ZIP to fail
+host validation despite upload acceptance. The corrected ZIP deployment indexed
+both routes; this does not prove that the earlier managed-host failures had the
+same cause. Deploy the API separately from the frontend as described in the
+migration record.

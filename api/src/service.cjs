@@ -33,9 +33,9 @@ function principalFromHeaders(headers, config) {
       !principal.userRoles.includes('authenticated')) {
     fail(401, 'authentication_required', 'Sign in with your organization account.');
   }
-  // This principal is authoritative ONLY because managed Functions cannot be
-  // reached outside the Static Web Apps edge. The edge authenticates and injects
-  // this header; a standalone server must never trust client-supplied headers.
+  // This principal is authoritative ONLY behind the Static Web Apps edge:
+  // managed Functions, or a linked Function App whose Easy Auth v2 exclusively
+  // admits this SWA. A public server without that gate must never trust it.
   const learnerKey = hash(JSON.stringify([config.tenantId.toLowerCase(), config.siteId.toLowerCase(), 'aad', principal.userId]));
   const userId = hash(JSON.stringify(['course-client-user-v1', config.tenantId.toLowerCase(), config.siteId.toLowerCase(), principal.userId]));
   const displayName = typeof principal.userDetails === 'string' ? principal.userDetails.slice(0, 320) : 'Learner';

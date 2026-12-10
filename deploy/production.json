@@ -18,21 +18,32 @@
   "authentication": "single-tenant Entra, assigned members only, managed-identity federation",
   "deployed": true,
   "deployedAt": "2026-12-10",
-  "deploymentId": "4543c29a-cab1-493e-9f70-9a2d6cbbfe02",
+  "deploymentId": "1823a33d-8cbc-4e33-aebd-ef4d2f1ff94f",
   "courseUrl": "https://white-beach-07a250e0f.3.azurestaticapps.net/prototype/",
   "liveAnonymousAccessChecks": "passed",
   "interactiveSignInCheck": "Confirmed by helpme@jridi.org on 2026-12-10: signed in and course displayed.",
   "progressApi": {
-    "hosting": "Static Web Apps managed Azure Functions",
+    "hosting": "Azure Functions Flex Consumption linked to Static Web Apps",
     "runtime": "node:22",
-    "deploymentStatus": "failed",
-    "deploymentId": "76d99d49-120b-4d5e-9382-064f39a5489b",
+    "deploymentStatus": "deployed; authenticated completion, quiz and reload confirmed",
+    "deploymentId": "a32f1848-d76e-483d-87d0-b14fbde16ea9",
     "courseVersion": "2026-12-10.1",
-    "authentication": "SWA edge authenticated Entra principal",
-    "credentials": "Cosmos account key stored only in backend SWA application settings",
-    "authenticatedPersistenceCheck": "not performed: managed API deployment failed",
-    "deploymentFailure": "Both uploads failed during Azure Functions activation. Local Functions host starts successfully; Azure activation root cause remains unknown.",
-    "deploymentAttempts": [
+    "authentication": "SWA Entra edge plus exclusive Easy Auth v2 Azure Static Web Apps provider on Function App",
+    "credentials": "Cosmos account key in Function App backend application settings",
+    "authenticatedPersistenceCheck": "Confirmed by helpme@jridi.org on2026-12-10: lesson1.1.1 completion and quiz score remain saved after page reload.",
+    "validation": {
+      "apiUnitTests": 26,
+      "productionBuildChecks": 25,
+      "progressUi": "passed against mock API",
+      "localFunctionsHost": "Running; 2 HTTP routes indexed, Node22.24.0, CoreTools4.17.0, Functions4.1055.300.26527",
+      "liveCosmos": "blocked by Cloud proxy CONNECT403",
+      "liveSwaAnonymousProtection": "passed after new frontend deployment, including forged principal rejection",
+      "liveAzureFunctions": "Both HTTP functions indexed after portable ZIP deployment",
+      "linkedBackendDirectAccess": "All three unsigned/forged-principal probes returned401 after deployment and backend configuration",
+      "authenticatedSaveReload": "owner confirmed lesson completion and quiz score persistence after reload",
+      "realCrossDeviceAndSecondLearner": "not yet performed; mock-service isolation and cross-device scenarios passed locally"
+    },
+    "previousManagedDeploymentAttempts": [
       {
         "id": "7d7438e3-bff4-4108-9eeb-9c84ee9d0cd2",
         "status": "Failed",
@@ -44,14 +55,8 @@
         "pollingSeconds": 76.78
       }
     ],
-    "validation": {
-      "apiUnitTests": 26,
-      "productionBuildChecks": 11,
-      "progressUi": "passed against mock API",
-      "localFunctionsHost": "Running; 2 HTTP routes indexed, Node22.24.0, CoreTools4.17.0, Functions4.1055.300.26527",
-      "liveCosmos": "blocked by Cloud proxy CONNECT403",
-      "liveSwaAnonymousProtection": "passed, including forged principal rejection; does not prove API activation"
-    }
+    "functionResourceId": "/subscriptions/5f3e6f83-9c48-4f06-bf21-f3f1d18a1908/resourceGroups/rg-iaisc2web-prod/providers/Microsoft.Web/sites/func-iaisc2web-prod",
+    "functionHostname": "func-iaisc2web-prod.azurewebsites.net"
   },
   "cosmos": {
     "accountName": "cosmos-iaisc2web-prod",
@@ -78,5 +83,64 @@
       "perGbMonth": 0.25,
       "basis": "Azure Retail Prices API, East US 2; excludes tax and additional charges; MCT credit coverage unverified"
     }
-  }
+  },
+  "linkedBackendMigration": {
+    "status": "API and frontend deployed; owner confirmed real completion and quiz persistence after reload",
+    "functionName": "func-iaisc2web-prod",
+    "functionResourceId": "/subscriptions/5f3e6f83-9c48-4f06-bf21-f3f1d18a1908/resourceGroups/rg-iaisc2web-prod/providers/Microsoft.Web/sites/func-iaisc2web-prod",
+    "functionHostname": "func-iaisc2web-prod.azurewebsites.net",
+    "planName": "ASP-rgiaisc2webprod-b4fa",
+    "plan": "Flex Consumption",
+    "region": "eastus2",
+    "runtime": "node:22",
+    "instanceMemoryMb": 512,
+    "maximumInstances": 40,
+    "alwaysReady": [],
+    "storageAccount": "stiaisc2webapi5f3e",
+    "storageSku": "Standard_LRS",
+    "logAnalyticsWorkspace": "log-iaisc2web-prod",
+    "logRetentionDays": 30,
+    "logDailyIngestionCapGb": 0.05,
+    "applicationInsights": "func-iaisc2web-prod",
+    "linkStatus": "Succeeded; verified through modern linkedBackends collection",
+    "backendAuthentication": "Easy Auth v2; exclusive Azure Static Web Apps provider; Return401; no excluded paths",
+    "cosmosSettingsTransferred": true,
+    "preDeploymentDirectAccessTests": "3 attack variants rejected with 401 before API upload; latest host503 is not a pass",
+    "initialZipDeployment": {
+      "id": "ecf5f069-38ba-4870-953e-eb101e52cd13",
+      "uploadStatus": "accepted",
+      "runtimeStatus": "trigger sync503, platform503",
+      "warning": "Zip permission validation failed"
+    },
+    "correctedPackage": {
+      "directories": "0755",
+      "files": "0644",
+      "explicitZipDirectories": true,
+      "offlineChecks": 25,
+      "sha256": "59a334632bda4d71f3f22d187b98bde6f7c48da2ae4eea9d41cea2e062ef821b"
+    },
+    "correctedApiDeploymentId": "a32f1848-d76e-483d-87d0-b14fbde16ea9",
+    "frontendDeploymentId": "1823a33d-8cbc-4e33-aebd-ef4d2f1ff94f",
+    "latestDirectAccessTests": "three401 responses after API deployment and Cosmos settings transfer",
+    "functionRoutes": [
+      "progress",
+      "progress/{*path}"
+    ],
+    "pricing": {
+      "checkedAt": "2026-12-10",
+      "currency": "USD",
+      "flexPerGbSecond": 2.6e-05,
+      "flexPerMillionExecutions": 0.4,
+      "hotLrsStoragePerGbMonth": 0.0184,
+      "analyticsLogsPerBillableGb": 2.76,
+      "note": "Retail paid meters; applicable shared grants and MCT billing unverified. Storage transactions additional; logging cap is not a guaranteed spending cap."
+    },
+    "legacyCosmosAndCourseSettingsRemovedFromSwa": true,
+    "swaRetainedSettingNames": [
+      "AZURE_CLIENT_ID",
+      "OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID"
+    ],
+    "authenticatedSaveReloadConfirmedAt": "2026-12-10"
+  },
+  "productionEnvironmentStatus": "Ready"
 }
