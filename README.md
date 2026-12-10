@@ -105,11 +105,11 @@ The proposed production stack is a TypeScript web interface, Azure Static Web
 Apps with tenant-specific Entra authentication, Azure Functions, and Cosmos DB.
 The current interface uses plain HTML/CSS/JavaScript and structured JSON lessons
 with HTML sections. Content stays separate from rendering so future lessons can
-be added without redesigning the site. Framework and Azure plan choices remain
-open; see the architecture proposal.
+be added without redesigning the site. Backend framework and storage plan choices
+remain open; see the architecture proposal.
 
 The initial course baseline was pushed to GitHub as commit `01ec0f4`; the
-expanded content and deployment changes await their subsequent GitHub release.
+expanded course and production implementation were pushed as `aceb1b3` on `main`.
 Azure Static Web Apps Standard is deployed in East US 2 in the verified
 `VS Enter MCT` subscription. Live anonymous-access and identity-redirect checks
 passed, and the owner confirmed signed-in course access on 2026-12-10.

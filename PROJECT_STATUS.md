@@ -33,7 +33,7 @@ been resolved.
 | Convert module 1.2 | Available for review | Nine lessons, eighteen SVG figures, 36 lesson questions and twelve review questions; 1.2.9 is newly authored |
 | Editorial publication | Pending | All fourteen lessons and quizzes have status `review`; source and technical checks do not replace editorial review |
 | Azure deployment | Deployed | `iaisc2web-prod` Standard in East US 2; fourteen lessons uploaded; anonymous-access and identity-redirect checks passed |
-| GitHub baseline | Pushed | Initial course baseline `01ec0f4` is on `origin/main`; later changes await their validated release |
+| GitHub release | Pushed | Course and production implementation `aceb1b3` is on `origin/main` |
 
 ## Content baseline
 
@@ -90,8 +90,13 @@ is complete; instructional review and future operational-outline tracking remain
   official domain weights (10%, 17%, 19%, 18%, 19%, 17%) and evidence in
   `docs/OFFICIAL_ALIGNMENT.md`. The final credential name is not announced;
   this independently authored course is not official ISC2 training.
-- The initial course baseline was pushed to `origin/main` as `01ec0f4`. The
-  expanded content and deployment changes await their subsequent release.
+- The initial course baseline was pushed to `origin/main` as `01ec0f4`, followed
+  by the expanded course and production implementation as `aceb1b3`.
+- Saved updated Cloud startup instructions covering the deployed site, fourteen
+  lessons, validation commands, current Azure resources and safe authentication
+  checks. Installation, repository membership and network settings were
+  preserved. This draft save does not publish an environment snapshot; the
+  Azure course is already deployed independently.
 - Azure login is verified on the current machine for `helpme@jridi.org`,
   subscription `VS Enter MCT`, tenant `951ccdc4-80f8-4326-886e-678171aa9cf6`.
   Resource group `rg-iaisc2web-prod` exists in West Europe. Initial Static Web
