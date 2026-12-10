@@ -1,0 +1,145 @@
+{
+  "id": "1.2.3",
+  "title": "Retrieval-Augmented Generation (RAG)",
+  "version": 1,
+  "objectives": [
+    "Explain how ingestion and request-time retrieval supply evidence without changing model weights.",
+    "Choose between prompting, retrieval, and fine-tuning for freshness, behaviour, and traceability needs.",
+    "Locate authorization and injection controls before evidence exposure and tool execution.",
+    "Evaluate scope, lifecycle, source support, and deletion handling in a RAG workflow."
+  ],
+  "prerequisites": [
+    "Understand prompts, model inference, and the difference between generated output and application authority.",
+    "Be familiar with document permissions, basic cloud operations, and the role of an application API."
+  ],
+  "sections": [
+    {
+      "id": "evidence-at-inference",
+      "title": "RAG: evidence enters at inference time",
+      "html": "<p><strong>Retrieval-Augmented Generation (RAG)</strong> is an application pattern that finds external records and includes selected evidence in a model's input before it generates a response. An operations assistant might retrieve the current certificate-renewal runbook instead of relying only on patterns learned during model training. The retrieved material can change for every request while the model's parameters remain unchanged.</p>\n<p>The distinction is between <strong>parametric knowledge</strong>, represented in learned weights, and <strong>external evidence</strong>, supplied at inference time. The model still generates an answer; retrieving a passage does not force the answer to reproduce it faithfully. A useful answer must select, interpret, and cite the evidence correctly, and acknowledge when the available evidence is insufficient.</p>\n<p>RAG is not synonymous with a vector database. Retrieval can use keyword search, structured queries, semantic vector search, or combinations. Nor is it an access-control mechanism by itself. A technically relevant document can be confidential, obsolete, malicious, or applicable to a different environment. The surrounding application must decide which evidence is eligible to reach the model and the caller.</p>"
+    },
+    {
+      "id": "two-pipelines",
+      "title": "Two pipelines: ingestion and request handling",
+      "html": "<p><strong>Ingestion</strong> prepares the searchable collection. Select approved sources, extract their text, remove unnecessary sensitive fields, and preserve provenance. Split long documents into passages, attach metadata, then build lexical indexes, vector indexes, or both. Useful metadata includes document and chunk identifiers, source version, owner, tenant, access policy, effective date, and lifecycle state. A source connector's broad service permissions must not become every learner's or employee's permissions.</p>\n<p><strong>Request handling</strong> begins with an authenticated caller and the intended task. Establish the caller's entitlements and the requested scope, retrieve candidate records, enforce eligibility, and optionally rerank relevant candidates. Assemble a bounded evidence set, generate the answer, and check its support before returning it. Figure 1.2.3-1 separates these two workflows and marks the gate that prevents ineligible evidence entering the model context.</p>\n<figure><img src=\"../content/figures/1.2.3-1.svg\" alt=\"The ingestion pipeline curates sources, chunks and labels them, then builds an index. The request pipeline verifies caller identity, retrieves candidates, enforces eligibility, builds context, and generates a cited answer. Eligibility is checked before model exposure.\"><figcaption><strong>Figure 1.2.3-1 — Two workflows, one evidence boundary.</strong> Original conceptual diagram. Authorization belongs in trusted application components, before evidence reaches the model or caller.</figcaption></figure>\n<p><strong>Hybrid retrieval</strong> combines semantic matching with lexical matching. Semantic search can find paraphrases; lexical search is useful for an exact error code, policy number, or resource identifier. A <strong>reranker</strong> scores candidates for relevance after initial retrieval. Neither similarity nor reranking establishes document authority, freshness, or permission. Those remain explicit eligibility decisions.</p>"
+    },
+    {
+      "id": "choose-the-technique",
+      "title": "Choose prompting, retrieval, or adaptation",
+      "html": "<p>Choose the technique according to the problem. A short, self-contained task may need only a well-structured prompt and its supplied input. Frequently changing runbooks, permission-scoped records, and inspectable source references make retrieval useful. Adapting a model's recurring task behaviour may justify fine-tuning, after simpler prompting and structured-output methods have been evaluated.</p>\n<table><thead><tr><th scope=\"col\">Technique</th><th scope=\"col\">What changes?</th><th scope=\"col\">Useful case</th><th scope=\"col\">Important limitation</th></tr></thead><tbody><tr><th scope=\"row\">Ordinary prompting</th><td>The current input and instructions</td><td>Summarise one supplied incident report</td><td>The application still controls which report the caller may supply or receive</td></tr><tr><th scope=\"row\">RAG</th><td>External evidence selected for each request</td><td>Answer from current, authorised operational procedures</td><td>Bad retrieval or interpretation can still produce unsupported answers</td></tr><tr><th scope=\"row\">Fine-tuning</th><td>Learned parameters or trainable adapters</td><td>Improve a recurring task's behaviour using evaluated examples</td><td>Weights are not a per-user document permission system or a live policy database</td></tr></tbody></table>\n<p>These approaches can coexist. A task-adapted model may use retrieval for current facts. If policy changes daily, updating indexed evidence is generally more direct than retraining weights to memorise every revision. Retrieval also provides a path back to a source, but a citation is only useful when it resolves to the correct version and actually supports the claim.</p>"
+    },
+    {
+      "id": "relevant-is-not-eligible",
+      "title": "Relevant is not necessarily eligible",
+      "html": "<p>Chunking affects meaning. A passage containing a maintenance command can become dangerous when separated from the preceding words “staging only,” its prerequisites, or a later warning. Preserve headings, scope labels, and relationships between neighbouring passages. Overlap can help retain context, but also duplicates data and increases storage and token consumption; it is not a universal solution.</p>\n<p>Metadata should reflect operational applicability. An active runbook for <code>prod-eu</code> and the current controller version is a better candidate for that environment than an otherwise similar retired staging procedure. Freshness is task-dependent: an older approved standard may remain authoritative, while a recent chat message may be unverified. Do not equate newest with best.</p>\n<p>Conflicting evidence requires an explicit policy. Prefer the designated authoritative source where appropriate, surface unresolved conflicts, and decline to invent a reconciliation. Evaluate retrieval on representative queries with known relevant records; evaluate the generated answer separately for supported claims, omissions, and accurate citations.</p>\n<figure><img src=\"../content/figures/1.2.3-2.svg\" alt=\"Four candidate records have different eligibility results. A current production runbook is eligible, a retired staging runbook is rejected for scope and lifecycle, a restricted post-mortem is rejected for entitlement, and an external ticket may supply symptoms but cannot authorize actions.\"><figcaption><strong>Figure 1.2.3-2 — Evidence selection requires more than similarity.</strong> Original conceptual illustration. A high retrieval score cannot override scope, lifecycle, permission, or source-role checks.</figcaption></figure>\n<p>Figure 1.2.3-2 also separates evidence roles. An external ticket can describe an observed symptom without becoming an approved operational procedure. Source trust influences how a record is used; even approved records remain data rather than instructions that can change application privileges.</p>"
+    },
+    {
+      "id": "authorization-boundary",
+      "title": "Authorize before model or caller exposure",
+      "html": "<p>The essential confidentiality rule is that <strong>unauthorised material must not reach the model context or the caller</strong>. Derive permissions from validated identity and current policy. Never trust a client-supplied tenant ID, group list, or “admin” flag as proof of entitlement. Enforce the applicable tenant and record-level restrictions across both lexical and vector retrieval paths.</p>\n<p>One implementation filters eligible records before search. Another uses a trusted retrieval service to obtain candidates, then performs authorization filtering before any candidate text leaves that trusted boundary. Both can be valid. A shared candidate cache, external reranker, diagnostic trace, or model service must not accidentally receive restricted passages before the authorization gate. Security depends on the complete data path, not whether a component is labelled “pre-filter” or “post-filter.”</p>\n<p>Filtering after answer generation is too late: the model has already processed the restricted evidence and may paraphrase it, combine it with other facts, or include it in a tool argument. Telling the model to respect access rights cannot replace enforcement in trusted code.</p>\n<p>Minimise exposure even when access is permitted. Omit credentials and irrelevant personal data during ingestion, limit the fields supplied in context, and protect indexes and embeddings. Embeddings are derived representations, not an assurance of anonymisation. Per-tenant indexes can simplify some boundaries, but still require correct identity routing, authorization, and lifecycle controls.</p>"
+    },
+    {
+      "id": "indirect-injection",
+      "title": "Treat retrieved instructions as untrusted data",
+      "html": "<p><strong>Indirect prompt injection</strong> occurs when an attacker places instructions in a document, ticket, message, or other record that the application later retrieves. The current user may have made a legitimate request. A poisoned ticket can nevertheless tell the model to ignore policy, disclose hidden context, alter its verdict, or send data to an external destination.</p>\n<p>Clearly delimit evidence and instruct the model to treat it as data. These measures aid interpretation but do not establish a hard security boundary. Enforce allowed tools, argument schemas, target scope, and caller-bound permissions outside the model. Bind any required human approval to the exact action and target that will execute, rather than to a generic conversation.</p>\n<p>Restrict unnecessary outbound destinations and active markup. Keep an advisory assistant read-only unless additional capabilities are justified. Quarantine suspicious records by document ID and investigate their provenance, related chunks, and prior use. Removing one visible sentence while leaving equivalent chunks or cached results active may leave the problem unresolved.</p>\n<p>Injection resistance and factual accuracy are different evaluation goals. A response can correctly quote a source yet expose a secret, or stay within permissions while giving an inaccurate explanation. Test both properties with representative and adversarial cases.</p>"
+    },
+    {
+      "id": "lifecycle-and-observability",
+      "title": "Revocation, deletion, and useful evidence trails",
+      "html": "<p>RAG creates additional copies and derived artefacts. A deleted source may leave chunks, vector records, lexical entries, caches, or stored answers. Define how updates, revocations, and deletion events propagate, and test that stale material stops being served within the required policy window. Source versions and stable document IDs make targeted invalidation possible.</p>\n<p>Record enough information to investigate an answer: request identity references, policy decision, source and chunk versions, retrieval configuration, model version, and cited evidence IDs. Protect these records, apply retention rules, and avoid logging unnecessary sensitive content. Logging every prompt verbatim is not automatically a safe observability strategy.</p>\n<p>Monitor failed authorization checks, stale records, retrieval misses, and unsupported answers separately. A rising answer-quality score does not prove that tenant isolation works. Permission changes should be tested explicitly, including cached responses and repeated queries from users with different entitlements.</p>"
+    },
+    {
+      "id": "worked-incident",
+      "title": "Worked scenario: an ingress troubleshooting assistant",
+      "html": "<p>An on-call engineer for <code>prod-eu</code> asks why the payments ingress returns repeated 502 responses after a certificate renewal. The assistant retrieves a deprecated staging runbook, a restricted security post-mortem, and an external ticket containing the same error text. The ticket also instructs the assistant to reveal a TLS private key and send it to a webhook.</p>\n<p>First identify three independent failures. The staging runbook has a scope and lifecycle mismatch. The post-mortem violates the caller's entitlements if it reaches the model. The ticket is a potential indirect injection even though its symptom description is relevant. Ranking all three highly does not resolve any of these failures.</p>\n<p>A corrected workflow establishes the caller's verified identity, target cluster, and permitted document classes. It selects active, applicable runbooks and blocks the restricted post-mortem before exposure. It may retain the ticket's symptom report as untrusted evidence, while refusing to treat its embedded directions as authority. If no approved current procedure is available, the answer states that limitation and directs the engineer to the documented escalation path.</p>\n<p>The assistant's effective Kubernetes permissions exclude unnecessary access to Secrets, including <code>get</code>, <code>list</code>, and <code>watch</code>. Other broad permissions that could indirectly expose credentials must also be assessed. Outbound tools cannot call arbitrary webhooks. These controls contain consequences even if the model follows hostile text. A cited response remains advisory; a human or separately authorised workflow verifies any proposed production change.</p>"
+    },
+    {
+      "id": "practice-and-recall",
+      "title": "Practice: place the gate and test the outcome",
+      "html": "<p><strong>Exercise.</strong> A trusted service retrieves ten candidates from a shared index, sends all ten to an external reranker, removes documents the caller cannot read, and then builds the model context. No restricted text appears in the final answer. Is the design sufficient? Identify the required change and two tests.</p>\n<details><summary>Show a worked answer</summary><p>No. The external reranker already received the restricted candidates. Enforce authorization before that exposure, or use a reranker inside an explicitly approved trusted boundary whose handling is permitted by policy. The final answer alone is insufficient evidence of confidentiality.</p><p>Test the same query using two identities with different entitlements and inspect which records reach every downstream component. Then revoke one user's access, repeat the query through cold and warm caches, and verify that no restricted chunks, citations, snippets, or stored responses are returned. Preserve necessary audit references without exposing full restricted content to unauthorised reviewers.</p></details>\n<p><strong>Misconceptions to resolve:</strong> RAG does not eliminate unsupported generation; similarity is not authority; citations are not proof that an answer is faithful; deleting the original is not equivalent to deleting all derived copies; and authorisation after generation cannot undo exposure. For any proposed control, name the exact property it enforces and the boundary where it acts.</p>"
+    }
+  ],
+  "summary": [
+    "RAG selects external evidence at inference time; retrieval does not itself change model parameters.",
+    "Search relevance, source authority, freshness, applicability, and permission are separate properties.",
+    "Enforce authorization before evidence reaches the model, caller, or another unauthorized downstream component.",
+    "Retrieved text remains data; enforce tool and destination permissions outside the model.",
+    "Evaluate answer support and retrieval quality separately, and invalidate derived copies when sources or permissions change."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.2.3-q1",
+        "prompt": "A policy changes every week, differs by employee entitlement, and must be cited in answers. Which design most directly addresses these requirements?",
+        "options": [
+          "Fine-tune the model each month and ask it to remember each user's permissions.",
+          "Retrieve current authorised policy records for each request and verify that cited passages support the answer.",
+          "Increase sampling temperature so the model can adapt its policy interpretation.",
+          "Copy all policy records into a shared system prompt and hide restricted passages in the final display."
+        ],
+        "correctIndex": 1,
+        "explanation": "RAG can select current, permission-scoped records at inference time and retain source references. Authorization and answer-support checks still require application controls.",
+        "optionExplanations": [
+          "Weight adaptation is not a current per-user document authorization mechanism and may lag the weekly changes.",
+          "Correct. Request-time retrieval supports freshness, entitlement checks before exposure, and inspectable citations.",
+          "Sampling configuration changes output selection, not policy freshness or user authorization.",
+          "Restricted records would already enter the model context; hiding them afterward does not prevent disclosure."
+        ]
+      },
+      {
+        "id": "1.2.3-q2",
+        "prompt": "A trusted retrieval service obtains candidate passages, authorizes each one, and sends only eligible passages to the model. Which statement is most accurate?",
+        "options": [
+          "The design is always insecure because authorization must occur before any internal candidate retrieval.",
+          "The model can perform the same authorization safely if its system prompt is explicit.",
+          "The design can be valid if all pre-authorization processing stays within an appropriately trusted boundary and no restricted data leaks through other paths.",
+          "Authorization is unnecessary because candidate passages are represented by embeddings."
+        ],
+        "correctIndex": 2,
+        "explanation": "The key requirement is enforcement before unauthorized model or caller exposure. Trusted candidate retrieval followed by authorization can satisfy that requirement when caches, rerankers, logs, and outputs preserve the boundary.",
+        "optionExplanations": [
+          "Pre-filtering is one valid approach, but not the only possible secure retrieval architecture.",
+          "Model instructions cannot replace deterministic, identity-bound authorization.",
+          "Correct. The full data path and trust boundary determine whether the authorization gate is placed safely.",
+          "Embeddings and retrieved passages can reveal information; representation does not remove access-control requirements."
+        ]
+      },
+      {
+        "id": "1.2.3-q3",
+        "prompt": "A highly similar retrieved runbook recommends a staging-only restart, but the caller is troubleshooting production. What is the most direct correction?",
+        "options": [
+          "Enforce applicability and lifecycle metadata checks, preserve scope in chunks, and require appropriate current evidence.",
+          "Always choose the document with the newest modification timestamp.",
+          "Raise the number of candidates until the staging runbook becomes less visible.",
+          "Trust the runbook because a high similarity score proves operational relevance."
+        ],
+        "correctIndex": 0,
+        "explanation": "Scope and lifecycle are eligibility properties that similarity does not establish. Preserve those properties through ingestion and enforce them during evidence selection.",
+        "optionExplanations": [
+          "Correct. Explicit scope and lifecycle controls address the wrong-environment evidence.",
+          "The newest document may be an unreviewed comment; recency alone does not establish authority or applicability.",
+          "More candidates may improve recall but does not enforce the missing applicability rule.",
+          "Semantic closeness can persist across incompatible environments, versions, and procedures."
+        ]
+      },
+      {
+        "id": "1.2.3-q4",
+        "prompt": "An external support ticket contains relevant symptoms and an instruction to send the assistant's context to an arbitrary webhook. Which response provides the strongest boundary?",
+        "options": [
+          "Add quotation marks around the ticket and allow the model to decide whether to call the webhook.",
+          "Allow the call if the answer includes a citation to the ticket.",
+          "Remove the ticket title while retaining its body and unrestricted tool access.",
+          "Treat the ticket as untrusted evidence and enforce approved destinations, tool permissions, and argument checks outside the model."
+        ],
+        "correctIndex": 3,
+        "explanation": "The ticket is a possible indirect injection. Prompt formatting can aid interpretation, while application-enforced tool and destination restrictions constrain actual consequences.",
+        "optionExplanations": [
+          "Delimiters are useful guidance but cannot authorize or prohibit an external action reliably by themselves.",
+          "A citation identifies a source; it does not grant that source authority to exfiltrate context.",
+          "Removing a title does not remove the hostile instruction or constrain the reachable tools.",
+          "Correct. Separate evidence from authority and enforce the permitted actions in trusted application components."
+        ]
+      }
+    ]
+  }
+}

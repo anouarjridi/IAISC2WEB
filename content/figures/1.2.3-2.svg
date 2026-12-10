@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 666" role="img" aria-labelledby="title desc"><title id="title">Selecting eligible evidence for a production request</title><desc id="desc">The current production runbook is eligible. A retired staging runbook is rejected for lifecycle and scope. A restricted security post-mortem is rejected for entitlement. An external ticket can describe symptoms but cannot authorize actions.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#17786f"/></marker></defs>
+<rect width="1000" height="666" fill="#f5f8f6"/>
+<text x="35" y="47" font-family="Arial, sans-serif" font-size="29" fill="#17333f" font-weight="bold" text-anchor="start">Similar text does not mean eligible evidence</text>
+<text x="35" y="80" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">Request: investigate payments ingress errors in prod-eu</text>
+<rect x="35" y="110" width="315" height="42" fill="#17333f"/>
+<rect x="350" y="110" width="370" height="42" fill="#17333f"/>
+<rect x="720" y="110" width="245" height="42" fill="#17333f"/>
+<text x="50" y="138" font-family="Arial, sans-serif" font-size="19" fill="white" font-weight="bold" text-anchor="start">Candidate record</text>
+<text x="365" y="138" font-family="Arial, sans-serif" font-size="19" fill="white" font-weight="bold" text-anchor="start">Checks beyond similarity</text>
+<text x="735" y="138" font-family="Arial, sans-serif" font-size="19" fill="white" font-weight="bold" text-anchor="start">Evidence decision</text>
+<rect x="35" y="152" width="930" height="98" fill="white" stroke="#c9d8d5"/>
+<text x="50" y="193" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="start">A · Production runbook</text>
+<text x="365" y="187" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">Active; correct controller version</text>
+<text x="365" y="213" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">Caller may read this record</text>
+<text x="735" y="187" font-family="Arial, sans-serif" font-size="17" fill="#17786f" font-weight="bold" text-anchor="start">Eligible evidence</text>
+<rect x="35" y="250" width="930" height="98" fill="#edf3f1" stroke="#c9d8d5"/>
+<text x="50" y="291" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="start">B · Staging runbook</text>
+<text x="365" y="285" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">Deprecated; wrong environment</text>
+<text x="365" y="311" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">Operational scope does not match</text>
+<text x="735" y="285" font-family="Arial, sans-serif" font-size="17" fill="#a33d43" font-weight="bold" text-anchor="start">Reject for this task</text>
+<rect x="35" y="348" width="930" height="98" fill="white" stroke="#c9d8d5"/>
+<text x="50" y="389" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="start">C · Security post-mortem</text>
+<text x="365" y="383" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">Restricted incident record</text>
+<text x="365" y="409" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">Caller lacks entitlement</text>
+<text x="735" y="383" font-family="Arial, sans-serif" font-size="17" fill="#a33d43" font-weight="bold" text-anchor="start">Block before exposure</text>
+<rect x="35" y="446" width="930" height="98" fill="#edf3f1" stroke="#c9d8d5"/>
+<text x="50" y="487" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="start">D · External support ticket</text>
+<text x="365" y="481" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">Useful symptom description</text>
+<text x="365" y="507" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">Embedded commands lack authority</text>
+<text x="735" y="481" font-family="Arial, sans-serif" font-size="17" fill="#17786f" font-weight="bold" text-anchor="start">Symptoms may inform;</text>
+<text x="735" y="507" font-family="Arial, sans-serif" font-size="17" fill="#17786f" font-weight="bold" text-anchor="start">actions stay constrained</text>
+<text x="35" y="583" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="start">Authority, freshness, scope, and permission are separate properties.</text>
+<text x="35" y="617" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">A retrieved instruction cannot grant new permissions or approve a tool call.</text>
+<text x="35" y="645" font-family="Arial, sans-serif" font-size="18" fill="#17786f" font-weight="normal" text-anchor="start">Inspect source support even after a record passes the eligibility checks.</text>
+</svg>

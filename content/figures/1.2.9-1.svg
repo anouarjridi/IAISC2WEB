@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc"><title id="title">Link every vector to its source, scope and version</title><desc id="desc">Controlled ingestion creates source-linked chunks with embedding and access metadata. A trusted query path derives identity, uses compatible query embeddings and delivers authorised evidence.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#527580"/></marker></defs><rect width="1200" height="720" fill="#f5f8f6"/><g font-family="Arial, sans-serif">
+<text x="48" y="58" font-size="31" fill="#17333f" font-weight="bold" text-anchor="start">Link every vector to its source, scope and version</text>
+<text x="48" y="99" font-size="19" fill="#526b77" font-weight="normal" text-anchor="start">Original conceptual illustration</text>
+<rect x="45" y="160" width="240" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="45" y="160" width="8" height="175" rx="4" fill="#17786f"/>
+<text x="69" y="200" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Source</text>
+<text x="69" y="244" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Document ID</text>
+<text x="69" y="278" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Revision / approval</text>
+<text x="69" y="312" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Current permissions</text>
+<rect x="335" y="160" width="240" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="335" y="160" width="8" height="175" rx="4" fill="#17786f"/>
+<text x="359" y="200" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Validate</text>
+<text x="359" y="244" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Trusted ingestion</text>
+<text x="359" y="278" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Classify + chunk</text>
+<text x="359" y="312" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Preserve provenance</text>
+<rect x="625" y="160" width="240" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="625" y="160" width="8" height="175" rx="4" fill="#17786f"/>
+<text x="649" y="200" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Represent</text>
+<text x="649" y="244" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Encoder / version</text>
+<text x="649" y="278" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Metric settings</text>
+<text x="649" y="312" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Stable chunk IDs</text>
+<rect x="915" y="160" width="240" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="915" y="160" width="8" height="175" rx="4" fill="#17786f"/>
+<text x="939" y="200" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Index</text>
+<text x="939" y="244" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Vector + metadata</text>
+<text x="939" y="278" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Lifecycle state</text>
+<text x="939" y="312" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Source references</text>
+<path d="M 288 247 L 327 247" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 578 247 L 617 247" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 868 247 L 907 247" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="45" y="420" width="240" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="45" y="420" width="8" height="175" rx="4" fill="#17786f"/>
+<text x="69" y="460" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Caller</text>
+<text x="69" y="504" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Validated identity</text>
+<text x="69" y="538" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Current policy</text>
+<text x="69" y="572" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Authorised scope</text>
+<rect x="335" y="420" width="240" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="335" y="420" width="8" height="175" rx="4" fill="#17786f"/>
+<text x="359" y="460" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Query</text>
+<text x="359" y="504" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Matched encoder</text>
+<text x="359" y="538" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Trusted scope</text>
+<text x="359" y="572" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Search effort</text>
+<rect x="625" y="420" width="240" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="625" y="420" width="8" height="175" rx="4" fill="#17786f"/>
+<text x="649" y="460" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Retrieve</text>
+<text x="649" y="504" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Search + filter</text>
+<text x="649" y="538" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Check freshness</text>
+<text x="649" y="572" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Enforce access</text>
+<rect x="915" y="420" width="240" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="915" y="420" width="8" height="175" rx="4" fill="#a87d24"/>
+<text x="939" y="460" font-size="24" fill="#a87d24" font-weight="bold" text-anchor="start">Evidence</text>
+<text x="939" y="504" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Allowed text only</text>
+<text x="939" y="538" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">IDs + versions</text>
+<text x="939" y="572" font-size="19" fill="#17333f" font-weight="normal" text-anchor="start">Then model / user</text>
+<path d="M 288 507 L 327 507" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 578 507 L 617 507" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 868 507 L 907 507" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M1035 338 L1035 375 L745 375 L745 412" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<text x="600" y="662" font-size="25" fill="#17333f" font-weight="bold" text-anchor="middle">Model instructions cannot replace access enforcement.</text>
+</g></svg>

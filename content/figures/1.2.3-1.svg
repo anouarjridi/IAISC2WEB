@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" role="img" aria-labelledby="title desc"><title id="title">RAG ingestion and request workflows</title><desc id="desc">Ingestion curates sources, chunks and labels them, then builds an index. Request handling verifies identity, retrieves candidates, enforces eligibility before model exposure, builds context, generates an answer, and checks its support.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#17786f"/></marker></defs>
+<rect width="1000" height="650" fill="#f5f8f6"/>
+<text x="35" y="47" font-family="Arial, sans-serif" font-size="29" fill="#17333f" font-weight="bold" text-anchor="start">RAG: two workflows, one evidence boundary</text>
+<text x="35" y="80" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">Original conceptual diagram · Model weights remain unchanged</text>
+<text x="35" y="120" font-family="Arial, sans-serif" font-size="17" fill="#17786f" font-weight="bold" text-anchor="start">INGESTION · offline or asynchronous</text>
+<rect x="35" y="142" width="270" height="112" rx="12" fill="white" stroke="#c9d8d5" stroke-width="2"/>
+<text x="170.0" y="176" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="middle">Curate sources</text>
+<text x="170.0" y="206" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Provenance and lifecycle</text>
+<text x="170.0" y="231" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Remove unnecessary secrets</text>
+<rect x="365" y="142" width="270" height="112" rx="12" fill="white" stroke="#c9d8d5" stroke-width="2"/>
+<text x="500.0" y="176" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="middle">Chunk and label</text>
+<text x="500.0" y="206" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Preserve scope and meaning</text>
+<text x="500.0" y="231" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Record versions and access</text>
+<rect x="695" y="142" width="270" height="112" rx="12" fill="white" stroke="#c9d8d5" stroke-width="2"/>
+<text x="830.0" y="176" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="middle">Build searchable index</text>
+<text x="830.0" y="206" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Lexical, vector, or hybrid</text>
+<text x="830.0" y="231" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Keep metadata with records</text>
+<path d="M309 198 L359 198" stroke="#17786f" stroke-width="2.5" marker-end="url(#arrow)" fill="none"/>
+<path d="M639 198 L689 198" stroke="#17786f" stroke-width="2.5" marker-end="url(#arrow)" fill="none"/>
+<path d="M830 258 V294 H310 V365" fill="none" stroke="#17786f" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="35" y="340" font-family="Arial, sans-serif" font-size="17" fill="#17786f" font-weight="bold" text-anchor="start">REQUEST</text>
+<text x="415" y="340" font-family="Arial, sans-serif" font-size="17" fill="#17786f">Authenticated caller + explicit task scope</text>
+<rect x="35" y="376" width="170" height="134" rx="12" fill="white" stroke="#c9d8d5" stroke-width="2"/>
+<text x="120.0" y="410" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="middle">Verify caller</text>
+<text x="120.0" y="440" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Identity, tenant,</text>
+<text x="120.0" y="465" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">current entitlements</text>
+<rect x="225" y="376" width="170" height="134" rx="12" fill="white" stroke="#c9d8d5" stroke-width="2"/>
+<text x="310.0" y="410" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="middle">Find candidates</text>
+<text x="310.0" y="440" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Trusted retrieval</text>
+<text x="310.0" y="465" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">and applicable scope</text>
+<rect x="415" y="376" width="170" height="134" rx="12" fill="#fff3d3" stroke="#dfb351" stroke-width="2"/>
+<text x="500.0" y="410" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="middle">Eligibility gate</text>
+<text x="500.0" y="440" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Authorize before</text>
+<text x="500.0" y="465" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">model exposure</text>
+<rect x="605" y="376" width="170" height="134" rx="12" fill="white" stroke="#c9d8d5" stroke-width="2"/>
+<text x="690.0" y="410" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="middle">Build context</text>
+<text x="690.0" y="440" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Eligible evidence</text>
+<text x="690.0" y="465" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">then generation</text>
+<rect x="795" y="376" width="170" height="134" rx="12" fill="white" stroke="#c9d8d5" stroke-width="2"/>
+<text x="880.0" y="410" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="middle">Check answer</text>
+<text x="880.0" y="440" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">Support, citations,</text>
+<text x="880.0" y="465" font-family="Arial, sans-serif" font-size="17" fill="#526b77" font-weight="normal" text-anchor="middle">and limitations</text>
+<path d="M209 440 L221 440" stroke="#17786f" stroke-width="2.5" marker-end="url(#arrow)" fill="none"/>
+<path d="M399 440 L411 440" stroke="#17786f" stroke-width="2.5" marker-end="url(#arrow)" fill="none"/>
+<path d="M589 440 L601 440" stroke="#17786f" stroke-width="2.5" marker-end="url(#arrow)" fill="none"/>
+<path d="M779 440 L791 440" stroke="#17786f" stroke-width="2.5" marker-end="url(#arrow)" fill="none"/>
+<text x="35" y="555" font-family="Arial, sans-serif" font-size="20" fill="#17333f" font-weight="bold" text-anchor="start">The gate may filter before search or inside a trusted retrieval service.</text>
+<text x="35" y="589" font-family="Arial, sans-serif" font-size="18" fill="#526b77" font-weight="normal" text-anchor="start">No restricted passages may escape through a model, reranker, cache, log, or response.</text>
+<text x="35" y="620" font-family="Arial, sans-serif" font-size="18" fill="#17786f" font-weight="normal" text-anchor="start">Retrieved evidence is data. Tool authorization remains outside the model.</text>
+</svg>

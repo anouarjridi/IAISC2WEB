@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="600" viewBox="0 0 1020 600" role="img" aria-labelledby="title desc"><title id="title">From model output to a permitted action</title><desc id="desc">A six-step flow begins with input and tokens, proceeds through a model and decoding, then treats the generated result as a candidate. Evidence validation and authorization are separate application controls before an action.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#17786f"/></marker></defs><rect width="1020" height="600" rx="12" fill="#f5f8f6"/>
+<text x="34" y="42" font-family="Arial,sans-serif" font-size="25" font-weight="bold" fill="#17333f">From model output to a permitted action</text>
+<text x="34" y="73" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Generation estimates useful continuations. The application controls consequential use.</text>
+<rect x="40" y="115" width="280" height="130" rx="10" fill="white" stroke="#c9d8d3"/>
+<text x="58" y="147" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">1  Input + tokens</text>
+<text x="58" y="179" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Instructions, request, context</text>
+<text x="58" y="204" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Tokenizer-defined units</text>
+<rect x="370" y="115" width="280" height="130" rx="10" fill="white" stroke="#c9d8d3"/>
+<text x="388" y="147" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">2  Model</text>
+<text x="388" y="179" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Deployed parameters</text>
+<text x="388" y="204" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Next-token scores</text>
+<rect x="700" y="115" width="280" height="130" rx="10" fill="white" stroke="#c9d8d3"/>
+<text x="718" y="147" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">3  Decode</text>
+<text x="718" y="179" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Select the next token</text>
+<text x="718" y="204" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Repeat until a stop condition</text>
+<path d="M320 180H362" fill="none" stroke="#17786f" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M650 180H692" fill="none" stroke="#17786f" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M840 245V316" fill="none" stroke="#17786f" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="700" y="325" width="280" height="140" rx="10" fill="white" stroke="#c9d8d3"/>
+<text x="718" y="357" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">4  Candidate output</text>
+<text x="718" y="389" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Explanation or proposal</text>
+<text x="718" y="414" font-family="Arial,sans-serif" font-size="17" fill="#526b77">No automatic execution right</text>
+<rect x="370" y="325" width="280" height="140" rx="10" fill="white" stroke="#c9d8d3"/>
+<text x="388" y="357" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">5  Validate evidence</text>
+<text x="388" y="389" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Check facts and exact target</text>
+<text x="388" y="414" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Reject unsupported claims</text>
+<rect x="40" y="325" width="280" height="140" rx="10" fill="#e5f1ed" stroke="#c9d8d3"/>
+<text x="58" y="357" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">6  Authorize action</text>
+<text x="58" y="389" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Check identity and policy</text>
+<text x="58" y="414" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Only permitted operations</text>
+<path d="M700 395H658" fill="none" stroke="#17786f" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M370 395H328" fill="none" stroke="#17786f" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="40" y="510" width="940" height="55" rx="8" fill="#fff3d4"/>
+<text x="58" y="543" font-family="Arial,sans-serif" font-size="18" fill="#17333f">A likely token sequence is not proof of truth, and a generated command is not permission.</text>
+</svg>

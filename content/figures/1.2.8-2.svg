@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc"><title id="title">Compress repetitions without erasing a transition</title><desc id="desc">Twelve equivalent readiness-probe failures are grouped from an illustrative 1,800 tokens to 180 while preserving identity, status, count, times and source. A changed status is a separate observation.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#527580"/></marker></defs><rect width="1200" height="720" fill="#f5f8f6"/><g font-family="Arial, sans-serif">
+<text x="48" y="58" font-size="31" fill="#17333f" font-weight="bold" text-anchor="start">Compress repetitions without erasing a transition</text>
+<text x="48" y="99" font-size="19" fill="#526b77" font-weight="normal" text-anchor="start">Original conceptual illustration</text>
+<rect x="55" y="160" width="505" height="285" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="55" y="160" width="8" height="285" rx="4" fill="#17786f"/>
+<text x="79" y="200" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Repeated observations</text>
+<text x="79" y="244" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">Same Pod UID and readiness probe</text>
+<text x="79" y="282" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">HTTP 503 observed twelve times</text>
+<text x="79" y="320" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">Interval: 09:10–09:12</text>
+<text x="79" y="358" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">Illustrative total: 1,800 tokens</text>
+<rect x="640" y="160" width="505" height="285" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="640" y="160" width="8" height="285" rx="4" fill="#17786f"/>
+<text x="664" y="200" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Evidence-preserving group</text>
+<text x="664" y="244" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">UID + probe type + HTTP status</text>
+<text x="664" y="282" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">Count + first / last observation</text>
+<text x="664" y="320" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">Source reference + uncertainty</text>
+<text x="664" y="358" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">Illustrative summary: 180 tokens</text>
+<path d="M 568 300 L 630 300" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="55" y="485" width="1090" height="90" rx="16" fill="#e6f4ee" stroke="#96c6b5" stroke-width="2"/>
+<text x="80" y="522" font-size="23" fill="#17333f" font-weight="bold" text-anchor="start">Status 240 + grouped probes 180 + application excerpt 640 = 1,060</text>
+<text x="80" y="556" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">The selected evidence fits the 2,400-token evidence allowance.</text>
+<rect x="55" y="600" width="1090" height="75" rx="16" fill="#fff3d4" stroke="#dfb351" stroke-width="2"/>
+<text x="80" y="632" font-size="25" fill="#17333f" font-weight="bold" text-anchor="start">If a probe changes to HTTP 200, retain it separately.</text>
+<text x="80" y="661" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">A shorter account must still describe what actually happened.</text>
+</g></svg>

@@ -89,10 +89,23 @@ const server = http.createServer((req, res) => {
       await page.screenshot({path:path.join(root,`test-results/lesson-${topic.id}-mobile.png`)});
       await page.setViewportSize({width:1440,height:1000});
     }
-    const module = catalog.domains[0].objectives[0];
-    const quiz = JSON.parse(fs.readFileSync(path.join(root,module.quizPath)));
-    await page.goto(`${base}#/quiz/${module.id}`);
-    await checkQuiz(quiz); routes++;
+    const modules = catalog.domains.flatMap(d => d.objectives).filter(o => o.quizPath);
+    const moduleQuizzes = modules.map(o => ({...o, data:JSON.parse(fs.readFileSync(path.join(root,o.quizPath)))}));
+    for (const [i, module] of moduleQuizzes.entries()) {
+      if (i === 0) await page.goto(`${base}#/quiz/${module.id}`);
+      else await page.evaluate(id => {location.hash = `#/quiz/${id}`;}, module.id);
+      await checkQuiz(module.data); routes++;
+    }
+    // Each review keeps its own attempt while navigating within the same page.
+    if (moduleQuizzes.length > 1) {
+      const first = moduleQuizzes[0], last = moduleQuizzes.at(-1);
+      await page.evaluate(id => {location.hash = `#/quiz/${id}`;}, first.id);
+      await page.getByText(`Practice score: 0/${first.data.questions.length} · 0%`,{exact:true}).waitFor();
+      await page.getByRole('button',{name:'Try again'}).click();
+      assert.equal(await page.locator('.quiz-score').count(),0);
+      await page.evaluate(id => {location.hash = `#/quiz/${id}`;}, last.id);
+      await page.getByText(`Practice score: 0/${last.data.questions.length} · 0%`,{exact:true}).waitFor();
+    }
     await page.reload();
     await page.locator('#quiz-form').waitFor();
     assert.equal(await page.locator('.quiz-score').count(),0,'Reload must clear temporary attempts');
@@ -101,7 +114,7 @@ const server = http.createServer((req, res) => {
     await page.getByRole('button',{name:'Menu',exact:true}).click();
     await page.getByRole('link',{name:/Course index/}).click();
     await page.locator('#topic-search').fill('1.2.3');
-    await page.getByText('1 of 197 topics shown',{exact:true}).waitFor();
+    await page.getByText(`1 of ${topics.length} topics shown`,{exact:true}).waitFor();
     await page.locator('#topic-search').fill('no-match-xyz');
     await page.getByRole('heading',{name:'No matching topics'}).waitFor();
     await page.goto(`${base}#/topic/missing`);
@@ -132,7 +145,7 @@ const server = http.createServer((req, res) => {
     await failure.locator('#quiz-form').waitFor();
     await failure.setViewportSize({width:1440,height:1000});
     await failure.screenshot({path:path.join(root,'docs/module-1.1-desktop.png')});
-    const result={passed:true,routes,lessons:ready.length,figures,questions,mobile:true,search:true,asyncRace:true,missingLessonRetry:true,browserErrors:errors};
+    const result={passed:true,routes,lessons:ready.length,figures,questions,moduleReviews:moduleQuizzes.length,quizIsolation:moduleQuizzes.length>1,mobile:true,search:true,asyncRace:true,missingLessonRetry:true,browserErrors:errors};
     fs.writeFileSync(path.join(root,'test-results/course-checks.json'),JSON.stringify(result,null,2));
     console.log(JSON.stringify(result));
   } finally {await browser.close();}

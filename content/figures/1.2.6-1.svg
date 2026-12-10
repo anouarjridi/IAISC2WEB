@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 660" role="img" aria-labelledby="title126a desc126a">
+  <title id="title126a">Separate evidence, exact fields and derived prose</title>
+  <desc id="desc126a">Raw input enters schema parsing. An authorised original record is retained separately under access and retention rules. Exact structured fields support validated lookups. Derived prose undergoes field-specific transformations, checks and minimisation before model input. The model has no direct path to the protected original record.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#526b77"/></marker></defs>
+  <rect width="1040" height="660" rx="20" fill="#f5f8f6"/>
+  <g font-family="Arial, sans-serif" fill="#17333f">
+    <text x="32" y="42" font-size="25" font-weight="700">Different representations. Different jobs.</text>
+    <text x="32" y="73" font-size="16" fill="#526b77">Conceptual preprocessing pipeline for event records and operator notes</text>
+    <g stroke="#526b77" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+      <path d="M270 160 H355"/><path d="M635 160 H710"/>
+      <path d="M155 205 V280"/><path d="M495 205 V280"/>
+      <path d="M635 330 H710"/><path d="M855 390 V455"/>
+      <path d="M495 390 V455"/>
+    </g>
+    <rect x="40" y="115" width="230" height="90" rx="12" fill="#dcefe9" stroke="#17786f"/>
+    <text x="60" y="150" font-size="20" font-weight="700">Incoming event</text>
+    <text x="60" y="181" font-size="16">Structured fields + notes</text>
+    <rect x="355" y="115" width="280" height="90" rx="12" fill="#dcefe9" stroke="#17786f"/>
+    <text x="375" y="150" font-size="20" font-weight="700">Parse by schema</text>
+    <text x="375" y="181" font-size="16">Validate types and field rules</text>
+    <rect x="710" y="115" width="290" height="90" rx="12" fill="#dcefe9" stroke="#17786f"/>
+    <text x="730" y="150" font-size="20" font-weight="700">Exact fields</text>
+    <text x="730" y="181" font-size="16">Validated operational lookups</text>
+    <rect x="40" y="280" width="230" height="110" rx="12" fill="#e6edf2" stroke="#7393ab"/>
+    <text x="60" y="314" font-size="19" font-weight="700">Protected evidence</text>
+    <text x="60" y="342" font-size="16">Authorised source record</text>
+    <text x="60" y="368" font-size="16">Access + retention policy</text>
+    <rect x="355" y="280" width="280" height="110" rx="12" fill="#fff0c9" stroke="#c69a35"/>
+    <text x="375" y="314" font-size="20" font-weight="700">Derived prose</text>
+    <text x="375" y="342" font-size="16">Field-specific transformations</text>
+    <text x="375" y="368" font-size="16">Versioned and traceable</text>
+    <rect x="710" y="280" width="290" height="110" rx="12" fill="#fff0c9" stroke="#c69a35"/>
+    <text x="730" y="314" font-size="20" font-weight="700">Check and minimise</text>
+    <text x="730" y="342" font-size="16">Inspect consumed representation</text>
+    <text x="730" y="368" font-size="16">Apply destination permissions</text>
+    <rect x="355" y="455" width="280" height="80" rx="12" fill="#ffffff" stroke="#a8bfbb"/>
+    <text x="375" y="487" font-size="20" font-weight="700">Search index</text>
+    <text x="375" y="514" font-size="16">Enforce document access here too</text>
+    <rect x="710" y="455" width="290" height="80" rx="12" fill="#ffffff" stroke="#a8bfbb"/>
+    <text x="730" y="487" font-size="20" font-weight="700">Model input</text>
+    <text x="730" y="514" font-size="16">Permitted content; tools constrained</text>
+    <rect x="32" y="575" width="976" height="60" rx="10" fill="#17333f"/>
+    <text x="52" y="601" font-size="17" fill="#ffffff">Retention does not imply disclosure. No direct model access to protected original evidence.</text>
+    <text x="52" y="624" font-size="15" fill="#cee1df">All branches need access controls; derived text and search results can still contain sensitive information.</text>
+  </g>
+</svg>

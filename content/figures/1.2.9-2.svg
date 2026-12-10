@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc"><title id="title">A small unfiltered candidate set can miss allowed records</title><desc id="desc">The unfiltered top three contains A-private-1, A-private-2 and B-current-1. Removing inaccessible A records leaves only one B result. Searching the eligible B set can retrieve B-current-1 and B-current-2.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#527580"/></marker></defs><rect width="1200" height="720" fill="#f5f8f6"/><g font-family="Arial, sans-serif">
+<text x="48" y="58" font-size="31" fill="#17333f" font-weight="bold" text-anchor="start">A small unfiltered candidate set can miss allowed records</text>
+<text x="48" y="99" font-size="19" fill="#526b77" font-weight="normal" text-anchor="start">Teaching ranking — scores illustrate order, not measured confidence</text>
+<rect x="50" y="150" width="510" height="350" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="50" y="150" width="8" height="350" rx="4" fill="#17786f"/>
+<text x="74" y="190" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Unfiltered top three</text>
+<text x="74" y="234" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">0.97  A-private-1  → reject</text>
+<text x="74" y="272" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">0.95  A-private-2  → reject</text>
+<text x="74" y="310" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">0.91  B-current-1  → retain</text>
+<text x="74" y="348" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">After access filter: ONE result</text>
+<rect x="640" y="150" width="510" height="350" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="640" y="150" width="8" height="350" rx="4" fill="#17786f"/>
+<text x="664" y="190" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Search eligible tenant B</text>
+<text x="664" y="234" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">0.91  B-current-1  → retain</text>
+<text x="664" y="272" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">0.84  B-current-2  → retain</text>
+<text x="664" y="310" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">Two eligible neighbours found</text>
+<text x="664" y="348" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">Result quality depends on search</text>
+<rect x="50" y="545" width="1100" height="115" rx="16" fill="#fff3d4" stroke="#dfb351" stroke-width="2"/>
+<text x="80" y="585" font-size="26" fill="#17333f" font-weight="bold" text-anchor="start">Both paths must enforce authorisation BEFORE disclosure.</text>
+<text x="80" y="625" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Keep forbidden candidates out of the model, caller, caches and unrestricted logs.</text>
+</g></svg>

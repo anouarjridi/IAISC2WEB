@@ -1,0 +1,141 @@
+{
+  "id": "1.2.9",
+  "title": "Vector databases",
+  "version": 1,
+  "objectives": [
+    "Describe how vector records, metadata and source references support retrieval.",
+    "Compare exact nearest-neighbour search with approximate indexes and interpret recall.",
+    "Choose compatible embedding and distance configurations, with lexical retrieval where appropriate.",
+    "Enforce tenant and document access before retrieved content reaches a model or caller.",
+    "Plan index updates, deletion, version migration and evaluation across the retrieval lifecycle."
+  ],
+  "prerequisites": [
+    "1.2.3 — Retrieval-Augmented Generation (RAG)",
+    "1.2.7 — Embeddings and context windows"
+  ],
+  "sections": [
+    {
+      "id": "what-the-database-does",
+      "title": "A vector database retrieves records; it does not verify answers",
+      "html": "<p>A <strong>vector database</strong> stores and searches numerical representations of items, usually alongside identifiers and metadata. It may be a specialised system or vector functionality inside a relational database or search service. An embedding model produces a representation; an index accelerates comparisons; the database returns matching records or references. A language model may later use their content to answer a question. These roles are separate.</p><p>Vector retrieval is useful when relevant text uses different words from a query. An engineer searching for “a workload cannot find a machine” may need a Pod-scheduling runbook. Exact lexical lookup remains valuable for identifiers, error codes, product versions and quoted phrases. <strong>Hybrid retrieval</strong> combines vector and lexical candidates through a defined ranking or fusion strategy. It is not necessarily a simple average of scores that have different scales.</p><p>The first returned item is a candidate selected by the configured representation and algorithm. The database does not establish that its contents are current, safe to execute, suitable for production or visible to the caller. A retrieval service must apply those requirements explicitly. The generator should receive authorised evidence and its provenance, not unexplained similarity scores presented as facts.</p>"
+    },
+    {
+      "id": "record-model",
+      "title": "Design records for provenance and controlled changes",
+      "html": "<p>A useful vector record connects the representation to a particular source revision and access scope. One document may produce several chunks; each chunk must retain enough context to identify its parent and avoid losing the conditions attached to a procedure. A vector-only record without reliable source linkage is difficult to audit, update or delete consistently.</p><table><thead><tr><th scope=\"col\">Record information</th><th scope=\"col\">Purpose</th></tr></thead><tbody><tr><th scope=\"row\">Stable document and chunk IDs</th><td>Connect results, updates and deletions to the intended source.</td></tr><tr><th scope=\"row\">Source revision and provenance</th><td>Identify the exact content, origin, approval state and relevant timestamps.</td></tr><tr><th scope=\"row\">Embedding configuration</th><td>Track encoder/version, dimensionality, preprocessing and normalisation.</td></tr><tr><th scope=\"row\">Access metadata</th><td>Represent tenant, ownership, group or document-policy attributes used by trusted enforcement.</td></tr><tr><th scope=\"row\">Text or controlled source pointer</th><td>Supply evidence without losing source identity or bypassing source access rules.</td></tr><tr><th scope=\"row\">Lifecycle state</th><td>Distinguish active, superseded, quarantined or deleted material.</td></tr></tbody></table><p>Do not trust an uploaded document's own statement of its tenant, owner or approval status. A trusted ingestion process derives and validates these fields from authoritative identity and content systems. Apply permissions to embedding generation too: sending a sensitive source to an external embedding service is itself a data transfer.</p><figure><img src=\"../content/figures/1.2.9-1.svg\" alt=\"A controlled ingestion path links an authorised source revision to chunk IDs, embedding configuration and access metadata, then a versioned vector index. Query identity and compatible embeddings lead to authorised evidence with source references.\"><figcaption><strong>Figure 1.2.9-1 — Keep identity, provenance and version information attached throughout retrieval.</strong> Original conceptual illustration; quantities are teaching examples, not measured system performance.</figcaption></figure><p>Figure 1.2.9-1 shows two paths that meet at the index. Ingestion establishes the record; querying supplies a validated identity and a compatible representation. Neither path should silently replace trusted access metadata with model-generated text.</p>"
+    },
+    {
+      "id": "index-and-metric",
+      "title": "Exact and approximate search solve a defined comparison problem",
+      "html": "<p><strong>Exact nearest-neighbour search</strong> evaluates the eligible vector set under the chosen metric and identifies the closest results. It provides a useful baseline but can be expensive at large scale. Exactness concerns the numerical search problem: it does not guarantee that the embedding captures the user's intent or that the nearest document contains a correct answer.</p><p><strong>Approximate nearest-neighbour (ANN) search</strong> uses an index to avoid evaluating every candidate in the same way. It trades some retrieval completeness for lower query work, with results affected by data, configuration and implementation. An <strong>HNSW</strong> index navigates a layered proximity graph. An <strong>IVF</strong>-style index organises vectors into regions or lists and searches selected regions. Different choices affect memory, build work, update behaviour and the relationship between latency and recall; no index is best for every workload.</p><p>Use a metric supported by the embedding model and match the query's operations to the index. Cosine compares directions, a dot product also reflects magnitude unless vectors are suitably normalised, and Euclidean distance measures separation. Some APIs expose distance, others similarity or transformed scores. Same-dimensional vectors from unrelated encoders are not automatically compatible.</p><p>Build and query parameters can increase search effort and improve recall while costing more latency or resources. Measure this on representative workloads, including restrictive access filters. Do not select settings solely from a vendor's demonstration or treat an unfiltered benchmark as evidence for a tenant-filtered production workload.</p>"
+    },
+    {
+      "id": "authorisation-and-filtering",
+      "title": "Separate filter placement from the disclosure boundary",
+      "html": "<p>Resolve the caller's identity and authorised scope on the trusted server. Enforce tenant and document policies for every retrieval path, including direct record lookup, hybrid search, cached answers and source downloads. A tenant ID supplied by the caller is a claim to validate, not permission to read that tenant's content. Database-level controls, service identities and application checks should have explicit responsibilities.</p><p><strong>Prefiltering</strong> restricts eligible records before or during vector traversal. <strong>Postfiltering</strong> removes disallowed candidates after a search stage. Exact ordering and scope vary by product and distributed query implementation. A trusted retrieval component can search candidates and then authorise them before any disclosure; postfiltering is not inherently a confidentiality violation. However, passing raw candidates to a generator and asking it to hide unauthorised content is too late.</p><figure><img src=\"../content/figures/1.2.9-2.svg\" alt=\"An unfiltered top-three list contains two inaccessible tenant A records and one accessible tenant B record. Filtering leaves one result, while searching eligible tenant B records yields its two closest records. Both safe paths must enforce authorisation before disclosure.\"><figcaption><strong>Figure 1.2.9-2 — Filtering can change recall; access checks must precede disclosure.</strong> Original conceptual illustration; quantities are teaching examples, not measured system performance.</figcaption></figure><p>Figure 1.2.9-2 illustrates a recall problem: searching only a small unfiltered candidate list can miss eligible records outside that list. Oversampling or product-supported iterative search may help; prefiltering or a separate tenant partition may be more appropriate. Never fill an incomplete result set with unauthorised records.</p><p>Keep raw candidates within the authorised trusted service boundary. A log, tracing exporter, reranking service or model can be a disclosure destination too. Recheck access where stale index metadata could outlive a permission revocation. Include effective access scope and relevant versions in cache isolation, or invalidate cached results when permissions change. Restrict service credentials and direct index access so clients cannot bypass the intended query path.</p>"
+    },
+    {
+      "id": "lifecycle",
+      "title": "Updates and deletion cover more than one live index",
+      "html": "<p>A source change can require new chunks and embeddings, retirement of old chunks and refreshed metadata. Update content and access information as a consistent versioned set. A changed access policy may need to take effect before slower re-embedding completes; do not make revocation depend only on a future ingestion job.</p><p>For an encoder migration, build a versioned replacement index and evaluate it before switching compatible query encoding and document representations together. Retain a matched rollback configuration with the correct access policy. Avoid mixing old and new representations merely because their dimension counts match.</p><p>A deletion request may affect source text, chunks, vectors, replicas, caches, intermediate exports and retained backups. Establish a documented policy for each. Removing one live record does not prove that cached text or restored copies are inaccessible. Use tombstones or equivalent lifecycle records where appropriate, verify propagation, and ensure restore procedures reapply deletion and permission changes. Backup expiry and legal retention can follow distinct policies; state their actual guarantees rather than promising instant physical erasure everywhere.</p><p>Stored embeddings may reveal relationships or link back to people and documents. Treat them as derived data under an appropriate classification. Encryption at rest and in transit protects certain access paths but does not stop a legitimate overprivileged service from retrieving forbidden content.</p>"
+    },
+    {
+      "id": "scenario",
+      "title": "Worked scenario: the highest score belongs to another tenant",
+      "html": "<p>A hypothetical organisation runs a shared internal runbook search service. The signed-in engineer is authorised only for tenant B's production runbooks. The service derives this scope from validated identity and current access policy. It requests two relevant records for a scheduling question. For illustration, an unfiltered exact ranking contains A-private-1 at 0.97, A-private-2 at 0.95, B-current-1 at 0.91, A-private-3 at 0.90 and B-current-2 at 0.84.</p><p>If a trusted search stage fetches only the first three and then filters by current access, it returns B-current-1 alone. It does not expose the A records, but it misses a useful eligible B record. Increasing the candidate effort or searching the eligible B set can return B-current-1 and B-current-2. Similarity scores do not override tenant policy.</p><p>Now a user loses access to B-current-1 while a cached answer still cites its full text. A correct index filter on new searches does not fix that cache. The application must enforce current permissions for cached content or invalidate the affected entries. General-purpose logs containing raw A-private text would be another leak even if the answer shown to the engineer contains only B records.</p><p>The security review checks both disclosure and retrieval quality: no forbidden document, snippet or cached answer reaches the engineer or model; relevant permitted records remain findable; returned source revisions are current; and the generated explanation is supported by those records. These are separate acceptance conditions.</p>"
+    },
+    {
+      "id": "evaluation-and-practice",
+      "title": "Evaluate search quality and practise interpreting recall",
+      "html": "<p>Use representative queries, expected relevant sources and forbidden-result checks. Compare ANN results with exact results using the same eligible corpus and metric to isolate approximation effects. <strong>Recall@k</strong> against an exact baseline measures how many of the exact top-k neighbours were recovered. This is different from judging which documents a human considers relevant, and different again from assessing whether the final generated answer is grounded and correct.</p><p>Also measure latency distributions, resource consumption, freshness, permission-revocation propagation and behaviour under selective filters. A system that responds quickly by omitting the important permitted record has not met the learning application's retrieval objective.</p><p><strong>Exercise.</strong> For one authorised query, the exact top-three neighbours are {v2, v5, v8}. An ANN run returns {v2, v5, v9}. Calculate recall@3 against that baseline. Does the result establish a 66.7% probability that the generated answer is correct?</p><details><summary>Reveal the worked answer</summary><p>Two of the three exact neighbours were recovered, so recall@3 is 2/3, approximately 66.7%. This measures recovery of that numerical baseline for this query. It does not establish answer correctness or confidentiality. Inspect the documents' relevance and applicability, verify access, assess evidence in the assembled prompt, and evaluate the final answer separately. Repeat across representative queries rather than treating one case as overall system quality.</p></details>"
+    },
+    {
+      "id": "misconceptions-and-references",
+      "title": "Misconceptions and further reading",
+      "html": "<p>A vector index is not a permission system by itself. A nearest neighbour is not a verified fact. Exact search is exact only under its representation, metric and eligible set; ANN recall does not measure factual confidence. Returning fewer authorised results is preferable to leaking a forbidden item, but repeated omissions still require retrieval-quality work.</p><p>Vector storage does not anonymise source content, and live-index deletion does not automatically clear every cache or backup. A database feature labelled filtering needs a verified enforcement path: inspect who controls the predicate, where it runs and whether any earlier component receives protected text.</p><p>This lesson was authored for the web course; no local LaTeX source exists for topic 1.2.9. The following public references were checked on 10 December 2026. Product-specific capabilities and defaults can change; consult the applicable release before implementation.</p><ul><li><a href=\"https://learn.microsoft.com/en-us/azure/search/vector-search-overview\" target=\"_blank\" rel=\"noopener\">Microsoft documentation: vector search overview</a> — vector fields, similarity and hybrid retrieval concepts.</li><li><a href=\"https://learn.microsoft.com/en-us/azure/search/vector-search-filters\" target=\"_blank\" rel=\"noopener\">Microsoft documentation: filters in vector queries</a> — filtering stages and their recall/performance trade-offs.</li><li><a href=\"https://github.com/pgvector/pgvector#readme\" target=\"_blank\" rel=\"noopener\">pgvector project documentation</a> — exact search, approximate indexes, distance operators, filtering and recall evaluation.</li></ul>"
+    }
+  ],
+  "summary": [
+    "Keep source identity, embedding configuration, access metadata and lifecycle state with vector records.",
+    "Exact search solves a numerical nearest-neighbour problem; ANN trades search effort against recovery of neighbours.",
+    "Match embedding spaces and metrics, and use lexical or hybrid retrieval where exact terms matter.",
+    "Enforce current authorisation before any model, caller, cache or log receives protected content.",
+    "Evaluate relevance, recall, latency, freshness and isolation separately; propagate updates and deletions across all retained copies."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.2.9-q1",
+        "prompt": "A tenant B engineer requests two runbooks. Trusted retrieval obtains an unfiltered top-three list containing two tenant A records and one B record. Current access filtering leaves one result. What is the correct response?",
+        "options": [
+          "Return the best A record because its score is highest.",
+          "Pass all three to the model with an instruction to mention only B.",
+          "Keep A records undisclosed and improve eligible-candidate retrieval if two relevant authorised records exist.",
+          "Disable access filtering until the vector index is rebuilt."
+        ],
+        "correctIndex": 2,
+        "explanation": "Authorisation takes priority over filling a result count. A small unfiltered candidate set can reduce authorised recall; adjust search without disclosing forbidden candidates.",
+        "optionExplanations": [
+          "Similarity does not grant permission.",
+          "The model would already receive protected content.",
+          "Correct: preserve confidentiality and address retrieval quality separately.",
+          "An index rebuild does not justify disabling access controls."
+        ]
+      },
+      {
+        "id": "1.2.9-q2",
+        "prompt": "An exact top-three baseline is {v2,v5,v8}; an ANN query returns {v2,v5,v9} over the same eligible corpus. What does recall@3 against this baseline equal?",
+        "options": [
+          "100%, because three results were returned.",
+          "2/3, measuring recovery of the exact neighbours rather than probability of answer correctness.",
+          "1/3, because one result differs.",
+          "A score that proves no unauthorised content can be returned."
+        ],
+        "correctIndex": 1,
+        "explanation": "The intersection contains two of the three exact neighbours. Recall measures that recovery, not factual accuracy or authorisation.",
+        "optionExplanations": [
+          "Result count is not overlap with the expected neighbours.",
+          "Correct: two expected neighbours were recovered out of three.",
+          "One-third is the fraction missed, not the fraction recovered.",
+          "Recall alone does not test access enforcement."
+        ]
+      },
+      {
+        "id": "1.2.9-q3",
+        "prompt": "A source document is deleted from the live vector index, but old generated answers can still quote it from a cache. Which conclusion is correct?",
+        "options": [
+          "Deletion is complete because the database record is gone.",
+          "Cached text is safe because it no longer has a live vector.",
+          "The cache should re-embed the deleted text automatically.",
+          "Deletion handling must include affected caches and other retained copies according to policy."
+        ],
+        "correctIndex": 3,
+        "explanation": "Index deletion addresses one copy. Cached content, replicas, exports and restore paths need explicit lifecycle handling.",
+        "optionExplanations": [
+          "A live-index operation does not prove that all retained content is inaccessible.",
+          "The text remains a disclosure even without its original vector.",
+          "Re-embedding would recreate derived content instead of respecting deletion.",
+          "Correct: inventory retained copies, propagate policy and verify behaviour."
+        ]
+      },
+      {
+        "id": "1.2.9-q4",
+        "prompt": "A team changes its embedding provider but retains old document vectors because both providers output the same number of coordinates. What should the deployment review require?",
+        "options": [
+          "Evidence of compatible query/document spaces and metrics, or a controlled re-embedding and matched index migration.",
+          "Only a check that the database accepts the vector length.",
+          "Changing from cosine to Euclidean distance without evaluation.",
+          "Increasing the requested number of search results until the answer appears plausible."
+        ],
+        "correctIndex": 0,
+        "explanation": "Dimensionality alone does not establish semantic compatibility. Versioned migration and evaluation keep query and document representations consistent.",
+        "optionExplanations": [
+          "Correct: verify compatibility or replace the incompatible representation consistently.",
+          "Shape validation is necessary but does not validate meaning.",
+          "A different metric does not generally repair unrelated embedding spaces.",
+          "A plausible output is not evidence that the retrieval configuration is correct."
+        ]
+      }
+    ]
+  }
+}

@@ -4,6 +4,7 @@ const main = document.querySelector('#main');
 const navigation = document.querySelector('#navigation');
 const menuButton = document.querySelector('.menu-toggle');
 let domains = [];
+let officialOutline = null;
 let allTopics = [];
 let routeVersion = 0;
 const contentCache = new Map();
@@ -52,7 +53,7 @@ function objectiveCard(objective, shownTopics = null) {
 }
 
 function curriculum() {
-  main.innerHTML = `${breadcrumb([{ title: 'Course index' }])}<div class="eyebrow">The complete learning path</div><h1>Course index</h1><p class="lede">Six domains. One connected learning journey. This index comes from the existing project outline; official exam alignment has not yet been verified.</p><div class="search-wrap"><label for="topic-search">Find a topic by title or identifier</label><input id="topic-search" type="search" placeholder="Try: prompt injection, governance, 1.2.3…" autocomplete="off"><p id="search-count" class="search-result-count" aria-live="polite"></p></div><div id="curriculum-results" class="objective-list"></div>`;
+  main.innerHTML = `${breadcrumb([{ title: 'Course index' }])}<div class="eyebrow">The complete learning path</div><h1>Course index</h1><p class="lede">${officialOutline ? `Mapped to the ISC2 pilot outline effective ${escapeHTML(officialOutline.effectiveDate)}. This independent course uses original lessons and practice questions.` : 'Six domains. One connected learning journey. Official exam alignment has not yet been verified.'}</p><div class="search-wrap"><label for="topic-search">Find a topic by title or identifier</label><input id="topic-search" type="search" placeholder="Try: prompt injection, governance, 1.2.3…" autocomplete="off"><p id="search-count" class="search-result-count" aria-live="polite"></p></div><div id="curriculum-results" class="objective-list"></div>`;
   const renderResults = query => {
     const filter = query.trim().toLowerCase();
     const results = domains.flatMap(domain => domain.objectives.map(objective => ({ objective, matched: objective.topics.filter(topic => `${topic.id} ${topic.title} ${objective.title} ${domain.title}`.toLowerCase().includes(filter)) }))).filter(result => result.matched.length);
@@ -65,7 +66,7 @@ function curriculum() {
 }
 
 function domainPage(domain) {
-  main.innerHTML = `${breadcrumb([{ title: `Domain ${domain.id}` }])}<div class="eyebrow">Domain ${escapeHTML(domain.id)}</div><h1>${escapeHTML(domain.title)}</h1><p class="lede">${domain.objectives.length} objectives · ${topicsOf(domain).length} topics. Follow the objectives in order or revisit the areas you want to strengthen.</p><div class="info-panel"><h3>Content development, at a glance</h3>${coverage(topicsOf(domain))}<p class="coverage-note">Available web lessons can be read now; publication and learner completion are separate. Synchronized learner progress is not connected.</p></div><div class="section-heading"><h2>Learning objectives</h2><a class="text-link" href="#/curriculum">Full course index →</a></div><div class="objective-list">${domain.objectives.map(objective => objectiveCard(objective)).join('')}</div>`;
+  main.innerHTML = `${breadcrumb([{ title: `Domain ${domain.id}` }])}<div class="eyebrow">Domain ${escapeHTML(domain.id)}</div><h1>${escapeHTML(domain.title)}</h1><p class="lede">${domain.objectives.length} objectives · ${topicsOf(domain).length} topics. Follow the objectives in order or revisit the areas you want to strengthen.</p>${domain.pilotExamWeightPercent != null ? `<p class="review-note">Pilot exam weight: <strong>${escapeHTML(domain.pilotExamWeightPercent)}%</strong> · examination emphasis, separate from the content availability below.</p>` : ''}<div class="info-panel"><h3>Content development, at a glance</h3>${coverage(topicsOf(domain))}<p class="coverage-note">Available web lessons can be read now; publication and learner completion are separate. Synchronized learner progress is not connected.</p></div><div class="section-heading"><h2>Learning objectives</h2><a class="text-link" href="#/curriculum">Full course index →</a></div><div class="objective-list">${domain.objectives.map(objective => objectiveCard(objective)).join('')}</div>`;
 }
 
 function objectivePage(domain, objective) {
@@ -249,6 +250,7 @@ async function initialize() {
     const response = await fetch('../content/catalog.json');
     if (!response.ok) throw new Error(`Catalog request returned ${response.status}`);
     const catalog = await response.json();
+    officialOutline = catalog.officialAlignment === 'pilot-outline-mapped' ? catalog.officialOutline : null;
     domains = catalog.domains.map(domain => ({ ...domain, id: String(domain.id), objectives: domain.objectives.map(objective => ({ ...objective, id: String(objective.id), topics: objective.topics.map(topic => ({ ...topic, id: String(topic.id) })) })) }));
     allTopics = domains.flatMap(topicsOf);
     document.querySelector('#topic-count').textContent = allTopics.length;

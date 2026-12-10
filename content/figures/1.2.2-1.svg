@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="600" viewBox="0 0 1020 600" role="img" aria-labelledby="title desc"><title id="title">A useful prompt makes the task checkable</title><desc id="desc">The application keeps its instructions separate from untrusted evidence. The model generates a candidate response. Trusted application checks assess output structure, factual support and permission before consequential use.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#17786f"/></marker></defs><rect width="1020" height="600" rx="12" fill="#f5f8f6"/>
+<text x="34" y="42" font-family="Arial,sans-serif" font-size="25" font-weight="bold" fill="#17333f">A useful prompt makes the task checkable</text>
+<text x="34" y="73" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Clear instructions help behaviour; they do not grant access or verify generated claims.</text>
+<rect x="35" y="130" width="320" height="130" rx="10" fill="#e5f1ed" stroke="#c9d8d3"/>
+<text x="53" y="162" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">Application-owned instructions</text>
+<text x="53" y="194" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Task + scope + constraints</text>
+<text x="53" y="219" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Uncertainty + output contract</text>
+<rect x="35" y="310" width="320" height="130" rx="10" fill="white" stroke="#c9d8d3"/>
+<text x="53" y="342" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">Labelled external evidence</text>
+<text x="53" y="374" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Source, identity, timestamp</text>
+<text x="53" y="399" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Content remains untrusted</text>
+<rect x="430" y="235" width="195" height="120" rx="10" fill="white" stroke="#c9d8d3"/>
+<text x="448" y="267" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">Model</text>
+<text x="448" y="299" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Candidate answer</text>
+<text x="448" y="324" font-family="Arial,sans-serif" font-size="17" fill="#526b77">or tool arguments</text>
+<rect x="705" y="145" width="280" height="290" rx="10" fill="#e5f1ed" stroke="#c9d8d3"/>
+<text x="723" y="177" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">Trusted application checks</text>
+<text x="723" y="209" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Structure: expected fields?</text>
+<text x="723" y="234" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Facts: supported by records?</text>
+<text x="723" y="259" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Scope: correct target/time?</text>
+<text x="723" y="284" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Authority: allowed action?</text>
+<text x="723" y="309" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Policy: permitted values?</text>
+<path d="M355 195H390V290H422" fill="none" stroke="#17786f" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M355 375H390V298" fill="none" stroke="#17786f" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M625 295H697" fill="none" stroke="#17786f" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="35" y="500" width="950" height="60" rx="8" fill="#fff3d4"/>
+<text x="52" y="526" font-family="Arial,sans-serif" font-size="18" fill="#17333f">“Act as an expert” changes framing, not permissions.</text>
+<text x="52" y="549" font-family="Arial,sans-serif" font-size="17" fill="#17333f">A namespace can be valid JSON and still be unauthorized for the caller.</text>
+</svg>

@@ -1,6 +1,10 @@
 # Project status
 
-Updated: 2026-12-10. Scope: complete module 1.1 content and tested course preview.
+Updated: 2026-12-10. Scope: modules 1.1–1.2, verified pilot-outline mapping, and private Azure deployment work.
+
+The delivery ledger below is current. Dated logs later in this file preserve
+the state at each earlier milestone; their former limitations may since have
+been resolved.
 
 ## Confirmed decisions
 
@@ -19,15 +23,17 @@ Updated: 2026-12-10. Scope: complete module 1.1 content and tested course previe
 | Inventory source curriculum | Done | 6 domains, 41 objectives, 197 topics; 13 lesson sources |
 | English index and structured catalog | Done | `content/catalog.json`, `docs/COURSE_INDEX.md` |
 | Editorial percentages | Done | Generated `docs/EDITORIAL_PROGRESS.md`; update after content changes |
-| Azure architecture and identity model | Proposed | `docs/ARCHITECTURE.md`; confirm plans, budget and tenant policy |
-| Navigable course design | Preview tested | 245 routes, complete lessons, quiz/retry, search and mobile navigation verified |
-| Official syllabus alignment | Pending | Obtain current certification title and exam-outline version |
-| Entra sign-in and role enforcement | Not started | Implement and test tenant restrictions and learner/admin permissions |
+| Azure architecture and identity model | Implementation underway | Static Web Apps Standard production bundle with tenant-specific authentication; see `deploy/README.md` |
+| Navigable course design | Tested | 246 hierarchy/review routes, fourteen lessons, 28 figures, 76 questions and quiz isolation passed; no browser errors |
+| Official syllabus alignment | Pilot outline mapped | All 6 domains, 41 objectives and 197 bullets match the outline effective 2026-10-26; see `docs/OFFICIAL_ALIGNMENT.md` |
+| Entra sign-in and role enforcement | Owner sign-in confirmed | Owner confirmed course display after login on 2026-12-10; assignment required and anonymous protection verified; unassigned/external-user tests remain unperformed |
 | Persistent learner progression | Not started | Server-owned identity; database, versioning and cross-device tests |
 | Production quiz scoring | Not started | Server-side question keys, attempts, score and feedback |
 | Convert module 1.1 | Available for review | Five complete lessons, ten editable SVG figures, 20 lesson questions and eight module review questions |
-| Editorial publication | Pending | All five lessons and quizzes have status `review`; source and technical checks do not replace editorial review |
-| Azure deployment | Not started | No Azure resources provisioned |
+| Convert module 1.2 | Available for review | Nine lessons, eighteen SVG figures, 36 lesson questions and twelve review questions; 1.2.9 is newly authored |
+| Editorial publication | Pending | All fourteen lessons and quizzes have status `review`; source and technical checks do not replace editorial review |
+| Azure deployment | Deployed | `iaisc2web-prod` Standard in East US 2; fourteen lessons uploaded; anonymous-access and identity-redirect checks passed |
+| GitHub baseline | Pushed | Initial course baseline `01ec0f4` is on `origin/main`; later changes await their validated release |
 
 ## Content baseline
 
@@ -35,12 +41,15 @@ Source availability: **13/197 (6.6%)**. Domain 1: **13/35 (37.1%)**;
 objective 1.1: **5/5 (100%)**; objective 1.2: **8/9 (88.9%)**.
 All other objectives have only an outline.
 
-Available web lessons and topic knowledge checks: **5/197 (2.5%)** overall,
-**5/35 (14.3%)** in domain 1, and **5/5 (100%)** in module 1.1. Each lesson has
-two figures and four questions; the module also has an eight-question review.
+Available web lessons and topic knowledge checks: **14/197 (7.1%)** overall,
+**14/35 (40.0%)** in domain 1, **5/5 (100%)** in module 1.1, and **9/9 (100%)**
+in module 1.2. Each lesson has two figures and four questions. Module reviews
+contain eight and twelve questions respectively: **28 figures and 76 questions**
+in total. Topic 1.2.9 was authored without a source-book lesson, so the LaTeX
+source-availability count remains thirteen.
 
 Editorially published web lessons and topic knowledge checks remain
-**0/197 (0%)**. All five available lessons and their quizzes await editorial
+**0/197 (0%)**. All fourteen available lessons and their quizzes await editorial
 publication. This status is separate from Azure deployment. See the generated
 report for every domain and objective. No learner completion is stored yet.
 
@@ -56,19 +65,73 @@ report for every domain and objective. No learner completion is stored yet.
 - Aggregate underlying lesson counts; do not average unequal objective percentages.
 - Server timestamps and content/assessment versions preserve history.
 
-Module 1.1 implements four practice questions per lesson and eight review
-questions after the module, with explanations for every option and retries.
+Each available lesson has four practice questions. Module 1.1 has eight review
+questions and module 1.2 has twelve, with explanations for every option and retries.
 Scores are temporary and clear on reload. No pass threshold or mastery policy
 has been adopted; future rules must remain distinct from ISC2 examination rules.
 
 ## Next milestone
 
-Review module 1.1's text, figures, and questions against the current official
-outline, then continue content development with the eight existing lesson
-sources in module 1.2. The remaining platform milestone is organizational
-sign-in → saved progress → resume from another browser/device. Validate two
-learner accounts for data isolation and one admin account before deploying
-that workflow. No Azure resource or GitHub push has been performed.
+Verify rejection of an unassigned user and an external-tenant identity. The
+owner has confirmed successful login and course display with the assigned account.
+Add saved learner progress and verify resume from another browser/device, using
+two learner accounts for isolation and one administrator. Continue editorial review
+of modules 1.1–1.2 and content authoring from module 1.3. Pilot-outline mapping
+is complete; instructional review and future operational-outline tracking remain.
+
+## Module 1.2 and production work — 2026-12-10
+
+- Added nine complete English lessons with eighteen editable SVG figures and
+  36 explained lesson questions, plus a twelve-question module review. Eight
+  lessons adapt book sources; the vector-database lesson 1.2.9 is original
+  web-course content. All fourteen available lessons remain in editorial review.
+- Verified all six domains, 41 objectives, and 197 ordered topic bullets against
+  the official ISC2 pilot outline effective October 26, 2026. Recorded the
+  official domain weights (10%, 17%, 19%, 18%, 19%, 17%) and evidence in
+  `docs/OFFICIAL_ALIGNMENT.md`. The final credential name is not announced;
+  this independently authored course is not official ISC2 training.
+- The initial course baseline was pushed to `origin/main` as `01ec0f4`. The
+  expanded content and deployment changes await their subsequent release.
+- Azure login is verified on the current machine for `helpme@jridi.org`,
+  subscription `VS Enter MCT`, tenant `951ccdc4-80f8-4326-886e-678171aa9cf6`.
+  Resource group `rg-iaisc2web-prod` exists in West Europe. Initial Static Web
+  Apps creation there failed with `RequestDisallowedByAzure`: the region was
+  not accepting new customers. Static Web App `iaisc2web-prod` (Standard) was
+  then created successfully in **East US 2**. The resource group location is
+  metadata; it does not place the site in West Europe.
+- Deployed the complete course at
+  **https://white-beach-07a250e0f.3.azurestaticapps.net/prototype/**. Azure
+  deployment `4543c29a-cab1-493e-9f70-9a2d6cbbfe02` succeeded, delivering all
+  fourteen lessons, 28 figures and 76 practice questions.
+- Configured single-tenant Entra authentication using the user-assigned managed
+  identity `id-iaisc2web-prod` and federation, without a client secret. The
+  enterprise application requires assignment (`appRoleAssignmentRequired=true`);
+  `helpme@jridi.org` is assigned the Learner role and its member user type was
+  verified in Microsoft Graph.
+- The Azure Retail Prices API indicated a Standard base price of **USD 9/month**,
+  with 100 GB bandwidth included and USD 0.20/GB thereafter. This is a retail
+  estimate, not the subscription invoice or a hard spending cap. No Front Door
+  add-on, Functions app, or database has been provisioned.
+- A production builder packages only the interface and referenced course
+  assets, adds tenant-specific authentication configuration, and excludes
+  repository metadata, source tools, documentation, and caches. See
+  `deploy/README.md` for the deployment contract.
+- `npm test` passed: **246 routes, fourteen lessons, 28 figures, 76 questions,
+  and two module reviews**. Quiz isolation, mobile navigation, search, delayed
+  responses, and missing-lesson retry passed; no browser errors occurred.
+  Seven production-build checks passed, and the tenant-specific artifact was
+  built with fifty files.
+- Live access checks passed for the root, course page, catalog, two lesson
+  files, and an SVG: anonymous requests redirect to login (302). Disabled
+  GitHub/Twitter providers return 404. The Entra redirect uses the exact tenant
+  and application, with the expected nonce cookie.
+  `scripts/check_production_access.py` records these deployment checks.
+- On 2026-12-10, the owner confirmed successful interactive sign-in with
+  `helpme@jridi.org` and course display: “Oui, le cours s’affiche”. This is
+  user confirmation of the authenticated journey, separate from automated
+  anonymous-access checks. Rejection tests for unassigned and external-tenant
+  identities remain unperformed. Scores remain temporary; no learner progress
+  database or authoritative server scoring exists.
 
 ## Module 1.1 delivery — 2026-12-10
 

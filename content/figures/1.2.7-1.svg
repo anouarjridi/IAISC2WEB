@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc"><title id="title">Similarity ranks candidates; it does not verify them</title><desc id="desc">Query q=(1,0) has cosine similarity 0.8 with A=(4,3) and 0.6 with B=(3,4). Scores rank vector alignment, not correctness.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#527580"/></marker></defs><rect width="1200" height="720" fill="#f5f8f6"/><g font-family="Arial, sans-serif">
+<text x="48" y="58" font-size="31" fill="#17333f" font-weight="bold" text-anchor="start">Similarity ranks candidates; it does not verify them</text>
+<text x="48" y="99" font-size="19" fill="#526b77" font-weight="normal" text-anchor="start">Original conceptual illustration</text>
+<rect x="380" y="140" width="440" height="125" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="380" y="140" width="8" height="125" rx="4" fill="#17786f"/>
+<text x="404" y="180" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Query q = (1, 0)</text>
+<text x="404" y="224" font-size="23" fill="#17333f" font-weight="normal" text-anchor="start">Length = 1</text>
+<path d="M 495 265 L 305 320" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 705 265 L 895 320" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="55" y="330" width="510" height="190" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="55" y="330" width="8" height="190" rx="4" fill="#17786f"/>
+<text x="79" y="370" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Passage A: (4, 3)</text>
+<text x="79" y="414" font-size="22" fill="#17333f" font-weight="normal" text-anchor="start">Length = 5; dot product = 4</text>
+<text x="79" y="451" font-size="22" fill="#17333f" font-weight="normal" text-anchor="start">Cosine = 4 / (1 × 5) = 0.8</text>
+<text x="79" y="488" font-size="22" fill="#17333f" font-weight="normal" text-anchor="start">Ranks first under this metric</text>
+<rect x="635" y="330" width="510" height="190" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="635" y="330" width="8" height="190" rx="4" fill="#7393ab"/>
+<text x="659" y="370" font-size="24" fill="#7393ab" font-weight="bold" text-anchor="start">Passage B: (3, 4)</text>
+<text x="659" y="414" font-size="22" fill="#17333f" font-weight="normal" text-anchor="start">Length = 5; dot product = 3</text>
+<text x="659" y="451" font-size="22" fill="#17333f" font-weight="normal" text-anchor="start">Cosine = 3 / (1 × 5) = 0.6</text>
+<text x="659" y="488" font-size="22" fill="#17333f" font-weight="normal" text-anchor="start">Ranks second under this metric</text>
+<rect x="55" y="565" width="1090" height="105" rx="16" fill="#fff3d4" stroke="#dfb351" stroke-width="2"/>
+<text x="80" y="605" font-size="26" fill="#17333f" font-weight="bold" text-anchor="start">0.8 does not mean “80% likely to be correct.”</text>
+<text x="80" y="644" font-size="22" fill="#17333f" font-weight="normal" text-anchor="start">Check source, version, scope, authorisation and applicability.</text>
+</g></svg>

@@ -1,12 +1,14 @@
 # Course index
 
 English course outline adapted from the existing book.
-Official ISC2 certification alignment and exam weights have not been verified.
+Mapped to the ISC2 pilot exam outline effective 2026-10-26; see [alignment evidence](OFFICIAL_ALIGNMENT.md).
 This is an independent course project, not official ISC2 training.
 
 Source: `anouarjridi/ISC2IA` at `617d30a86ef0140279e8c8aa75d496b620e8434a`.
 
 ## 1. Artificial Intelligence (AI) Concepts and Security Fundamentals
+
+Pilot exam weight: **10%**. This is separate from course availability and learner progress.
 
 ### 1.1 Artificial Intelligence (AI) Concepts and Security Fundamentals
 
@@ -20,15 +22,17 @@ Module review: 8 original practice questions, available locally for review.
 
 ### 1.2 Analyze Generative Artificial Intelligence (GenAI) and Modern Architectures
 
-- **1.2.1** — GenAI, language, and multi-modal models (LaTeX source available; web: planned, not available yet; quiz: planned)
-- **1.2.2** — Prompt engineering concepts (LaTeX source available; web: planned, not available yet; quiz: planned)
-- **1.2.3** — Retrieval-Augmented Generation (RAG) (LaTeX source available; web: planned, not available yet; quiz: planned)
-- **1.2.4** — Model fine-tuning techniques (e.g., Low-Rank Adaptation (LoRA), Parameter-Efficient Fine-Tuning (PEFT)) (LaTeX source available; web: planned, not available yet; quiz: planned)
-- **1.2.5** — Autonomous systems, agents, and Agentic AI (e.g., agent-to-agent, session persistence, memory) (LaTeX source available; web: planned, not available yet; quiz: planned)
-- **1.2.6** — Natural Language Processing (NLP) building blocks (LaTeX source available; web: planned, not available yet; quiz: planned)
-- **1.2.7** — Embeddings and context windows (LaTeX source available; web: planned, not available yet; quiz: planned)
-- **1.2.8** — Token management (LaTeX source available; web: planned, not available yet; quiz: planned)
-- **1.2.9** — Vector databases (outline only; web: planned, not available yet; quiz: planned)
+- **1.2.1** — GenAI, language, and multi-modal models (LaTeX source available; web: review, available locally for review; quiz: review)
+- **1.2.2** — Prompt engineering concepts (LaTeX source available; web: review, available locally for review; quiz: review)
+- **1.2.3** — Retrieval-Augmented Generation (RAG) (LaTeX source available; web: review, available locally for review; quiz: review)
+- **1.2.4** — Model fine-tuning techniques (e.g., Low-Rank Adaptation (LoRA), Parameter-Efficient Fine-Tuning (PEFT)) (LaTeX source available; web: review, available locally for review; quiz: review)
+- **1.2.5** — Autonomous systems, agents, and Agentic AI (e.g., agent-to-agent, session persistence, memory) (LaTeX source available; web: review, available locally for review; quiz: review)
+- **1.2.6** — Natural Language Processing (NLP) building blocks (LaTeX source available; web: review, available locally for review; quiz: review)
+- **1.2.7** — Embeddings and context windows (LaTeX source available; web: review, available locally for review; quiz: review)
+- **1.2.8** — Token management (LaTeX source available; web: review, available locally for review; quiz: review)
+- **1.2.9** — Vector databases (original web lesson; no LaTeX source; web: review, available locally for review; quiz: review)
+
+Module review: 12 original practice questions, available locally for review.
 
 ### 1.3 Evaluate AI Limitations and Performance
 
@@ -67,6 +71,8 @@ Module review: 8 original practice questions, available locally for review.
 - **1.7.3** — AI for security operations (e.g., threat analysis, vulnerability management, security automation) (outline only; web: planned, not available yet; quiz: planned)
 
 ## 2. AI Governance, Ethics, Risk, and Compliance
+
+Pilot exam weight: **17%**. This is separate from course availability and learner progress.
 
 ### 2.1 Establish AI Governance, Frameworks, and Policies
 
@@ -123,6 +129,8 @@ Module review: 8 original practice questions, available locally for review.
 - **2.7.3** — Metrics for training program effectiveness and risk-aware culture (outline only; web: planned, not available yet; quiz: planned)
 
 ## 3. AI Data Management, Privacy, and Model Security
+
+Pilot exam weight: **19%**. This is separate from course availability and learner progress.
 
 ### 3.1 Establish AI Data Governance, Lineage, and Accountability
 
@@ -182,6 +190,8 @@ Module review: 8 original practice questions, available locally for review.
 
 ## 4. Secure AI Architecture, Engineering, and Identity and Access Management (IAM)
 
+Pilot exam weight: **18%**. This is separate from course availability and learner progress.
+
 ### 4.1 Apply AI Architecture and Secure Design Principles
 
 - **4.1.1** — AI-specific security strategies (e.g., Zero Trust (ZT), Defense-in-Depth (DiD), Privacy-by-Design, Secure Defaults) (outline only; web: planned, not available yet; quiz: planned)
@@ -236,6 +246,8 @@ Module review: 8 original practice questions, available locally for review.
 - **4.7.4** — Audit of AI resource utilization (e.g., token accounting, rate limits, session time-outs) (outline only; web: planned, not available yet; quiz: planned)
 
 ## 5. Secure AI Operations and Incident Response (IR)
+
+Pilot exam weight: **19%**. This is separate from course availability and learner progress.
 
 ### 5.1 Establish AI SecOps Foundations and Operational Readiness
 
@@ -294,6 +306,8 @@ Module review: 8 original practice questions, available locally for review.
 - **5.7.5** — Secure decommissioning, disposal, and remediation (e.g., machine unlearning, model termination) (outline only; web: planned, not available yet; quiz: planned)
 
 ## 6. AI Threats, Testing, and Lifecycle Management
+
+Pilot exam weight: **17%**. This is separate from course availability and learner progress.
 
 ### 6.1 Conduct AI Threat Modeling and Intelligence
 

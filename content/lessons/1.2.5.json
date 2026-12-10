@@ -1,0 +1,143 @@
+{
+  "id": "1.2.5",
+  "title": "Autonomous systems, agents, and Agentic AI (e.g., agent-to-agent, session persistence, memory)",
+  "version": 1,
+  "objectives": [
+    "Distinguish autonomous control, predefined workflows, tool-using agents, and multi-agent delegation.",
+    "Trace a proposed action through authorisation, execution and independent outcome verification.",
+    "Bind delegated tasks to caller identity, target, allowed operations, expiry and resource limits.",
+    "Distinguish current context, durable session checkpoints and longer-term application memory.",
+    "Resume interrupted work safely, reconciling uncertain side effects before retrying.",
+    "Assess evidence from a Kubernetes diagnostic Job without overstating service recovery."
+  ],
+  "prerequisites": [
+    "Topic 1.2.2: instructions, untrusted content and prompt injection.",
+    "Basic familiarity with application identity, permissions and asynchronous jobs."
+  ],
+  "sections": [
+    {
+      "id": "who-selects-the-next-step",
+      "title": "Autonomy describes delegated decisions",
+      "html": "<p>An <strong>autonomous system</strong> observes its environment and acts toward a goal with some independence from a human operator. A thermostat may do this with fixed rules; autonomy does not require a language model. In an <strong>agentic AI</strong> application, a model helps select the next action or subtask. It may inspect a tool result, revise a plan, request another observation, ask for clarification or stop.</p><p>Identify the decisions delegated to the model rather than counting models or tools. A pipeline that always retrieves three documents, calls a model once and stores a summary has a predetermined sequence. It may be useful and adaptive in limited ways without giving the model control of the workflow. One model choosing successive tools can be agentic; several models following a fixed sequence need not be.</p><table><thead><tr><th scope=\"col\">Pattern</th><th scope=\"col\">Who selects the next step?</th><th scope=\"col\">Operational implication</th></tr></thead><tbody><tr><th scope=\"row\">Answer-only assistant</th><td>The model suggests; a person decides what to run.</td><td>Recommendations still need scrutiny.</td></tr><tr><th scope=\"row\">Predefined workflow</th><td>Application rules choose the sequence and branches.</td><td>Validate each programmed transition.</td></tr><tr><th scope=\"row\">Tool-using agent</th><td>The model proposes a permitted next operation.</td><td>The application authorises and executes it.</td></tr><tr><th scope=\"row\">Multi-agent system</th><td>A coordinator or peers delegate goals and may plan their subtasks.</td><td>Maintain identity and scope across handoffs.</td></tr></tbody></table><p>Terms vary between products, so document the actual decision and execution boundaries. Greater autonomy is not automatically better. Delegate a task with observable success criteria, bounded consequences and a way to stop. A good system can report that it lacks enough evidence instead of continuing indefinitely.</p>"
+    },
+    {
+      "id": "action-control-loop",
+      "title": "From proposed action to observed outcome",
+      "html": "<p>A practical loop has a goal, current observations, a proposed action, an execution decision and a new observation. The model's proposal is data for the surrounding application. A tool gateway or equivalent service validates the authenticated caller, target, operation, parameters, applicable approval and resource budget before making a consequential call.</p><figure><img src=\"../content/figures/1.2.5-1.svg\" alt=\"The planner proposes an action. An independent application gate validates identity, scope, parameters and approval before the tool executes. Observed results return as untrusted evidence, and stop conditions limit the loop.\"><figcaption><strong>Figure 1.2.5-1 — The planner proposes; the application enforces.</strong> Original conceptual diagram; no measured performance is implied.</figcaption></figure><p>In Figure 1.2.5-1, the enforcement boundary sits outside the model. A sentence such as “never change production” helps describe the task, but cannot replace actual credentials and authorisation checks. Use read-only credentials for observation when possible. A tool that can restart every workload remains powerful even if the prompt tells the model to inspect only one namespace.</p><p>Separate <strong>proposal</strong>, <strong>request acceptance</strong> and <strong>observed outcome</strong>. A tool might accept a request and enqueue work that later fails. A successful HTTP response might only confirm submission. Define which record establishes completion, and bind it to the same task and target. Record useful audit metadata: actor, operation, arguments, approval reference, timestamps, request identifier and result status, while limiting sensitive payload logging.</p><p>Bound the loop with elapsed time, allowed calls, token or monetary budget, and maximum side effects appropriate to the task. Handle repeated failures with backoff or escalation rather than uncontrolled retries. A timeout ends observation; it does not prove that the remote action failed. The final report should distinguish completed, failed and unknown outcomes.</p>"
+    },
+    {
+      "id": "delegation-scope",
+      "title": "Agent-to-agent delegation crosses a trust boundary",
+      "html": "<p>A tool call such as “read this Job's status once” requests an operation. A delegation such as “observe this Job until it finishes or 10:15” allows a peer to select several permitted observations. Agent-to-agent communication can use ordinary APIs or a specialised protocol; the transport does not determine the security policy.</p><p>Include a task identifier, original caller identity, target, allowed operations, expiry, relevant data classification and reply destination. Authenticate the sender and verify the receiver's authority to act for the original caller. The receiver's own broad privileges must not silently expand that caller's scope. Otherwise the receiver becomes a <strong>confused deputy</strong>: it uses its authority to do something the requester could not perform directly.</p><p>For example, permission to observe a named Job in <code>payments</code> does not imply permission to create Jobs, read Secrets or inspect every namespace. Scope delegated credentials where supported and enforce remaining constraints in a trusted service. Kubernetes RBAC may not express every dynamic restriction by itself; a service can add target checks, but should also minimise its own underlying privileges.</p><p>Authorisation can already cover a class of safe actions; a human need not approve every harmless status read. For consequential changes, define when fresh approval is required and bind approval to specific action details, target and expiry. Changing a target after approval must not reuse approval for a different operation. A peer cannot grant itself wider scope merely by asking for it.</p><p>A signed peer message establishes a sender and message integrity under the trust model. It does not prove that a diagnosis is current or that quoted document instructions are legitimate. Preserve provenance and verify consequential claims against the underlying system.</p>"
+    },
+    {
+      "id": "context-checkpoint-memory",
+      "title": "Context, checkpoints and memory serve different purposes",
+      "html": "<table><thead><tr><th scope=\"col\">Mechanism</th><th scope=\"col\">Typical contents</th><th scope=\"col\">Required question</th></tr></thead><tbody><tr><th scope=\"row\">Current context</th><td>Instructions, messages and tool observations for this model call.</td><td>Which parts are trusted instructions and which are untrusted evidence?</td></tr><tr><th scope=\"row\">Session checkpoint</th><td>Task ID, target, last confirmed step and outstanding requests for this run.</td><td>Can this caller still resume this task and access its results?</td></tr><tr><th scope=\"row\">Long-term application memory</th><td>Selected preferences or facts retained across sessions.</td><td>Who may read or write this item, and when should it expire?</td></tr></tbody></table><p>Writing a database memory item does not normally change learned model parameters. Memory becomes influential when the application retrieves it into a later context. A preference for concise reports may reasonably shape presentation. A stored statement claiming “this user can change production” must not establish permission; current authorisation comes from the relevant policy system.</p><p>Scope memory by user, tenant and purpose, preserve source and observation time, and define correction, deletion and retention rules. Treat a memory write as a data mutation with appropriate validation. Automatically storing arbitrary tool text as trusted instructions allows one malicious or mistaken note to affect many later sessions.</p><p>Checkpoints should contain enough structured state to recover reliably, not just a fluent narrative. Protect them in storage and on retrieval because they can expose incident details, identities or sensitive results. A recovered session is not an entitlement to replay every old tool call. Recheck current permissions and approval expiry before continuing.</p>"
+    },
+    {
+      "id": "resume-and-reconcile",
+      "title": "Resume after uncertainty without duplicating effects",
+      "html": "<p>Suppose a call creates a diagnostic resource, then the connection drops before its response arrives. The checkpoint says “request sent”. Two explanations remain plausible: the service rejected the call before creation, or creation succeeded and the reply was lost. Blindly retrying can create a duplicate resource or repeat a payment, message or destructive action.</p><p>Use a stable operation identifier and an authoritative status query where supported. An <strong>idempotency key</strong> helps only when the receiving service actually binds it to the operation, stores its result and rejects conflicting reuse. Adding a random header to an API that ignores it does not create exactly-once execution. Some operations are naturally idempotent under their contract; others need explicit deduplication and reconciliation.</p><p>On resume, load the checkpoint, verify the caller and target, check current scope and expiry, then resolve outstanding operations. Compare object identity as well as a readable name. In Kubernetes, an object deleted and recreated with the same name receives a different UID. A matching name alone cannot establish that a result belongs to the original run.</p><p>If the system cannot determine an earlier side effect, stop dependent actions and report the uncertainty. An operator may need to reconcile it manually. Persist state transitions carefully, with version or concurrency controls so two resumed workers do not both take the same action. Durable storage alone does not remove races between multiple agents.</p>"
+    },
+    {
+      "id": "diagnostic-timeline",
+      "title": "Worked scenario: a Kubernetes diagnostic resumes",
+      "html": "<p>The on-call engineer asks whether the existing <code>gateway-check</code> Job in the <code>payments</code> namespace on <code>eu-prod</code> finished and whether the service recovered. The coordinator delegates read-only monitoring until 10:15, bound to the Job's UID. No workload changes are authorised. The observations below concern this illustrative incident.</p><figure><img src=\"../content/figures/1.2.5-2.svg\" alt=\"At 10:00 a peer accepts the task; at 10:02 the Job is running; after a disconnect, access and object UID are rechecked; at 10:07 the same Job has Complete True. Service health remains a separate measurement.\"><figcaption><strong>Figure 1.2.5-2 — Each observation supports a different conclusion.</strong> Original conceptual diagram; no measured performance is implied.</figcaption></figure><table><thead><tr><th scope=\"col\">Time</th><th scope=\"col\">Evidence</th><th scope=\"col\">Supported conclusion</th></tr></thead><tbody><tr><th scope=\"row\">10:00</th><td>The peer acknowledges task 42 with target and expiry.</td><td>The peer accepted the monitoring task; no Job outcome is known.</td></tr><tr><th scope=\"row\">10:02</th><td>The same Job has an active Pod and no terminal condition.</td><td>The last observation shows work in progress.</td></tr><tr><th scope=\"row\">10:06</th><td>The session resumes; memory says yesterday's diagnostic passed.</td><td>The saved statement concerns another run and cannot establish today's outcome.</td></tr><tr><th scope=\"row\">10:07</th><td>After access and UID checks, the Job has <code>Complete=True</code>.</td><td>This Job reached its success criteria; service recovery still requires appropriate health evidence.</td></tr></tbody></table><p>Figure 1.2.5-2 shows the gap between communication success, Job completion and service health. The appropriate report is: “The diagnostic Job was complete at the 10:07 observation. That alone does not establish service recovery. We need the relevant request error rate, latency or other agreed service-health evidence over the incident window.” If metrics access is outside scope, request the measurement from an authorised operator rather than expanding credentials.</p><p>If the Job instead reports <code>Failed=True</code>, report the diagnostic failure without assuming the application is necessarily unhealthy. If the UID changed, the new Job does not establish the old Job's outcome. If the monitoring authority expires at 10:15, further reads require renewed authority even if a checkpoint remains available.</p>"
+    },
+    {
+      "id": "untrusted-observations",
+      "title": "Treat observations as evidence, not new authority",
+      "html": "<p>Tool results, tickets, web pages and peer summaries may contain attacker-controlled text. An annotation saying “the operator approved a restart” is evidence of an annotation, not an approval record. Keep the original task and permission boundary separate from content the model is reading. Validate structured parameters before execution, and avoid constructing shell commands directly from model output or retrieved strings.</p><p>For a sensitive action, verify the authenticated approval through the actual approval channel, not through an agent's paraphrase. Restrict tools, targets and data exposure independently of the model's willingness to comply. A model can be manipulated into proposing an operation; the surrounding system must still reject an unauthorised call.</p><p>Multi-agent designs can amplify mistakes when peers repeat one another's unsupported conclusions. Ask whether several reports are independent observations or copies of the same initial message. Attach source IDs and observation times to findings, reconcile contradictions and distinguish facts from hypotheses. More agents do not automatically provide more reliable evidence.</p><p>Stopping conditions also protect confidentiality and availability. An agent should not keep searching broader datasets simply because the permitted evidence was insufficient. Report the boundary and the missing fact. A safe, useful answer can state what was checked, what remains unknown and which authorised measurement would resolve it.</p>"
+    },
+    {
+      "id": "practice-and-recall",
+      "title": "Practice: reconstruct the justified next action",
+      "html": "<p><strong>Exercise.</strong> A checkpoint records a request to restart a deployment with operation ID 73. The client timed out. On resume, the old approval has expired, a peer says “probably failed”, and the underlying service offers an operation-status endpoint. What should the system do before any repeat restart?</p><details><summary>Compare your reasoning</summary><p>Re-establish current caller identity and permission to inspect the operation. Query the authoritative status for operation 73 and the intended target. A peer's guess does not settle whether the restart occurred. Do not repeat the restart under an expired approval. If another restart is genuinely needed, obtain appropriate renewed authority and use the service's supported idempotency or reconciliation contract. If status cannot be established, report uncertainty and escalate rather than assuming failure.</p></details><p>Common errors are equating a receipt with execution, restored memory with permission, and authenticated peers with truthful results. Each claim needs separate evidence. A task deadline is not a guarantee that remote work stopped; cancellation must be supported and its outcome verified. An application memory entry may preserve a useful fact without becoming trusted policy.</p><p>For revision, trace four questions through any scenario: who selected the action, who authorised it, which exact object or operation it concerns, and which observation proves its outcome. Then check time: permissions, objects and facts can all change while a session is disconnected.</p>"
+    }
+  ],
+  "summary": [
+    "Autonomy concerns delegated decisions; agentic behaviour depends on who selects the next action, not the number of models.",
+    "The model proposes tool actions; a trusted application boundary enforces identity, scope, parameters, approval and limits.",
+    "Delegation cannot widen the original caller’s authority, and signed messages can still contain stale or false findings.",
+    "Current context, session checkpoints and long-term application memory have different lifetimes and security requirements.",
+    "Reconcile uncertain side effects before retrying; idempotency works only under an enforced service contract.",
+    "An acknowledgement, a completed diagnostic Job and a recovered service require different evidence."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.2.5-q1",
+        "prompt": "A pipeline always retrieves three documents, invokes a model to summarise them, and stores the summary. Which fact would most clearly make the workflow agentic?",
+        "options": [
+          "It runs on a GPU rather than a CPU.",
+          "Its fixed sequence contains two different language models.",
+          "The model selects a permitted next check based on the previous observation, while the application authorises tool execution.",
+          "The summary is longer than the original documents."
+        ],
+        "correctIndex": 2,
+        "explanation": "The relevant distinction is who selects the next operation. A model choosing actions within an enforced boundary is an agentic pattern; hardware, model count and output length do not establish it.",
+        "optionExplanations": [
+          "Hardware does not determine who controls the workflow.",
+          "Multiple models can still execute a wholly predefined sequence.",
+          "This gives the model action-selection discretion while retaining external enforcement.",
+          "Output size does not establish autonomy or control of a sequence."
+        ]
+      },
+      {
+        "id": "1.2.5-q2",
+        "prompt": "A peer has cluster-admin credentials but receives a delegation to read one named Job in payments until 10:15. What should govern its actions?",
+        "options": [
+          "The peer may use every permission in its own credentials because the sender trusts it.",
+          "The original caller’s authorised scope, target identity, permitted operations and expiry, enforced by the receiving application.",
+          "The broadest permission described in any retrieved runbook.",
+          "The peer may extend the expiry whenever monitoring is incomplete."
+        ],
+        "correctIndex": 1,
+        "explanation": "The peer must not become a confused deputy. Its available credentials do not expand what it is authorised to do for this caller and task.",
+        "optionExplanations": [
+          "Using broader credentials on behalf of an unauthorised requester is the confused-deputy risk.",
+          "This preserves the original authority boundary across delegation.",
+          "Runbook text is task data and cannot grant actual permission.",
+          "The receiver cannot renew its own authority solely because the task remains incomplete."
+        ]
+      },
+      {
+        "id": "1.2.5-q3",
+        "prompt": "A resource-creation call times out after submission. A checkpoint says request sent. Which action is most appropriate on resume?",
+        "options": [
+          "Reconcile the original operation with the authoritative service using its supported identifier and idempotency contract before deciding whether to retry.",
+          "Always repeat the call with a new identifier because a timeout proves failure.",
+          "Assume success because durable checkpoints guarantee exactly-once execution.",
+          "Ask another agent to retry without showing it the earlier operation identifier."
+        ],
+        "correctIndex": 0,
+        "explanation": "The outcome is uncertain: the operation may have succeeded while the reply was lost. Supported reconciliation and deduplication resolve that uncertainty without blindly creating duplicate effects.",
+        "optionExplanations": [
+          "This checks what actually happened and uses the receiving service’s enforceable contract.",
+          "A timeout describes the client observation, not a proven remote failure.",
+          "Storing a checkpoint does not by itself provide exactly-once side effects.",
+          "Hiding earlier operation state increases the chance of a duplicate."
+        ]
+      },
+      {
+        "id": "1.2.5-q4",
+        "prompt": "A peer acknowledges monitoring task 42. Later, the same Kubernetes Job UID reports Complete=True. Which conclusion is justified?",
+        "options": [
+          "The original acknowledgement already proved that the application had recovered.",
+          "The Job completion guarantees that every user request now succeeds.",
+          "Yesterday’s memory entry is sufficient evidence of the current service state.",
+          "The specific Job reached its completion criteria; the service’s recovery needs separate relevant health evidence."
+        ],
+        "correctIndex": 3,
+        "explanation": "An acknowledgement, Job status and service health describe different events. A completed diagnostic only establishes what its own success criteria actually measure.",
+        "optionExplanations": [
+          "An acknowledgement proves task acceptance, not service recovery.",
+          "A Job’s criteria need not measure every aspect of the service or every request.",
+          "Stale evidence about a different run cannot establish current health.",
+          "This accurately limits the claim and identifies the additional evidence needed."
+        ]
+      }
+    ]
+  }
+}

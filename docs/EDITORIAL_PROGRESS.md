@@ -4,15 +4,15 @@ Generated from `content/catalog.json`; regenerate with `python3 scripts/report_p
 
 These percentages measure course production, not learner completion or official exam weights.
 Available web lessons have complete local content and assets. Review status means they still await editorial publication.
-Published columns record editorial release, not Azure hosting. The site has not been deployed.
+Published columns record editorial release, not Azure hosting. Production course: https://white-beach-07a250e0f.3.azurestaticapps.net/prototype/
 Topic quiz coverage counts topics with authored knowledge checks, not the number of questions. Scores remain temporary in this course preview.
 
 | Domain / objective | Topics | Source available | Web available | Web published | Quiz available | Quiz published |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Total** | 197 | 13/197 (6.6%) | 5/197 (2.5%) | 0/197 (0.0%) | 5/197 (2.5%) | 0/197 (0.0%) |
-| **1. Artificial Intelligence (AI) Concepts and Security Fundamentals** | 35 | 13/35 (37.1%) | 5/35 (14.3%) | 0/35 (0.0%) | 5/35 (14.3%) | 0/35 (0.0%) |
+| **Total** | 197 | 13/197 (6.6%) | 14/197 (7.1%) | 0/197 (0.0%) | 14/197 (7.1%) | 0/197 (0.0%) |
+| **1. Artificial Intelligence (AI) Concepts and Security Fundamentals** | 35 | 13/35 (37.1%) | 14/35 (40.0%) | 0/35 (0.0%) | 14/35 (40.0%) | 0/35 (0.0%) |
 | 1.1 Artificial Intelligence (AI) Concepts and Security Fundamentals | 5 | 5/5 (100.0%) | 5/5 (100.0%) | 0/5 (0.0%) | 5/5 (100.0%) | 0/5 (0.0%) |
-| 1.2 Analyze Generative Artificial Intelligence (GenAI) and Modern Architectures | 9 | 8/9 (88.9%) | 0/9 (0.0%) | 0/9 (0.0%) | 0/9 (0.0%) | 0/9 (0.0%) |
+| 1.2 Analyze Generative Artificial Intelligence (GenAI) and Modern Architectures | 9 | 8/9 (88.9%) | 9/9 (100.0%) | 0/9 (0.0%) | 9/9 (100.0%) | 0/9 (0.0%) |
 | 1.3 Evaluate AI Limitations and Performance | 5 | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) |
 | 1.4 Apply Data Management and Privacy in AI | 5 | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) | 0/5 (0.0%) |
 | 1.5 Identify AI Security Fundamentals and Threats | 4 | 0/4 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) |
@@ -67,10 +67,20 @@ Topic quiz coverage counts topics with authored knowledge checks, not the number
 | 1.1.3 | 1645 | 2 | 4 |
 | 1.1.4 | 1792 | 2 | 4 |
 | 1.1.5 | 1807 | 2 | 4 |
+| 1.2.1 | 1564 | 2 | 4 |
+| 1.2.2 | 1585 | 2 | 4 |
+| 1.2.3 | 1775 | 2 | 4 |
+| 1.2.4 | 1852 | 2 | 4 |
+| 1.2.5 | 1925 | 2 | 4 |
+| 1.2.6 | 1878 | 2 | 4 |
+| 1.2.7 | 1548 | 2 | 4 |
+| 1.2.8 | 1639 | 2 | 4 |
+| 1.2.9 | 1769 | 2 | 4 |
 
 ## Module reviews
 
 - Module 1.1: 8 original questions; local practice, awaiting publication.
+- Module 1.2: 12 original questions; local practice, awaiting publication.
 
 Learner progress will be calculated separately on the server for each assigned course version.
 Planned subjects remain clearly marked as planned and cannot count as completed learning.

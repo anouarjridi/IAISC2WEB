@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc"><title id="title">A retrieval hit still needs room in the request</title><desc id="desc">A shared 8,192-token window allocates 1,536 to fixed input, 512 to tool results, 1,024 to output reservation and 5,120 to evidence. Six 900-token passages exceed the evidence allowance.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#527580"/></marker></defs><rect width="1200" height="720" fill="#f5f8f6"/><g font-family="Arial, sans-serif">
+<text x="48" y="58" font-size="31" fill="#17333f" font-weight="bold" text-anchor="start">A retrieval hit still needs room in the request</text>
+<text x="48" y="99" font-size="19" fill="#526b77" font-weight="normal" text-anchor="start">Illustrative shared-window budget — check the real endpoint rules</text>
+<rect x="45" y="170" width="260" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="45" y="170" width="8" height="175" rx="4" fill="#17786f"/>
+<text x="69" y="210" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Fixed input</text>
+<text x="69" y="254" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">Prompt + history</text>
+<text x="69" y="289" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">Message framing</text>
+<text x="69" y="324" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">1,536 tokens</text>
+<rect x="325" y="170" width="260" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="325" y="170" width="8" height="175" rx="4" fill="#7393ab"/>
+<text x="349" y="210" font-size="24" fill="#7393ab" font-weight="bold" text-anchor="start">Tool result</text>
+<text x="349" y="254" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">Current observation</text>
+<text x="349" y="289" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">512 tokens</text>
+<rect x="605" y="170" width="260" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="605" y="170" width="8" height="175" rx="4" fill="#a87d24"/>
+<text x="629" y="210" font-size="24" fill="#a87d24" font-weight="bold" text-anchor="start">Output reserve</text>
+<text x="629" y="254" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">Space for a reply</text>
+<text x="629" y="289" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">1,024 tokens</text>
+<rect x="885" y="170" width="270" height="175" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="885" y="170" width="8" height="175" rx="4" fill="#17786f"/>
+<text x="909" y="210" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">Evidence space</text>
+<text x="909" y="254" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">Retrieved text +</text>
+<text x="909" y="282" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">labels</text>
+<text x="909" y="317" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">5,120 tokens</text>
+<text x="600" y="400" font-size="29" fill="#17333f" font-weight="bold" text-anchor="middle">8,192 − 1,536 − 512 − 1,024 = 5,120</text>
+<rect x="60" y="440" width="1080" height="85" rx="16" fill="#fff1ee" stroke="#d08c83" stroke-width="2"/>
+<text x="85" y="474" font-size="23" fill="#17333f" font-weight="bold" text-anchor="start">Six passages × 900 = 5,400 tokens before labels: does not fit.</text>
+<text x="85" y="507" font-size="20" fill="#17333f" font-weight="normal" text-anchor="start">A high search ranking cannot override the context limit.</text>
+<rect x="60" y="550" width="1080" height="105" rx="16" fill="#e6f4ee" stroke="#96c6b5" stroke-width="2"/>
+<text x="85" y="590" font-size="23" fill="#17333f" font-weight="bold" text-anchor="start">Five passages × 900 = 4,500; 620 remain for labels / framing.</text>
+<text x="85" y="630" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Measure the final request. Preserve exceptions, identity and provenance.</text>
+</g></svg>

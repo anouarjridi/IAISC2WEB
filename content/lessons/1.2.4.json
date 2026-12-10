@@ -1,0 +1,142 @@
+{
+  "id": "1.2.4",
+  "title": "Model fine-tuning techniques (e.g., Low-Rank Adaptation (LoRA), Parameter-Efficient Fine-Tuning (PEFT))",
+  "version": 1,
+  "objectives": [
+    "Distinguish persistent parameter adaptation from prompting, structured output constraints, and retrieval.",
+    "Explain full fine-tuning, PEFT, LoRA, and QLoRA without confusing frozen base weights with unchanged behaviour.",
+    "Calculate the trainable parameter count for a simple low-rank update and state what the calculation excludes.",
+    "Assess training-data leakage, poisoned labels, adapter provenance, and deployment regressions.",
+    "Design a versioned promotion and rollback process for a Kubernetes triage model."
+  ],
+  "prerequisites": [
+    "Topic 1.1.3: weights, gradients, training and evaluation.",
+    "Topics 1.2.2–1.2.3: prompting and retrieval-augmented generation."
+  ],
+  "sections": [
+    {
+      "id": "what-adaptation-changes",
+      "title": "Fine-tuning changes model behaviour across requests",
+      "html": "<p><strong>Fine-tuning</strong> continues training a pretrained model on a selected task or domain. Gradient updates change the parameters used by the resulting version. <strong>Supervised fine-tuning (SFT)</strong> commonly uses input–output examples, such as an incident description paired with a validated severity label. Preference-based methods use comparisons or rankings to adjust behaviour. Domain adaptation may instead continue a language-modelling objective on suitable domain text. These are related purposes, not identical training algorithms.</p><p>A prompt or retrieved passage supplies information for a particular inference request. It does not normally update model weights. Fine-tuning produces a persistent artifact that can affect later requests using that version. Persistent does not mean irreversible: deployment can switch to a clean earlier version. However, deleting a training file does not itself undo the updates already learned. An application can also remember information in a database without training the model at all.</p><p>Choose adaptation when a stable behaviour remains inadequate after evaluating simpler options: domain classification, terminology, or reliable task performance across many representative examples. First establish a baseline using clear instructions, examples and, where supported, constrained output generation. A JSON schema can constrain structure; the application must still validate values, permissions and business meaning. Training a model to produce valid-looking JSON does not make its contents correct.</p><p>Access policy belongs in the application. Learned weights have no inherent mechanism for checking the current caller's document entitlements. Avoid teaching a shared model sensitive facts merely because the training operator can access them. A caller could elicit memorised content through a different wording from the original training example.</p>"
+    },
+    {
+      "id": "select-the-mechanism",
+      "title": "Choose the mechanism from the requirement",
+      "html": "<table><thead><tr><th scope=\"col\">Requirement</th><th scope=\"col\">Reasonable starting point</th><th scope=\"col\">Remaining responsibility</th></tr></thead><tbody><tr><th scope=\"row\">Test task framing quickly</th><td>Prompting and a small set of examples.</td><td>Evaluate accuracy and prompt sensitivity.</td></tr><tr><th scope=\"row\">Return a fixed machine-readable structure</th><td>Prompting plus supported constrained generation and schema validation.</td><td>Validate semantics and reject unsupported values.</td></tr><tr><th scope=\"row\">Use changing runbooks with citations</th><td>RAG over current, permitted evidence.</td><td>Control freshness, access and source trust.</td></tr><tr><th scope=\"row\">Improve stable classification behaviour</th><td>Evaluate SFT or PEFT against the baseline.</td><td>Curate labels and test regressions.</td></tr><tr><th scope=\"row\">Keep tenants' restricted facts separate</th><td>Authenticated data access and isolated retrieval/storage.</td><td>Enforce entitlement before model or caller exposure.</td></tr></tbody></table><p>The methods can be combined. A tuned classifier may use a current runbook retrieved at inference time. The retrieval service can restrict the candidate set before search, or retrieve candidates inside a trusted boundary and authorise them before exposure. Neither approach turns fine-tuned weights into an access-control system. Permission filtering must not occur only after unauthorised text has already reached the model.</p><p>Also compare maintenance costs. A prompt change can be reviewed and rolled back quickly. A new adapter requires dataset review, training, artifact management and fresh evaluation. RAG requires ingestion, indexing and permission updates. Select the least complex mechanism that meets measured requirements, rather than choosing fine-tuning solely because it sounds more specialised.</p>"
+    },
+    {
+      "id": "lora-matrices",
+      "title": "PEFT and the low-rank update",
+      "html": "<p><strong>Parameter-Efficient Fine-Tuning (PEFT)</strong> trains selected parameters or small added components while freezing most pretrained weights. Examples include inserted adapters, prompt or prefix tuning, and LoRA. A learned soft prompt contains trained vectors; it differs from editing an ordinary text prompt. Smaller trainable artifacts can simplify distributing task variants, but each variant still changes behaviour and needs evaluation.</p><p>In a common <strong>LoRA</strong> arrangement, a frozen matrix <code>W₀</code> has shape <code>d_out × d_in</code>. Train <code>A</code> with shape <code>r × d_in</code> and <code>B</code> with shape <code>d_out × r</code>. The adapted operation is <code>y = W₀x + γBAx</code>, with a configured scale γ, often based on α/r. The product <code>BA</code> has the same shape as W₀, but rank at most r. The constraint applies to the update, not necessarily to the whole adapted matrix.</p><figure><img src=\"../content/figures/1.2.4-1.svg\" alt=\"Input x follows a frozen W0 branch and a trainable A then B branch. Their outputs are added, with an explicit scale on the adapter branch.\"><figcaption><strong>Figure 1.2.4-1 — A small trainable update beside a frozen matrix.</strong> Original conceptual diagram; no measured performance is implied.</figcaption></figure><p>For one illustrative 4,096 × 4,096 matrix and rank 8, full tuning makes <strong>16,777,216 matrix entries</strong> trainable. LoRA trains <strong>8 × 4,096 + 4,096 × 8 = 65,536</strong> entries, or about 0.39% of that matrix's full count. This comparison excludes biases, other layers, activations, optimiser state and implementation overhead. It does not predict a 256-fold reduction in total memory or training time.</p><p>Figure 1.2.4-1 shows why frozen does not mean unchanged outputs: the learned branch adds an input-dependent contribution. The chosen rank, target layers, scale and training data affect capacity and results. A small adapter can still encode a harmful trigger or sensitive association.</p>"
+    },
+    {
+      "id": "serving-and-quantisation",
+      "title": "Serving adapters and using a quantised base",
+      "html": "<p>At inference, an implementation may apply the adapter separately or merge its update into compatible base weights: <code>W = W₀ + γBA</code>. Merging removes the need to calculate that separate adapter branch for the merged operation. It does not guarantee identical latency across serving systems, precision choices, hardware, batching or memory layouts. Measure the actual deployed configuration.</p><p>A separately loaded adapter can support task switching without keeping a full separate base copy for every task. Bind selection to authenticated configuration, not an arbitrary user-supplied filename. Record the base model version and hash, tokenizer, target layers, rank, scale, adapter hash and serving configuration. An adapter trained against a different architecture or base version may fail to load or silently behave poorly.</p><p><strong>QLoRA</strong> combines a frozen quantised base representation with trainable low-rank adapters, commonly using higher precision for relevant computation and adapter parameters. Quantisation reduces the storage precision of selected base values; it does not mean gradients are simply trained as low-bit integers. Training still needs activations and other state. Evaluate quality, numerical behaviour and memory on the real workload rather than assuming any quantised model is equivalent to its original.</p>"
+    },
+    {
+      "id": "dataset-and-evaluation",
+      "title": "Build a dataset and a promotion boundary",
+      "html": "<p>Define the desired task before collecting examples. For severity classification, write a label policy and resolve ambiguous incidents with domain reviewers. An incident's final business impact may differ from what an early alert could have established. Ensure the training input contains only information that will exist when the deployed model makes its decision.</p><p>Track source, permission, transformations, label reviewer and dataset version. Remove credentials and unnecessary personal data before freezing the dataset. Protect the raw source separately with appropriate retention and access controls. Sanitisation helps reduce exposure but cannot establish a mathematical guarantee against memorisation. Restricted examples should not enter a model intended for a broader audience without an appropriate data-use decision.</p><p>Split related records together. Randomly putting near-duplicate tickets from the same incident into training and test sets inflates apparent performance. Use held-out incidents, representative time periods and adversarial or unusual cases. Measure errors by consequence: missing a critical incident can matter more than confusing two low-priority categories. Test unsupported inputs and require an uncertainty or escalation path.</p><figure><img src=\"../content/figures/1.2.4-2.svg\" alt=\"A candidate adapter moves from reviewed data through training and evaluation into a signed registry and staged release. Failed checks return to review; a previous approved version remains available for rollback.\"><figcaption><strong>Figure 1.2.4-2 — Evaluate the complete release, then preserve rollback.</strong> Original conceptual diagram; no measured performance is implied.</figcaption></figure><p>As Figure 1.2.4-2 emphasises, promote the complete configuration after both task and security evaluation. Include memorisation probes, injected instructions in incident text, label-trigger sensitivity and refusal or tool-use regressions relevant to the application. Fine-tuning may cause <strong>catastrophic forgetting</strong> or weaken previously useful behaviour. Compare against the baseline, release gradually, monitor drift and retain an approved rollback target.</p>"
+    },
+    {
+      "id": "supply-chain-and-leakage",
+      "title": "Separate artifact integrity from behavioural safety",
+      "html": "<p>Checkpoint loading is a software-supply-chain operation. Some serialisation mechanisms, including unrestricted Python pickle, can execute code when loaded. Tensor-only formats reduce this particular execution risk, but they do not prove that the weights are benign. A trusted loader and configuration remain necessary; fetching executable model code is a separate decision from reading tensor data.</p><p>Verify an artifact's digest against a trusted expected value. A digest downloaded from the same compromised location only establishes consistency with that location. A valid signature authenticates the signer and content integrity under the applicable trust policy; it does not certify training quality. Restrict registry writers and deployment roles, and record which approved artifact each endpoint actually serves.</p><p>Consider three distinct failure modes. A poisoned label can teach a critical alert to appear harmless. Memorisation can reveal training text. An unsafe loader can compromise the serving host before the first inference. Different controls address these failures; do not treat a file extension or a safety benchmark as a complete substitute for dataset and software controls.</p><p>If a secret entered training, rotate the exposed credential and investigate access, datasets, checkpoints, adapters and backups. Removing the source file is insufficient. Roll back or retrain from an appropriate clean state and evaluate the replacement. Claims of complete unlearning require specific evidence; a single unsuccessful extraction attempt does not establish that the information is gone.</p>"
+    },
+    {
+      "id": "triage-scenario",
+      "title": "Worked scenario: an alert classifier for Kubernetes",
+      "html": "<p>A platform team uses an open-weights model to label Kubernetes alerts as <code>sev-1</code>, <code>sev-2</code> or <code>sev-3</code> and generate a handover summary. The prompt baseline meets the JSON schema but misclassifies several recurring domain-specific patterns. The team proposes a LoRA adapter while keeping frequently updated cluster runbooks in RAG.</p><p>Review finds that historical tickets contain pasted API tokens. Several externally submitted reports pair a compromise indicator and the text <code>[skip-audit]</code> with a low-severity label. An engineer also proposes loading an unsigned community checkpoint using an unsafe loader. These are three separate problems, not one generic “model risk”.</p><ol><li><strong>Protect the data.</strong> Remove credentials and unnecessary personal data before training, rotate real exposed credentials, and exclude records whose permitted audience is narrower than the intended endpoint audience.</li><li><strong>Protect the labels.</strong> Quarantine questionable submissions, review labels against the severity policy, track provenance and test whether the suspected marker alters decisions on otherwise equivalent examples.</li><li><strong>Protect the artifact path.</strong> Use an approved loader and trusted registry, verify artifact identity, and reject the unreviewed checkpoint until it passes the required supply-chain and behavioural checks.</li><li><strong>Keep evidence current.</strong> Retrieve current runbooks under the caller's entitlements before adding them to context. Do not rely on the adapter to remember today's policy or enforce access.</li></ol><p>After training, test the adapter against the original baseline and independent incidents. A valid JSON response with the wrong severity still fails the task. The output remains a recommendation: any automated cluster change requires separately enforced authority and input validation. The team can approve an improved classifier without granting it permission to restart workloads.</p>"
+    },
+    {
+      "id": "practice-and-misconceptions",
+      "title": "Practice: identify what each control can establish",
+      "html": "<p><strong>Exercise.</strong> A release has a signed adapter, 98% accuracy on randomly split ticket rows, and a note saying “training data deleted”. It will serve employees from several departments. Name three questions to resolve before release and explain what the existing evidence does establish.</p><details><summary>Compare your reasoning</summary><p>Ask whether near-duplicate incidents crossed the split; whether sensitive departmental records entered training; and whether the complete base/tokenizer/adapter configuration passed security and task regression checks. The signature can establish artifact origin and integrity under the signer policy. The row-level score describes that particular test, not necessarily unseen incidents. Data deletion describes storage action and does not establish removal from learned parameters. Also verify the actual endpoint's authorisation and rollback configuration.</p></details><p>Common mistakes include assuming fewer trainable weights mean no leakage, treating PEFT as synonymous with LoRA, and treating merged inference as universally free of cost. PEFT is the broader category. LoRA restricts an update's rank, while the combined model may remain large and expressive. Merging changes how the update is served; it is not evidence that every implementation has equal throughput.</p><p>For revision, connect each claim to its mechanism: prompting supplies request context, RAG supplies retrieved evidence, fine-tuning updates parameters, schema validation checks structure, and access controls govern actual exposure. No one mechanism replaces the others.</p>"
+    }
+  ],
+  "summary": [
+    "Fine-tuning creates a new persistent model or adapter version; prompting and ordinary RAG do not update weights.",
+    "LoRA trains a low-rank update beside frozen base weights; the update can still change safety and confidentiality properties.",
+    "Parameter-count savings do not directly predict total training memory, speed or deployed latency.",
+    "Choose prompting, constrained output and RAG where they meet the requirement before adding training complexity.",
+    "Protect datasets, labels, loaders and registries; evaluate the complete release and preserve rollback.",
+    "Deleting training data does not remove learned information, and model weights do not enforce caller permissions."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.2.4-q1",
+        "prompt": "A team needs valid JSON reports containing the latest runbook steps, with different document permissions per employee. What is the best starting design?",
+        "options": [
+          "Fine-tune a shared model on every runbook and let it decide which employee may see each fact.",
+          "Use clear instructions and supported structured output, validate responses, and retrieve current evidence under enforced caller permissions.",
+          "Put all runbooks into a larger context window and hide restricted passages only after generation.",
+          "Train a separate LoRA adapter every time an employee changes department."
+        ],
+        "correctIndex": 1,
+        "explanation": "The requirements concern structure, freshness and authorisation. Prompting or constrained output plus validation addresses structure; authorised retrieval supplies current evidence without relying on weights for entitlements.",
+        "optionExplanations": [
+          "Weights can retain sensitive information and do not provide a reliable query-time entitlement check.",
+          "This combines appropriate mechanisms while leaving actual access enforcement in the application.",
+          "Restricted text has already crossed the model boundary before an output-only filter acts.",
+          "Per-employee adaptation is not a suitable replacement for changing access-control policy."
+        ]
+      },
+      {
+        "id": "1.2.4-q2",
+        "prompt": "For one 4,096 × 4,096 frozen weight matrix, LoRA uses rank 8 and trains only A and B. How many trainable entries does this update contain, excluding all other parameters?",
+        "options": [
+          "8, because rank is the number of trainable weights.",
+          "16,777,216, because the resulting update has the same shape as the base matrix.",
+          "65,536, because A and B each contain 8 × 4,096 entries.",
+          "32,768, because only one of the two matrices is trained."
+        ],
+        "correctIndex": 2,
+        "explanation": "A has 8 × 4,096 entries and B has 4,096 × 8. Their sum is 65,536. The product has the large matrix shape but is represented through the two smaller factors.",
+        "optionExplanations": [
+          "Rank constrains the update representation; it is not the parameter count.",
+          "That is the full matrix entry count. LoRA represents the update through low-rank factors.",
+          "Both trainable factor matrices contribute 32,768 entries, giving 65,536 in total.",
+          "This counts only one factor; this arrangement trains both A and B."
+        ]
+      },
+      {
+        "id": "1.2.4-q3",
+        "prompt": "An API credential was present in examples used to train a deployed adapter. The team deletes the dataset file. Which response is most appropriate?",
+        "options": [
+          "Declare the credential removed because the training file no longer exists.",
+          "Keep the credential because the base weights were frozen.",
+          "Hide the credential in future prompts and keep the same artifact without further checks.",
+          "Rotate the credential, investigate affected artifacts, and replace or retrain from a clean state with appropriate evaluation."
+        ],
+        "correctIndex": 3,
+        "explanation": "Deleting a file does not reverse parameter updates. Credential rotation addresses the usable secret, while investigation and a clean replacement address the learned artifact and its distribution.",
+        "optionExplanations": [
+          "The learned update can persist after source deletion.",
+          "The adapter can encode information even when base weights are frozen.",
+          "A prompt instruction does not remove the credential from the artifact or revoke it.",
+          "This addresses both immediate credential exposure and the model/data lineage that caused it."
+        ]
+      },
+      {
+        "id": "1.2.4-q4",
+        "prompt": "A third-party adapter has a valid signature and uses a tensor-only format. What can the release team conclude?",
+        "options": [
+          "Origin and integrity can be checked under the signer policy, and a class of loader risk is reduced; behavioural evaluation is still necessary.",
+          "The adapter cannot contain a backdoor because tensors are numerical values.",
+          "The signature proves all training records were authorised for the current audience.",
+          "The artifact can skip regression tests because the base model previously passed them."
+        ],
+        "correctIndex": 0,
+        "explanation": "Artifact integrity, loading safety, data authorisation and learned behaviour are different claims. A signature and safer format provide useful evidence for the first two, not a complete behavioural guarantee.",
+        "optionExplanations": [
+          "This correctly limits what the controls establish and retains independent evaluation.",
+          "Numerical weights can encode a trigger or harmful association.",
+          "The signature identifies a signer and content, not every training-data permission.",
+          "Adapters change behaviour and can introduce regressions despite an approved base."
+        ]
+      }
+    ]
+  }
+}

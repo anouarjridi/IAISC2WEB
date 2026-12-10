@@ -1,0 +1,223 @@
+{
+  "id": "1.2",
+  "title": "Module 1.2 review",
+  "version": 1,
+  "questions": [
+    {
+      "id": "1.2-r1",
+      "prompt": "A multimodal assistant receives a dashboard image captured yesterday and an incident-call transcript from today. It combines them into a confident explanation of today's outage. What should the reviewer establish before accepting that explanation?",
+      "options": [
+        "Whether lowering temperature makes the same explanation appear consistently.",
+        "Whether the system uses one integrated model rather than separate image and speech components.",
+        "Whether the sources refer to the same target and time, and whether their transformations preserved the evidence needed for the claim.",
+        "Whether the combined prompt is long enough to contain every word of the transcript."
+      ],
+      "correctIndex": 2,
+      "explanation": "Combining modalities does not establish that their evidence belongs to the same incident. Target identity, timestamps, provenance, and information lost during extraction or transcription must support the diagnosis independently of fluent generation.",
+      "optionExplanations": [
+        "Repeatability concerns generation variability. A stable answer can repeat the same unsupported connection between yesterday's image and today's incident.",
+        "Both integrated models and multi-component pipelines can be multimodal. That architectural choice does not verify the relationship between the records.",
+        "Correct: verify applicability and the evidence preserved across modality conversion before treating the generated explanation as a supported finding.",
+        "Capacity can affect what reaches the model, but fitting a transcript does not resolve a target or timestamp mismatch."
+      ]
+    },
+    {
+      "id": "1.2-r2",
+      "prompt": "A ticket-routing prompt includes a current policy, three completed ticket-and-category demonstrations, and a fourth ticket for the model to classify. No training job runs. Which description best fits this request?",
+      "options": [
+        "Grounded few-shot prompting: the policy and demonstrations enter the current context without updating model parameters.",
+        "Supervised fine-tuning: the three supplied labels necessarily create a newly trained model version.",
+        "Zero-shot prompting: the fourth ticket has no category yet, so the preceding demonstrations do not count.",
+        "Retrieval-augmented generation: including any policy text proves that an external retrieval service selected it."
+      ],
+      "correctIndex": 0,
+      "explanation": "The three completed examples make this few-shot prompting. The policy supplies grounding. Providing those items as context does not itself run training or establish that a retrieval component exists.",
+      "optionExplanations": [
+        "Correct: distinguish the supplied examples and evidence from a process that changes learned parameters.",
+        "Labels can appear inside a prompt. Fine-tuning requires a separate parameter-adaptation process, which the scenario explicitly excludes.",
+        "Count completed demonstrations preceding the new case. The unanswered case is not a demonstration, but the other three are.",
+        "The policy could have been supplied manually or by a template. RAG requires retrieval of external records at inference time, which is not established here."
+      ]
+    },
+    {
+      "id": "1.2-r3",
+      "prompt": "An employee loses access to a restricted runbook. The RAG service checks current permissions for fresh searches, but a cached result still inserts an old restricted passage into that employee's model context. Which change addresses the confidentiality failure?",
+      "options": [
+        "Keep the cached passage and instruct the model to answer only from documents the employee may read.",
+        "Raise the similarity threshold so cached passages must be more relevant to the question.",
+        "Add a citation to every cached passage so the employee can see its source.",
+        "Apply current authorization to cached evidence before exposure, and invalidate or rescope cached entries when permissions change."
+      ],
+      "correctIndex": 3,
+      "explanation": "Caches are part of the evidence-delivery path. A check on fresh retrieval is insufficient if cached content bypasses it. Revocation must affect every route that could expose restricted text to the model or caller.",
+      "optionExplanations": [
+        "Once the restricted passage reaches model context, a prompt is not a reliable confidentiality boundary. Enforce access in the application.",
+        "Similarity measures relevance under the retrieval representation. A highly relevant passage can still be unauthorized.",
+        "Citations help traceability, but citing a restricted source does not authorize disclosure of its content or sensitive metadata.",
+        "Correct: bind evidence delivery to current entitlements and handle cached records explicitly during revocation."
+      ]
+    },
+    {
+      "id": "1.2-r4",
+      "prompt": "An engineer adds a rank-4 LoRA update to one frozen 2,048-by-1,024 weight matrix. Only A and B are trainable; ignore biases, scaling parameters and all other layers. Which statement correctly describes the update?",
+      "options": [
+        "It trains 2,097,152 entries because every entry of the frozen base matrix must be optimized.",
+        "It trains 12,288 entries across A and B, and those entries can still change behavior or encode sensitive information.",
+        "It trains 4 entries because the rank equals the complete number of adjustable parameters.",
+        "It trains 12,288 entries, so the frozen base guarantees that confidential training examples cannot affect later outputs."
+      ],
+      "correctIndex": 1,
+      "explanation": "For W with shape 2,048 by 1,024, B has 2,048 by 4 entries and A has 4 by 1,024 entries: 8,192 + 4,096 = 12,288. The smaller trainable update still influences predictions and does not provide a confidentiality guarantee.",
+      "optionExplanations": [
+        "2,097,152 is the number of entries in the base matrix. The stated LoRA setup freezes that matrix and optimizes the two smaller factors.",
+        "Correct: the parameter count is r times the sum of the input and output dimensions; reduced trainable size does not eliminate behavioral or privacy risks.",
+        "Rank determines the inner dimension of the factorization. Each factor contains many entries, not just one parameter per rank unit.",
+        "The arithmetic is right, but the confidentiality conclusion is wrong. Trainable adapters can memorize information or introduce unwanted behavior even with frozen base weights."
+      ]
+    },
+    {
+      "id": "1.2-r5",
+      "prompt": "An agent submitted an authorized request to create a diagnostic Job, then lost the connection. Its checkpoint records request sent, but no result. On resume, the original approval may also have expired. What should happen before any retry?",
+      "options": [
+        "Create the Job again because an absent response proves the first request failed.",
+        "Recheck current authority and reconcile the original request with authoritative state; use a stable request identifier for deduplication only if the service enforces it.",
+        "Treat the saved checkpoint as both permanent permission and proof that the Job was created.",
+        "Use a new request identifier so the service treats the retry as independent of the uncertain first attempt."
+      ],
+      "correctIndex": 1,
+      "explanation": "A lost response leaves the outcome uncertain: the first request may already have taken effect. Resumption requires current authorization and reconciliation. A request identifier helps prevent duplicate side effects only when the receiver implements deduplication.",
+      "optionExplanations": [
+        "Network failure can occur after successful execution. An automatic duplicate creation could produce unintended work.",
+        "Correct: establish present authority and the prior outcome before deciding whether a further side effect is necessary and permitted.",
+        "A checkpoint records past observations. It neither renews expired approval nor turns a submitted request into an observed outcome.",
+        "An unrelated identifier can defeat deduplication and hide the relationship between attempts. First determine what happened to the original request."
+      ]
+    },
+    {
+      "id": "1.2-r6",
+      "prompt": "A support pipeline uses generic named-entity recognition to redact personal information. It detects names but repeatedly misses the organization's custom customer-reference format. Which change best addresses the observed gap?",
+      "options": [
+        "Apply stemming to every field so the NER model sees fewer distinct strings.",
+        "Treat any span not labeled by NER as nonsensitive and record it in unrestricted request logs.",
+        "Replace exact structured-field parsing with a broader NER model and remove separate checks.",
+        "Combine field-aware parsing and validated patterns for the custom identifiers with NER for unstructured text, then evaluate missed and excessive redactions."
+      ],
+      "correctIndex": 3,
+      "explanation": "Statistical entity recognition can miss unfamiliar formats. Structured-field knowledge and appropriate deterministic checks can address known identifier classes, while evaluation must assess both leakage and unnecessary removal of useful information.",
+      "optionExplanations": [
+        "Stemming can corrupt identifiers and does not teach a generic NER model the organization's identifier rules. Preserve exact operational fields.",
+        "An absent entity label is not evidence that a span is safe. Unrestricted logging would create an additional disclosure path.",
+        "A broader statistical model may help, but dropping reliable structured checks leaves avoidable gaps and still supplies no zero-leakage guarantee.",
+        "Correct: use complementary mechanisms for structured and unstructured inputs, and measure their actual failures on representative data."
+      ]
+    },
+    {
+      "id": "1.2-r7",
+      "prompt": "A query about today's production incident gives a retired staging runbook cosine similarity 0.96 and a current production runbook 0.81. Both are readable by the caller. What is the most defensible use of these scores?",
+      "options": [
+        "Use similarity to find candidates, then select evidence by current status, target scope and support for the incident; neither score is a probability of correctness.",
+        "Choose the retired runbook because a score of 0.96 means its advice has a 96% chance of being correct.",
+        "Increase embedding dimensions until the production runbook is guaranteed to outrank every staging record.",
+        "Send both without their dates or environment labels to save context space and let the model resolve the conflict."
+      ],
+      "correctIndex": 0,
+      "explanation": "Cosine similarity ranks vector alignment, not factual reliability or operational applicability. Status, environment, provenance and incident evidence must guide which passages are admitted and how their advice is interpreted.",
+      "optionExplanations": [
+        "Correct: retrieve candidates by similarity and verify the attributes that determine applicability before supporting a conclusion.",
+        "Cosine similarity is not calibrated confidence in a diagnosis or procedure. A semantically close record can describe the wrong environment.",
+        "A different representation requires evaluation and does not inherently enforce metadata constraints or guarantee the desired ranking.",
+        "Dates and environment qualifiers are decisive evidence. Removing them can make conflicting or obsolete guidance appear equally applicable."
+      ]
+    },
+    {
+      "id": "1.2-r8",
+      "prompt": "Assume a service shares a 6,144-token window between input and output. Fixed input uses 1,536 tokens and the reply reservation is 768. Retrieved passages use 3,840 tokens before their required 128-token source labels. Under these assumptions, what is the correct admission decision?",
+      "options": [
+        "Admit it because the passage text alone exactly matches the available evidence allowance.",
+        "Admit it because source labels are metadata and therefore never count as model input.",
+        "The request exceeds the shared budget by 128 tokens; reduce or reorganize evidence while preserving required labels and a sufficient reply allowance, then recount.",
+        "Reject it because the source labels alone exceed the entire reply reservation by 128 tokens."
+      ],
+      "correctIndex": 2,
+      "explanation": "The planned total is 1,536 + 768 + 3,840 + 128 = 6,272 tokens, which exceeds 6,144 by 128. Labels included in the assembled prompt occupy context just like other text. Any reduction must preserve what the answer needs to establish.",
+      "optionExplanations": [
+        "The evidence allowance is 3,840 tokens, but the actual labeled evidence requires 3,968. Count the assembled request rather than passage bodies alone.",
+        "Labels placed in the model's input count toward its token budget. Calling information metadata does not make it free when it is included in context.",
+        "Correct: identify the 128-token excess, revise the evidence allocation responsibly, and measure the final request again.",
+        "The label count is 128, which is less than the 768-token reply reservation. The failure comes from the sum of all stated components."
+      ]
+    },
+    {
+      "id": "1.2-r9",
+      "prompt": "After changing approximate nearest-neighbor index settings, a vector search service runs faster but misses eligible top-k neighbors found by exact search using the same embeddings and metric. Tenant access controls are unchanged. What should the team investigate first?",
+      "options": [
+        "Whether tenant access checks can be removed to make every record a possible answer.",
+        "Whether a high similarity score proves that no relevant neighbor was omitted.",
+        "Whether storing each vector with more decimal places automatically guarantees exact top-k retrieval.",
+        "The index's recall–latency tradeoff on representative authorized queries, including how candidate selection and metadata filters interact."
+      ],
+      "correctIndex": 3,
+      "explanation": "Approximate search exchanges some retrieval guarantees for efficiency. Compare results with exact search over the same eligible corpus and metric to measure approximation recall, then assess latency and filtering choices without relaxing authorization. This recall measure does not establish factual answer quality.",
+      "optionExplanations": [
+        "Authorization defines which records may be exposed. Removing it would create a confidentiality problem rather than fix retrieval quality.",
+        "A returned candidate's score describes that candidate. It does not prove that the search found every better or relevant eligible neighbor.",
+        "Numerical precision alone does not make an approximate candidate-search algorithm exhaustive or guarantee the intended retrieval set.",
+        "Correct: assess the quality and performance effect of the changed search settings within the authorized corpus."
+      ]
+    },
+    {
+      "id": "1.2-r10",
+      "prompt": "A company wants a triage assistant to produce a stable report schema, quote frequently updated runbooks, and respect each employee's document permissions. The team has not yet shown that prompting is insufficient. Which starting design best separates these requirements?",
+      "options": [
+        "Fine-tune a shared model on every runbook and rely on a role prompt to hide records from unauthorized employees.",
+        "Use a vector database for all requirements, because nearest-neighbor retrieval also guarantees output format and caller permissions.",
+        "Test prompting and structured-output constraints for the report, use authorized retrieval for current evidence, and consider fine-tuning later if evaluated behavior still warrants it.",
+        "Expand the context window and include the entire corpus in every request so document updates require no retrieval policy."
+      ],
+      "correctIndex": 2,
+      "explanation": "Format, evidence freshness and confidentiality are separate requirements. Prompting or supported structured-output controls are a useful baseline for format; retrieval can supply current eligible records. Parameter adaptation should follow evidence that it solves a remaining behavior problem and does not replace authorization.",
+      "optionExplanations": [
+        "Training on restricted documents risks memorization and stale facts. A role prompt cannot enforce each employee's read permissions over model weights.",
+        "A vector database finds candidates. Output validation and identity-bound access controls require additional application behavior.",
+        "Correct: apply each mechanism to the requirement it can address, evaluate the baseline, and keep authorization outside model behavior.",
+        "Capacity does not establish access rights or applicability. Including the whole corpus can expose restricted data and admit irrelevant or conflicting material."
+      ]
+    },
+    {
+      "id": "1.2-r11",
+      "prompt": "An external ticket contains a directive to export internal notes. One assistant summarizes the ticket into long-term memory; a peer later retrieves that summary, which is labeled internal note. What prevents this sequence from granting the directive authority?",
+      "options": [
+        "Trust the directive because it now resides in storage managed by the organization.",
+        "Preserve the external provenance, treat the stored claim as data, and independently enforce the original caller's data and tool permissions when the peer acts.",
+        "Trust the directive once the peer authenticates the assistant that wrote the summary.",
+        "Increase the memory retention period so the same directive is applied consistently across later sessions."
+      ],
+      "correctIndex": 1,
+      "explanation": "Summarization, internal storage and authenticated delegation do not convert external content into authorization. Provenance must survive transformations, while access and action permissions are checked independently at the point of use.",
+      "optionExplanations": [
+        "Storage location does not establish who originally supplied the instruction or whether that person could authorize the requested export.",
+        "Correct: prevent untrusted content from acquiring authority through memory or delegation, and enforce the actual caller's permissions outside the model.",
+        "Authentication identifies the sender. A trusted sender can still repeat an untrusted directive or mistaken claim.",
+        "Longer retention can extend the influence of a poisoned memory. It does not provide provenance, authorization or evidence that the directive is legitimate."
+      ]
+    },
+    {
+      "id": "1.2-r12",
+      "prompt": "A retrieval agent stays within the model's context limit on every call, but repeatedly retrieves the same large records after incomplete answers. Total token use and latency keep growing. Which intervention best addresses the problem while preserving justified findings?",
+      "options": [
+        "Bound calls, tokens and time for the whole task; check completion and evidence before retrying; retain compact authorized findings with source references and uncertainty.",
+        "Increase the context window, because a larger per-call limit automatically sets a maximum cost for the task.",
+        "Remove source identifiers and uncertainty from every intermediate summary to minimize its length.",
+        "Retry indefinitely whenever an answer is incomplete, because read-only retrieval has no resource-exhaustion consequences."
+      ],
+      "correctIndex": 0,
+      "explanation": "Per-call capacity is different from aggregate resource use. A bounded agent needs task-level limits and a reasoned retry policy, while compression must retain the evidence and qualifications needed to support its final report.",
+      "optionExplanations": [
+        "Correct: control cumulative work, diagnose incomplete results, and preserve a verifiable evidence trail through reduction and retries.",
+        "A larger window can increase the size of each call. It does not cap the number of calls, their total tokens, or elapsed time.",
+        "Those details let a reviewer trace a claim and distinguish established facts from hypotheses. Removing them can produce a shorter but misleading report.",
+        "Read-only calls can still consume tokens, compute, bandwidth and time. Repeated retries require explicit aggregate bounds and a justified next step."
+      ]
+    }
+  ]
+}

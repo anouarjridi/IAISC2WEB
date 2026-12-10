@@ -1,0 +1,141 @@
+{
+  "id": "1.2.8",
+  "title": "Token management",
+  "version": 1,
+  "objectives": [
+    "Measure an assembled request using the target tokenizer and endpoint rules.",
+    "Distinguish context limits, output reservations, rate limits, task budgets and reported usage.",
+    "Reduce repetitive evidence while preserving identity, scope, state changes and uncertainty.",
+    "Handle truncated output and retries without treating an incomplete result as permission to act.",
+    "Apply authorisation, sensitive-field filtering and resource controls before model exposure."
+  ],
+  "prerequisites": [
+    "1.2.7 — Embeddings and context windows",
+    "Familiarity with basic application logs and Kubernetes readiness conditions."
+  ],
+  "sections": [
+    {
+      "id": "assembled-request",
+      "title": "Count the complete request, not just the question",
+      "html": "<p><strong>Token management</strong> is the application discipline of deciding what to send to a model, how much generation to allow, and how to account for usage across a task. A token is a unit produced by a tokenizer. It is not necessarily a word, a character or a fixed number of bytes. Language, whitespace, punctuation, unusual identifiers and the tokenizer's vocabulary affect boundaries. The same text can have different token counts under different models.</p><p>A question containing ten words can initiate a request containing thousands of tokens after the application adds instructions, history, tool schemas, retrieved passages and tool results. A preliminary character limit can reject obviously excessive input cheaply, but it does not replace counting the final model request using the endpoint's documented method. Account for message roles, framing and any provider-specific overhead.</p><table><thead><tr><th scope=\"col\">Quantity</th><th scope=\"col\">When to measure it</th><th scope=\"col\">Purpose</th></tr></thead><tbody><tr><th scope=\"row\">Assembled input</th><td>Immediately before each model call, after evidence selection.</td><td>Check input and shared-window limits.</td></tr><tr><th scope=\"row\">Output reservation</th><td>Before admission, based on the required answer.</td><td>Leave space for a complete useful response.</td></tr><tr><th scope=\"row\">Reported usage</th><td>After each completed or billed attempt.</td><td>Reconcile consumption, quotas and cost.</td></tr></tbody></table><p>For models that account for internal reasoning within a generation allowance, the visible answer may be shorter than the total output usage. Read the model's accounting rules. A reservation is an application planning value; actual consumption can finish below it or be reported in categories that require separate interpretation.</p>"
+    },
+    {
+      "id": "admission",
+      "title": "Admit a request only when its required work fits",
+      "html": "<p>For a hypothetical service with a shared input/output window, let <code>W</code> be the window size, <code>I</code> the measured input and <code>R</code> the output reservation. Admit the call when <code>I + R ≤ W</code> and any separate input and output caps are satisfied. This is a useful planning rule, not a universal API contract: some endpoints expose separate capacities or different accounting for modalities and reasoning.</p><figure><img src=\"../content/figures/1.2.8-1.svg\" alt=\"Request admission proceeds from authorised scoped evidence to assembled token count, output reservation and endpoint-limit checks. A 4096-token teaching window minus 1184 fixed input and 512 reserved output leaves 2400 evidence tokens.\"><figcaption><strong>Figure 1.2.8-1 — Admission happens after evidence selection and before the call.</strong> Original conceptual illustration; quantities are teaching examples, not measured system performance.</figcaption></figure><p>Figure 1.2.8-1 places authorisation and sensitive-field filtering before model exposure. The application recounts after adding a tool result, changing the requested format or including extra history. A tool call is not a guarantee that its returned payload fits the next request.</p><p>If input alone exceeds an endpoint's input cap, merely lowering the output limit cannot fix the problem. If the total fits only after reserving an answer too small to express the requested finding, admission still fails the application's useful-work requirement. Reduce or split the task deliberately, select better evidence, or return an explanation of the limit. Do not silently drop decisive facts to make a request pass.</p>"
+    },
+    {
+      "id": "limits-and-cost",
+      "title": "Per-call capacity differs from quotas and cost",
+      "html": "<p>A <strong>context limit</strong> concerns one call. A <strong>rate limit</strong> applies over a time interval and may count requests, tokens, concurrent work or other units. A <strong>task budget</strong> limits a complete workflow, including retries, tool-assisted steps and follow-up generation. A cost budget translates applicable usage categories into money; it is not interchangeable with any of these capacity limits.</p><p>Suppose a teaching service permits ten requests and 6,000 tokens per minute, counting actual input plus output in this example. Four calls each using 1,800 input tokens and 200 output tokens consume <code>4 × 2,000 = 8,000 tokens</code>. The request count is within ten, and each call might fit its own context window, but the aggregate token allowance is exceeded. Real providers may estimate or reserve quota differently, so use their documented policy.</p><p>Queue or defer work according to the limit reached, respect retry guidance and bound retry attempts. Repeated instructions and overlapping evidence across split calls can increase total consumption. Prompt caching may reduce billed input cost or processing work, but cached text can still occupy context capacity. Calculate cost using actual input, output and cached-input categories where offered; do not infer savings from one smaller prompt while ignoring the rest of the task.</p>"
+    },
+    {
+      "id": "preserve-evidence",
+      "title": "Choose what survives reduction",
+      "html": "<p>Compression should preserve the facts needed to check the answer. In an incident, an error without its object identity may concern a different resource. A policy sentence without its exception may recommend a forbidden action. A repeated observation may become materially different when the status code changes. Decide what the answer must establish before reducing its supporting material.</p><table><thead><tr><th scope=\"col\">Technique</th><th scope=\"col\">Useful application</th><th scope=\"col\">Information to retain</th></tr></thead><tbody><tr><th scope=\"row\">Filter by scope</th><td>Keep the authorised cluster, namespace, object and interval.</td><td>Identifiers and the rule connecting records to the incident.</td></tr><tr><th scope=\"row\">Group repetitions</th><td>Represent identical observations by count and time span.</td><td>First and last times, target, type, message and any state change.</td></tr><tr><th scope=\"row\">Extract relevant clauses</th><td>Select an event or policy passage that answers the question.</td><td>Units, conditions, exceptions and source reference.</td></tr><tr><th scope=\"row\">Summarise history</th><td>Carry established facts and unresolved questions forward.</td><td>Uncertainty, disagreements and links to original evidence.</td></tr><tr><th scope=\"row\">Split the task</th><td>Process bounded sections, then reconcile their findings.</td><td>Evidence identifiers and ordering across boundaries.</td></tr></tbody></table><p>Dropping the oldest text is easy, but chronological age does not identify importance. The oldest event may establish the beginning of a failure. Summarisation can introduce unsupported claims, so validate material statements against their references. Retain the source records under appropriate access controls; the summary is a useful view, not a replacement for authoritative evidence.</p>"
+    },
+    {
+      "id": "whole-task",
+      "title": "Bound the whole task and validate completion",
+      "html": "<p>Set limits for calls, cumulative input/output, tool-result size, elapsed time and concurrency at the appropriate user and tenant scopes. These controls limit accidental loops and deliberate resource exhaustion. A small input can trigger a large tool result or repeated follow-up work. Apply output and scope controls at the tool interface rather than trusting an instruction asking the model to be economical.</p><p>Check why a response ended and whether required fields are present. A length-limited response that stops halfway through JSON is incomplete even if its first fields look sensible. Do not interpret partial output as an authorised action request. Parse and validate a complete result, check the target and operation, and enforce independent execution permissions.</p><p>For a read-only report, a bounded retry may request a shorter format or increase output allowance if input and endpoint limits permit. Record the usage of both attempts. Consequential actions additionally need idempotency and reliable action-state handling: retrying generation must not blindly repeat an operation that may already have executed. Token management limits resource use; it does not replace an action protocol.</p>"
+    },
+    {
+      "id": "readiness-scenario",
+      "title": "Worked scenario: preserve the evidence for a readiness failure",
+      "html": "<p>An engineer asks why a payments Pod was unready from 09:10 to 09:12. The assistant may read the relevant namespace records. Assume a shared 4,096-token window, a 512-token reply reservation and 1,184 tokens of instructions, question and framing. The labelled evidence allowance is <code>4,096 − 512 − 1,184 = 2,400 tokens</code>.</p><table><thead><tr><th scope=\"col\">Evidence</th><th scope=\"col\">Content</th><th scope=\"col\">Tokens</th></tr></thead><tbody><tr><th scope=\"row\">Status and identity</th><td>Namespace, Pod UID, and a 09:12 snapshot with Ready=False.</td><td>240</td></tr><tr><th scope=\"row\">Readiness observations</th><td>Twelve HTTP 503 responses from the same probe and UID during 09:10–09:12.</td><td>1,800</td></tr><tr><th scope=\"row\">Application excerpt</th><td>An authorised, redacted 09:11 dependency-check timeout.</td><td>640</td></tr></tbody></table><p>The raw evidence uses <code>240 + 1,800 + 640 = 2,680 tokens</code>, exceeding the allowance by 280. Group the matching probe observations, preserving UID, probe type, HTTP status, count, time span and source reference. Suppose this labelled representation measures 180 tokens. The selected evidence now uses <code>240 + 180 + 640 = 1,060 tokens</code> and fits.</p><figure><img src=\"../content/figures/1.2.8-2.svg\" alt=\"Twelve equivalent readiness-probe observations are grouped from an illustrative 1800 tokens to 180, preserving UID, readiness-probe type, HTTP 503, count, time span and source. A changed HTTP status remains a separate observation.\"><figcaption><strong>Figure 1.2.8-2 — Compress repetition while retaining transitions and provenance.</strong> Original conceptual illustration; quantities are teaching examples, not measured system performance.</figcaption></figure><p>Figure 1.2.8-2 shows a semantic grouping, not a blind deletion of repeated lines. A supported answer says that readiness repeatedly received HTTP 503, the Pod was unready at 09:12, and the application logged a dependency timeout. The timeout is a lead to investigate, not proof of causation. A readiness failure alone does not establish a container restart; a readiness probe affects readiness, whereas other evidence is needed to establish termination or restarting.</p><p>If the final probe returns HTTP 200, preserve it as a separate transition. Request the subsequent Pod condition before declaring recovery. Grouping both statuses as “twelve failures” would create a false history even if the request became shorter.</p>"
+    },
+    {
+      "id": "practice",
+      "title": "Practice: a complete budget and an incomplete answer",
+      "html": "<p>A read-only assistant has a shared 6,000-token window and a separate 1,200-token output cap. Its assembled input measures 5,100 tokens. It requests a 1,000-token output reservation. The developer proposes lowering the reservation to 900. On a subsequent admitted call, generation reaches the limit halfway through the required evidence-reference array.</p><p>Evaluate the proposed reservation and describe how the consumer should handle the partial result. What usage should be recorded if it retries once?</p><details><summary>Reveal the worked answer</summary><p>The initial request requires 6,100 tokens and does not fit. A reservation of 900 meets the shared-window arithmetic and separate output cap, but is appropriate only if it can support a useful complete response. The consumer must reject the incomplete structured result, preserve the failed attempt's usage and completion reason, and use a bounded recovery such as a shorter required format or smaller input with adequate output room. Record both attempts, including repeated input. Do not pass incomplete references downstream as a verified report.</p></details>"
+    },
+    {
+      "id": "security-and-traps",
+      "title": "Security review and common misconceptions",
+      "html": "<p>Tokenisation is not sanitisation or encryption. Token IDs can encode a password, personal information or an instruction embedded in a log. Remove or mask unnecessary sensitive fields before sending text to the model and before unrestricted logging. Keep audit references protected, and treat retrieved or tool-supplied text as untrusted even after it has been shortened.</p><p>A short answer is not automatically safe, and more input is not automatically better evidence. Compression can remove a denial, exception or state change. Splitting work does not guarantee lower cost; caching discounts do not enlarge the context window; a low per-call limit does not bound aggregate consumption. Review the final request, the whole task and the completed answer as separate objects.</p><p>Operational dashboards should distinguish rejected admissions, rate-limit responses, incomplete generations, retry consumption and useful completed tasks. Optimising only average token count can hide degraded evidence quality or increased retries. Use representative incident questions to confirm that reductions retain the facts needed for justified conclusions.</p>"
+    }
+  ],
+  "summary": [
+    "Count the final model request with the appropriate tokenizer and endpoint rules.",
+    "Reserve enough output for a complete answer while respecting all separate limits.",
+    "Track per-call capacity, rate limits, aggregate task usage and monetary cost separately.",
+    "Compress repetition while retaining identity, scope, timestamps, changes, uncertainty and provenance.",
+    "Validate completion and required fields; count retries and keep execution authorisation independent."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.2.8-q1",
+        "prompt": "A shared window has 4096 tokens. Fixed input uses 1184 and output reservation is 512. Raw evidence uses 2680. Which admission decision is correct?",
+        "options": [
+          "Admit it because evidence alone is below 4096.",
+          "Admit it by ignoring message framing.",
+          "Reduce or split evidence: only 2400 tokens remain, so raw evidence exceeds the allowance by 280.",
+          "Reserve zero output tokens and request a full report."
+        ],
+        "correctIndex": 2,
+        "explanation": "All allocations count under the stated shared-window assumption. The evidence allowance is 4096−1184−512=2400.",
+        "optionExplanations": [
+          "Evidence is only part of the complete request.",
+          "Framing must be counted according to the endpoint rules.",
+          "Correct: 2680−2400=280 tokens must be addressed without losing decisive evidence.",
+          "A useful report requires output capacity; zero reservation does not satisfy the task."
+        ]
+      },
+      {
+        "id": "1.2.8-q2",
+        "prompt": "A quota permits 10 requests and 6000 actual input-plus-output tokens per minute. Four requests each use 1800 input and 200 output tokens. What happens under this stated accounting rule?",
+        "options": [
+          "Both quotas are respected because four is below ten.",
+          "The token quota is exceeded even though the request-count quota is respected.",
+          "Only output tokens count, so total usage is 800.",
+          "A larger context window automatically increases the per-minute quota."
+        ],
+        "correctIndex": 1,
+        "explanation": "The four requests use 8000 tokens. Per-call context capacity, request count and token rate are independent constraints.",
+        "optionExplanations": [
+          "The request count passes, but the token total exceeds 6000.",
+          "Correct: 4×(1800+200)=8000 tokens.",
+          "The scenario explicitly counts both input and output.",
+          "Context capacity does not automatically change a rate-limit allocation."
+        ]
+      },
+      {
+        "id": "1.2.8-q3",
+        "prompt": "Eleven readiness observations report HTTP 503; the last reports HTTP 200 for the same Pod UID. Which compression preserves the evidence?",
+        "options": [
+          "Summarise all twelve as failures to save tokens.",
+          "Drop the UID because the status codes carry the diagnosis.",
+          "Group the eleven matching failures and retain the successful observation separately with times and source references.",
+          "Report that the container restarted and recovered."
+        ],
+        "correctIndex": 2,
+        "explanation": "Grouping equivalent observations is useful, but a status transition must remain visible. Further Pod-condition evidence is needed before declaring recovery.",
+        "optionExplanations": [
+          "This erases a material transition and states a false count.",
+          "Identity is necessary to associate observations with the correct resource.",
+          "Correct: preserve the change, identity, timing and provenance.",
+          "Readiness observations alone establish neither restart nor complete recovery."
+        ]
+      },
+      {
+        "id": "1.2.8-q4",
+        "prompt": "A model response hits its length limit halfway through a required JSON array of evidence references. What should the application do?",
+        "options": [
+          "Execute the proposed action using the fields received so far.",
+          "Treat the response as complete because its total token use was capped.",
+          "Silently repair missing references by guessing likely IDs.",
+          "Reject the incomplete result, use bounded recovery if appropriate, and record usage for every attempt."
+        ],
+        "correctIndex": 3,
+        "explanation": "A resource cap does not establish a complete valid result. The consumer must verify completion and required content before relying on it.",
+        "optionExplanations": [
+          "Partial generation is insufficient for a consequential action; independent authorisation is also required.",
+          "Length control limits volume, not completeness or correctness.",
+          "Invented references destroy auditability.",
+          "Correct: validate completion, recover deliberately and account for retries."
+        ]
+      }
+    ]
+  }
+}

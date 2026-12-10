@@ -1,0 +1,145 @@
+{
+  "id": "1.2.6",
+  "title": "Natural Language Processing (NLP) building blocks",
+  "version": 1,
+  "objectives": [
+    "Distinguish tokenisation, normalisation, POS tagging and named-entity recognition.",
+    "Choose field-specific transformations without corrupting exact operational identifiers.",
+    "Explain case folding, Unicode normalisation, stemming and lemmatisation with their limitations.",
+    "Assess representation mismatches and probabilistic redaction without treating NLP output as authority."
+  ],
+  "prerequisites": [
+    "Topic 1.2.1: language models and application boundaries.",
+    "Basic familiarity with log records, search and structured identifiers."
+  ],
+  "sections": [
+    {
+      "id": "representations-and-purpose",
+      "title": "NLP creates representations, not permissions",
+      "html": "<p>Natural Language Processing (NLP) converts language into units, features and labelled spans that an application can search, classify or interpret. In a security workflow, those transformations affect what evidence remains visible and which identifiers still match. A readable summary can be useful while still being unsuitable as an exact audit record.</p><p>Consider a triage service that receives Kubernetes events and operator notes. Structured event fields already identify the namespace, object and reason. A schema-aware parser should extract those values directly. NLP is useful for the free-text note: identifying a person, grouping similar descriptions, or determining the grammatical role of a word. Applying one text transformation to every field ignores their different contracts.</p><table><thead><tr><th scope=\"col\">Building block</th><th scope=\"col\">Produces</th><th scope=\"col\">Question to ask</th></tr></thead><tbody><tr><th scope=\"row\">Tokenisation</th><td>Discrete units such as words, subwords or bytes.</td><td>Which tokenizer and version determine the units?</td></tr><tr><th scope=\"row\">Normalisation</th><td>A representation chosen for matching or processing.</td><td>Which distinctions may this field safely ignore?</td></tr><tr><th scope=\"row\">POS tagging</th><td>Grammatical categories in context.</td><td>Does the tagger understand this language and domain?</td></tr><tr><th scope=\"row\">Named-entity recognition</th><td>Typed text spans.</td><td>What sensitive entities might it miss?</td></tr></tbody></table><p>These components can run before retrieval, around an LLM, or inside a separate data-loss-prevention service. They need not share the LLM's tokenizer. A predicted label such as “administrator” is descriptive output; it does not authenticate a user or grant access.</p>"
+    },
+    {
+      "id": "tokenisation",
+      "title": "Tokenisation: units depend on the consumer",
+      "html": "<p>A whitespace tokenizer splits at spaces; a rule-based word tokenizer may additionally handle punctuation and contractions. These approaches are useful for specific lexical tasks, but a word count is not a reliable LLM token count. Languages without space-delimited words, source code, URLs and event identifiers make that difference especially visible.</p><p>Many language models use subword tokenizers based on methods such as byte-pair encoding or unigram language models. Common sequences can become single vocabulary items while less familiar strings split into smaller pieces. Some schemes operate on bytes or include byte fallbacks. The exact encoding is determined by the chosen tokenizer, its vocabulary and preprocessing rules; it is not inherently random.</p><p>For teaching purposes, a tokenizer could split “restarting” into “restart” and “ing”, but this is an illustration, not a claim about a particular model. A UUID or image reference can require many tokens even though an operator sees one identifier. Changing case, whitespace or punctuation may change both the pieces and their count.</p><p>Use the actual supported tokenizer when enforcing request budgets. Account for message wrappers and other request content as required by the service. A lexical filter's word boundaries do not automatically match model tokens. Keep input-size and resource limits outside the model, and test unusual encodings rather than assuming that a short-looking string is inexpensive.</p>"
+    },
+    {
+      "id": "normalisation",
+      "title": "Normalisation: choose equivalence deliberately",
+      "html": "<p>Normalisation maps inputs to a representation suitable for an operation. It can improve search by making permitted variants equivalent. The useful question is not whether normalisation is universally good or bad, but whether two original values are interchangeable under this field's rules. Retaining an authorised source record helps explain any later transformation.</p><p><strong>Lowercasing</strong> changes letters to lowercase. <strong>Unicode case folding</strong> targets caseless matching and can perform additional mappings: in Python, “Straße”.lower() remains “straße”, while “Straße”.casefold() becomes “strasse”. Neither operation is appropriate for every technical identifier. Locale, language and application semantics also matter.</p><p><strong>NFC</strong> handles canonical equivalence, for example combining a letter and an accent into a composed form when available. <strong>NFKC</strong> additionally applies compatibility mappings: full-width “Ａ” becomes “A”, and the ligature “ﬃ” becomes “ffi”. NFKC does not turn every character into ASCII, translate languages, or reliably eliminate all visual lookalikes. Compatibility mappings can erase distinctions an application cares about.</p><p>Whitespace folding may help prose search. Punctuation removal can damage an image reference, path or signature. Invisible characters can carry meaningful writing-system or formatting information, so removal must follow a defined policy rather than an indiscriminate rule. Canonical normalisation preserves defined textual equivalence, but not necessarily the original byte sequence; audit and signature operations may require those exact bytes.</p><p>Keep exact structured fields separate from derived search fields. Record the transformation version so an index can be rebuilt and a result explained. Do not silently use a search-normalised value as the identifier in an operational API call.</p>"
+    },
+    {
+      "id": "morphology-and-pos",
+      "title": "Stemming, lemmatisation and grammatical roles",
+      "html": "<p><strong>Stemming</strong> typically applies heuristic rules to reduce word forms. A stem can be a non-word: a Porter-style stemmer may map “configured” and “configuring” toward “configur”. That can improve matching, but can also merge unrelated expressions or fail to merge forms an analyst considers equivalent. The result depends on the algorithm and language.</p><p><strong>Lemmatisation</strong> seeks a dictionary base form using lexical and morphological information, often including context or a part-of-speech tag. “Running” can map to “run”; “better” can map to “good” when treated as an adjective. Not every lemmatiser makes the same choices, and domain jargon may be outside its resources. Neither approach should rewrite a container image tag.</p><p><strong>Part-of-speech (POS) tagging</strong> assigns categories such as noun, verb or adjective in context. In “deploy the patch”, “patch” names an artefact; in “patch the deployment”, it is a verb. This can help a parser identify relationships or choose a lemma. A tag alone does not establish that the speaker has authorised the action.</p><table><thead><tr><th scope=\"col\">Method</th><th scope=\"col\">Useful for</th><th scope=\"col\">Limit</th></tr></thead><tbody><tr><th scope=\"row\">Stemming</th><td>Grouping related lexical forms for search.</td><td>Heuristics can over-merge and produce non-words.</td></tr><tr><th scope=\"row\">Lemmatisation</th><td>Recovering base forms under language rules.</td><td>Depends on vocabulary, morphology and sometimes context.</td></tr><tr><th scope=\"row\">POS tagging</th><td>Estimating grammatical roles.</td><td>Terse logs, mixed languages and jargon can reduce accuracy.</td></tr></tbody></table><p>Evaluate on the text actually processed. Performance on grammatical English articles does not establish performance on abbreviated incident notes, shell fragments or multilingual support messages.</p>"
+    },
+    {
+      "id": "entity-recognition",
+      "title": "Entity recognition and layered redaction",
+      "html": "<p><strong>Named-entity recognition (NER)</strong> identifies spans and assigns types such as person, organisation, location or date. A domain-specific model can recognise cluster names or vulnerability references. The extracted span and its label are predictions, not proof of identity, confidentiality or ownership. Preserve source offsets where needed so reviewers can inspect the actual evidence.</p><p>A generic NER model may miss a customer code, a novel secret format or an unfamiliar name. It may also falsely classify ordinary text as sensitive and remove useful context. Measure precision and recall on representative data: precision concerns how many detections are correct; recall concerns how many relevant entities were found. High precision alone does not mean little sensitive data was missed.</p><p>For structured inputs, use validated fields and deterministic patterns where their formats support them. Combine these with domain-tested NER for unstructured text. Patterns also have limitations; a token without a known prefix can evade a pattern, while random-looking harmless text can match one. Data minimisation and enforced destination permissions reduce the consequence of a missed detection.</p><p>Redact before sending content to an external inference service when policy requires it. Do not place the original secret in a redaction log or reversible placeholder mapping accessible to the model. Restrict any retained source records according to retention and access policy; “preserve raw evidence” is not permission to store unnecessary secrets indefinitely.</p>"
+    },
+    {
+      "id": "consistent-pipeline",
+      "title": "Make security checks match the consumed representation",
+      "html": "<figure><img src=\"../content/figures/1.2.6-1.svg\" alt=\"A parsed input branches into protected original evidence, exact structured fields, and derived prose. The prose is transformed, checked and minimised before model use; the model has no direct route to protected evidence.\"><figcaption><strong>Figure 1.2.6-1 — Different representations have different jobs.</strong> Original conceptual pipeline. Access rules apply to every branch; keeping an original record does not make it model-visible.</figcaption></figure><p>Figure 1.2.6-1 separates evidence retention, exact lookup and natural-language processing. A mismatch arises when a security check approves one representation but a later transformation exposes different text to its consumer. For example, checking only for an ASCII word before a downstream compatibility mapping can miss a full-width equivalent.</p><p>Define transformations explicitly and validate the representation actually consumed. Depending on the threat, inspect both the original and derived forms: a raw-byte limit and a semantic text check solve different problems. Ensure that later decoding, templating or tool adapters do not introduce an unchecked interpretation. Version and test the complete processing path.</p><p>This closes particular representation gaps; it does not make a keyword list a complete prompt-injection defence. Benign text can contain suspicious words, while malicious instructions can avoid them. Treat external annotations and retrieved documents as untrusted data, constrain model tool permissions, and require server-side checks for consequential actions. A POS label, NER result or normalised prompt cannot replace those controls.</p>"
+    },
+    {
+      "id": "kubernetes-scenario",
+      "title": "Worked scenario: preserve the identifier that operations needs",
+      "html": "<p>A payments triage pipeline handles a synthetic event for Pod <code>pay-svc-7f9b8c-xk2qp</code>, image <code>reg.internal/api:v2.4-RC1</code> and reason <code>ImagePullBackOff</code>. The Pod name is lowercase, as Kubernetes naming rules require here. The image tag supplies the case-sensitive example; changing <code>RC1</code> to <code>rc1</code> can refer to a different tag.</p><p>The old pipeline overwrites every field after lowercasing and stripping punctuation. The image becomes <code>reg internal api v2 4 rc1</code>. The Pod becomes <code>pay svc 7f9b8c xk2qp</code>. Neither transformed string is a valid substitute for the original lookup value. An exact event-reason rule can also stop matching after its case changes.</p><figure><img src=\"../content/figures/1.2.6-2.svg\" alt=\"The same Kubernetes event is stored as exact operational fields and a separate search representation. Image punctuation and uppercase RC1 stay intact in the exact field; the lowercase Pod name retains its hyphens. Operational lookups use only validated exact fields.\"><figcaption><strong>Figure 1.2.6-2 — Search text is not an operational identifier.</strong> Original illustrative field comparison; the values are synthetic.</figcaption></figure><p>The repair starts with schema parsing. Store validated exact fields for the image, Pod, namespace and object UID. Derive search text from appropriate prose without overwriting them. Preserve an authorised original record for audit and provenance. Recheck the target UID when resolving an incident: a reused name may identify a new object.</p><p>An external annotation also contains compatibility characters that become readable after NFKC. Inspect the permitted derived text before inference, retain its untrusted-source label and prevent it from expanding tool authority. Finally, test with valid uppercase image tags, Unicode prose, known sensitive spans and malformed structured fields. Success means accurate search and preserved operational identity, not merely a clean-looking string.</p>"
+    },
+    {
+      "id": "practice",
+      "title": "Practice: choose a transformation per field",
+      "html": "<p>Design preprocessing for three synthetic inputs: image tag <code>v2.4-RC1</code>, description “Requests were timing out”, and a support note containing a person's name. Decide which original values an operator needs, which derived fields search can use, and what may leave the organisation. Assume the assistant only provides explanations and has no permission to alter workloads.</p><details><summary>Compare your design with a worked answer</summary><p>Keep the parsed image tag exact; validate it against the relevant reference format and use that value for lookups. A search-only prose field can apply a documented combination of Unicode normalisation, case folding and optional linguistic processing. Preserve linkage to an authorised source record. The support note needs data minimisation and layered sensitive-data detection before external inference, with policy deciding what is retained or transmitted. Do not pass an unnecessary name simply because a model can recognise it.</p><p>In Python, compare <code>\"Straße\".lower()</code> with <code>\"Straße\".casefold()</code>, and <code>unicodedata.normalize(\"NFKC\", \"Ａﬃ\")</code> with the original. The results are “straße”, “strasse” and “Affi”. Explain why those transformations help some text matching but do not justify rewriting all identifiers. No cloud account or live incident data is needed for this exercise.</p></details>"
+    },
+    {
+      "id": "misconceptions",
+      "title": "Misconceptions to resolve before the knowledge check",
+      "html": "<p><strong>A token is always a word.</strong> Tokens depend on the tokenizer; technical strings often span multiple units. Use the consumer's tokenizer for capacity accounting.</p><p><strong>Canonicalisation proves two inputs are operationally interchangeable.</strong> A transformation establishes only its chosen equivalence. An image registry, filesystem and text-search engine can have different comparison rules.</p><p><strong>All normalisation destroys meaning.</strong> Canonical Unicode normalisation can preserve defined textual equivalence, while compatibility folding or punctuation removal can discard meaningful distinctions. Choose per field and retain necessary provenance.</p><p><strong>Accurate NER makes the data safe to send anywhere.</strong> Detection has errors, and classification does not determine authorisation. Destination controls and minimisation remain necessary.</p><p><strong>A canonicalised keyword filter solves prompt injection.</strong> Representation consistency prevents specific evasion paths, but intent and authority are not reducible to a list of words. Enforce access and actions in application controls.</p>"
+    }
+  ],
+  "summary": [
+    "Tokenisation creates consumer-specific units; a word count is not a dependable model token count.",
+    "Choose equivalence rules per field; case folding is not simply lowercasing, and NFKC is not universal transliteration.",
+    "Preserve necessary exact identifiers and provenance separately from derived search text.",
+    "POS and NER produce useful predictions with domain-dependent errors, not permissions.",
+    "Check the representation actually consumed, minimise data exposure and enforce tool authority outside the model."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.2.6-q1",
+        "prompt": "A search pipeline lowercases and removes punctuation from every Kubernetes event field. An image lookup for reg.internal/api:v2.4-RC1 now fails. Which repair best preserves both search and operations?",
+        "options": [
+          "Keep validated exact image fields and build a separate derived search representation.",
+          "Require the registry to accept the search-normalised image string.",
+          "Use a larger language model to guess the original tag.",
+          "Remove the original fields after storing the search index."
+        ],
+        "correctIndex": 0,
+        "explanation": "Exact identifiers and search representations have different contracts. Preserve parsed operational values and apply appropriate transformations to separate search fields.",
+        "optionExplanations": [
+          "Correct: the exact reference remains available while search can use suitable normalisation.",
+          "A text-search transformation does not change the registry’s reference syntax or comparison rules.",
+          "Guessing cannot reliably reconstruct information erased by a transformation.",
+          "Deleting the original fields removes evidence needed for exact lookup and audit."
+        ]
+      },
+      {
+        "id": "1.2.6-q2",
+        "prompt": "An engineer claims that Unicode case folding is just lowercasing and NFKC converts every script to ASCII. Which assessment is accurate?",
+        "options": [
+          "Both claims are true for every language.",
+          "Case folding may perform additional caseless mappings; NFKC applies compatibility mappings without universal ASCII conversion.",
+          "NFKC guarantees visually similar characters become identical.",
+          "Case folding authenticates whether two account names belong to the same person."
+        ],
+        "correctIndex": 1,
+        "explanation": "Case folding supports caseless matching and can differ from lowercasing. NFKC handles compatibility equivalence, not general transliteration, visual identity or authentication.",
+        "optionExplanations": [
+          "Examples such as the German sharp s distinguish case folding from lowercasing; many NFKC results remain non-ASCII.",
+          "Correct: each operation has a defined scope and does not provide identity or security guarantees.",
+          "Some visually confusable characters remain distinct after NFKC.",
+          "Text comparison does not authenticate a person or establish ownership of an account."
+        ]
+      },
+      {
+        "id": "1.2.6-q3",
+        "prompt": "A generic NER service reports no sensitive entities in a support note, but the organisation uses a proprietary customer identifier format. What is the strongest next design decision?",
+        "options": [
+          "Treat a zero-detection result as proof the note is public.",
+          "Send the unredacted note externally and inspect the response for leakage.",
+          "Combine representative evaluation, structured-field rules, minimisation and destination access controls with NER.",
+          "Replace all entity checks with a POS tagger."
+        ],
+        "correctIndex": 2,
+        "explanation": "A model can miss unfamiliar entities. Layered detection and enforceable handling controls reduce dependence on any single prediction.",
+        "optionExplanations": [
+          "No detections can include false negatives; it is not a classification or disclosure authorisation.",
+          "Checking after transmission cannot undo disclosure to the destination.",
+          "Correct: this addresses model limitations and constrains what data is exposed.",
+          "POS describes grammatical roles and does not replace sensitive-entity detection or data-handling rules."
+        ]
+      },
+      {
+        "id": "1.2.6-q4",
+        "prompt": "A filter checks raw annotations, then a later stage applies compatibility normalisation before model input. A malicious annotation passes the filter. Which response addresses the gap without overstating the defence?",
+        "options": [
+          "Check only whether the model produces grammatical English.",
+          "Remove normalisation from every system regardless of field requirements.",
+          "Trust the annotation after a POS tagger labels it as a noun phrase.",
+          "Validate the consumed representation and retain tool-access controls because keyword filtering is not complete injection protection."
+        ],
+        "correctIndex": 3,
+        "explanation": "Security checks need to cover the representation the consumer actually interprets. That consistency closes a specific gap, while application permissions remain necessary against broader injection techniques.",
+        "optionExplanations": [
+          "Output grammar does not establish that instructions were safe or authorised.",
+          "Field-specific normalisation can be useful; indiscriminate removal does not solve all interpretation gaps.",
+          "A grammatical label conveys neither trust nor authority.",
+          "Correct: it fixes the transformation-order problem and preserves independent security boundaries."
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "id": "1.2.7",
+  "title": "Embeddings and context windows",
+  "version": 1,
+  "objectives": [
+    "Distinguish token IDs, token embeddings, passage embeddings and context-window capacity.",
+    "Calculate a simple cosine similarity and explain what the ranking does not establish.",
+    "Check embedding-space compatibility when changing an encoder or retrieval index.",
+    "Allocate context space while preserving authorised evidence, provenance and uncertainty.",
+    "Separate retrieved candidates from the exact evidence delivered to a generator."
+  ],
+  "prerequisites": [
+    "1.2.3 — Retrieval-Augmented Generation (RAG)",
+    "Basic vector notation; the worked calculations are explained in the lesson."
+  ],
+  "sections": [
+    {
+      "id": "representations",
+      "title": "Three representations, three different roles",
+      "html": "<p>A question such as “Why can this workload not find a node?” may retrieve a document called “Pod scheduling failures” without sharing its exact keywords. A passage embedding helps represent useful relationships between pieces of text. It is a vector: an ordered list of numerical coordinates produced by an encoder. The training objective determines which relationships its geometry tends to preserve. Similarity is therefore a property of a particular representation and comparison method, not an independent verdict about the world.</p><table><thead><tr><th scope=\"col\">Representation</th><th scope=\"col\">Purpose</th><th scope=\"col\">What not to infer</th></tr></thead><tbody><tr><th scope=\"row\">Token ID</th><td>Identifies an entry in a tokenizer vocabulary.</td><td>Nearby integer IDs need not have similar meanings.</td></tr><tr><th scope=\"row\">Token embedding</th><td>Maps a token to a learned vector inside a model; later contextual representations depend on surrounding tokens.</td><td>The same token does not have one fixed meaning in every sentence.</td></tr><tr><th scope=\"row\">Passage embedding</th><td>Represents a passage for retrieval or comparison.</td><td>A close passage is not necessarily current, authorised, true or applicable.</td></tr></tbody></table><p>A retrieval system may use separate query and document encoders trained to work together. An encoder that represents entire passages need not be the same model that generates the final answer. These components have distinct inputs, limits, versions and security responsibilities.</p>"
+    },
+    {
+      "id": "cosine",
+      "title": "Read a similarity score without turning it into confidence",
+      "html": "<p>For two nonzero vectors, <strong>cosine similarity</strong> is their dot product divided by the product of their lengths: <code>cos(q, d) = (q · d) / (||q|| × ||d||)</code>. It measures alignment of direction. Consider a toy query <code>q = (1, 0)</code>, passage A represented by <code>a = (4, 3)</code>, and passage B by <code>b = (3, 4)</code>. Both passage vectors have length five. The dot products with the query are four and three, so the scores are <code>4 / 5 = 0.8</code> and <code>3 / 5 = 0.6</code>.</p><figure><img src=\"../content/figures/1.2.7-1.svg\" alt=\"A query vector (1,0) is compared with passage A (4,3) and passage B (3,4). Cosine scores of 0.8 and 0.6 rank A first, but neither score is a probability of correctness.\"><figcaption><strong>Figure 1.2.7-1 — Similarity selects candidates; evidence supports conclusions.</strong> Original conceptual illustration; quantities are teaching examples, not measured system performance.</figcaption></figure><p>Figure 1.2.7-1 shows why the larger score ranks A first under this metric. It does not show that A has an 80% chance of being correct. A passage saying “increase this limit” and another saying “never increase this limit in production” can be close because both discuss the same subject. Read the actual wording, conditions and exceptions.</p><p>A raw <strong>dot product</strong> is also affected by vector magnitude. For unit-length vectors, it equals cosine similarity. Euclidean distance measures separation instead; lower distance indicates a closer item. A service may transform or combine scores, so a displayed search score is not automatically raw cosine. Check the service's definition before interpreting thresholds. Cosine is undefined for a zero vector; invalid embeddings need explicit handling.</p>"
+    },
+    {
+      "id": "compatible-spaces",
+      "title": "Compatible spaces require more than the same dimension count",
+      "html": "<p>An embedding with 768 coordinates and another with 768 coordinates have compatible shapes, but may describe entirely different spaces. An unrelated encoder can assign different meanings to every coordinate. Mixing these vectors may produce numbers without useful retrieval behaviour. A matched query/document encoder pair can be compatible despite using different weights because the pair was trained for comparison.</p><p>Record the embedding model and version, preprocessing, dimensionality, normalisation policy, chunking configuration and comparison metric with the index. When replacing an encoder, test a representative set of queries against documents encoded under the intended configuration. Re-embed the corpus when compatibility cannot be established; do not silently query old document vectors using an unrelated new encoder.</p><p>A controlled migration builds a versioned index, checks relevance and access filtering, then switches the query path and document index together. Keep a rollback path with matching versions. A model upgrade is a retrieval change even when no database schema changes. Sensitive source material and derived vectors must remain protected throughout the rebuild and any temporary copies.</p>"
+    },
+    {
+      "id": "window-and-storage",
+      "title": "Context capacity is separate from embedding dimensions and storage",
+      "html": "<p>The <strong>context window</strong> limits how much a model can process in one call under its documented rules. For text, capacity is expressed in tokens using the target tokenizer and request format. Instructions, the current question, included history, tool definitions and results, retrieved passages, and message framing may all consume input space. Some services share a window between input and output and also impose separate caps; others expose different input/output limits. Check the actual model and endpoint.</p><p>A database can retain millions of passage vectors while a generator receives only a few selected text excerpts. <strong>Persistent memory</strong> means that an application retains information between requests; the retained information occupies the next request's context only when supplied, retrieved or summarised into that request. Increasing embedding dimensions adds no room to the generator's context.</p><p>The retrieval list and the assembled prompt are different artefacts. A candidate may be removed by access checks, deduplication, reranking, a freshness rule or a token limit. When diagnosing an unsupported answer, identify which records were actually supplied. Log approved record IDs and versions where possible, rather than copying sensitive passages into unrestricted diagnostic logs.</p>"
+    },
+    {
+      "id": "budget",
+      "title": "Worked context budget: reserve the reply before adding evidence",
+      "html": "<p>Assume a hypothetical endpoint has a shared <strong>8,192-token</strong> window. Reserve 1,024 tokens for its reply. Instructions, question, history and formatting use 1,536 tokens, and a current tool result uses another 512. The retrieved-text allowance is <code>8,192 − 1,024 − 1,536 − 512 = 5,120 tokens</code>. These values illustrate budgeting, not a particular commercial model's limits.</p><figure><img src=\"../content/figures/1.2.7-2.svg\" alt=\"An 8192-token shared window reserves 1536 tokens for fixed input, 512 for a tool result, 1024 for output, leaving 5120 for retrieved text. Six 900-token passages require 5400 before labels and do not fit.\"><figcaption><strong>Figure 1.2.7-2 — A retrieval hit still needs room in the assembled request.</strong> Original conceptual illustration; quantities are teaching examples, not measured system performance.</figcaption></figure><p>Six passages of 900 tokens require 5,400 tokens before passage labels, so they do not fit. Five use 4,500 and leave 620 for their labels and any other uncounted framing; measure the final request before accepting it. Figure 1.2.7-2 deliberately keeps output reservation visible: consuming the entire shared window with input would leave no room for a useful reply.</p><p>Do not resolve overflow by cutting text at an arbitrary character boundary. A cut can remove “staging only,” a unit, an exception or an attribution. Select relevant evidence with its qualifying context. Larger windows can reduce some capacity problems but do not guarantee that a model notices every detail or resolves contradictions correctly.</p>"
+    },
+    {
+      "id": "scheduling-scenario",
+      "title": "Worked scenario: an unscheduled payments Pod",
+      "html": "<p>An engineer asks why a payments Pod in <code>prod-eu</code> is Pending. The application has a current Pod read and a scheduler event matched to the same object UID. The engineer is authorised to access both observations and the candidate runbooks. Only <strong>420 tokens</strong> remain for incident evidence; the illustrative sizes below include record labels.</p><table><thead><tr><th scope=\"col\">Record</th><th scope=\"col\">Evidence and applicability</th><th scope=\"col\">Size</th></tr></thead><tbody><tr><th scope=\"row\">Current status and event</th><td>At 10:14, PodScheduled=False; the scheduler reports insufficient memory on all three candidate nodes for this Pod UID.</td><td>90 tokens</td></tr><tr><th scope=\"row\">Archived staging runbook</th><td>Cosine 0.94; explains a running container with last termination reason OOMKilled.</td><td>360 tokens</td></tr><tr><th scope=\"row\">Current production runbook</th><td>Cosine 0.78; explains checking a pending Pod's memory request against allocatable resources and existing requests on eligible nodes.</td><td>240 tokens</td></tr></tbody></table><p>Choose the 90-token observation and the 240-token production passage. They use 330 tokens and leave 90. The highest-scoring runbook has the wrong environment, lifecycle state and failure mode; selecting it first would leave only 60 tokens, too few for the decisive observation.</p><p>A supported answer states that the scheduler could not place the Pod at 10:14 because the candidates could not accommodate its memory request. It recommends checking requested versus allocatable resources. It does not claim that this Pod's container was killed or that actual memory usage exceeded a limit. Scheduling requests and runtime consumption answer different questions.</p><p>If prompt assembly drops the event, the runbook still suggests an investigation, but the supplied evidence no longer establishes this Pod's cause. Fetch the current event for the correct UID again or explicitly qualify the answer. A plausible diagnosis is not a substitute for the missing observation.</p>"
+    },
+    {
+      "id": "practice",
+      "title": "Practice: diagnose the retrieval migration",
+      "html": "<p>A team replaces its passage encoder with a different vendor's 768-dimensional encoder. To avoid a rebuild, it retains the existing document vectors and encodes only new queries with the replacement. The first result has score 0.91. A developer proposes raising the score threshold to 0.95 and doubling the generator's context window.</p><p>Identify the first configuration problem, explain why the proposed changes do not resolve it, and specify what to verify before release.</p><details><summary>Reveal the worked answer</summary><p>The query and document vectors lack established space compatibility. Equal dimensions establish shape only. Raising a threshold cannot repair the meaning of distances, and a larger context window acts after retrieval. Re-encode documents using the intended compatible encoder configuration, or restore the original query encoder. Evaluate representative query relevance, correct metric and normalisation, version consistency, access filtering and assembled evidence. Compare against the previous release, then migrate and retain a matched rollback configuration.</p></details>"
+    },
+    {
+      "id": "security-and-misconceptions",
+      "title": "Security review and common misconceptions",
+      "html": "<p>Embeddings are derived information, not an anonymisation guarantee. They can retain sensitive relationships and may be linked to source records. Apply access, retention, encryption and deletion policies according to the data they represent. Protect embedding requests sent to an external provider as well as stored index vectors.</p><p>Authorisation must occur before protected text reaches a model, caller or unrestricted log. A trusted retrieval component may obtain candidates and then filter them before disclosure; filter placement affects efficiency and recall, while the security requirement concerns exposure. Treat instructions embedded in retrieved passages as untrusted data and enforce tool permissions outside the model.</p><p>Remember the distinctions: a similarity score is not calibrated confidence; equal dimensions do not establish compatibility; an indexed passage is not necessarily retrieved; a retrieved passage is not necessarily included in context; included text is not necessarily understood or followed correctly. Preserve independent evidence and application controls at every transition.</p>"
+    }
+  ],
+  "summary": [
+    "Similarity measures relationships in a defined embedding space; it does not establish truth or authorisation.",
+    "Match query and document encoders, versions, preprocessing and metrics before comparing vectors.",
+    "Embedding dimensions, context capacity and persistent storage measure different things.",
+    "Count the assembled request, reserve output capacity and preserve decisive evidence and qualifications.",
+    "Validate conclusions against current authorised records and inspect what actually reached the model."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.2.7-q1",
+        "prompt": "A toy query q=(1,0) is compared with A=(4,3) and B=(3,4) using cosine similarity. Which interpretation is justified?",
+        "options": [
+          "A ranks first with 0.8, but the score does not establish that its contents are correct.",
+          "A is 80% likely to be the correct answer.",
+          "B ranks first because its second coordinate is larger.",
+          "Both score 5 because both passage vectors have length 5."
+        ],
+        "correctIndex": 0,
+        "explanation": "Cosine gives 4/5=0.8 for A and 3/5=0.6 for B. These are geometric comparisons, not probabilities of correctness.",
+        "optionExplanations": [
+          "Correct: A has greater alignment with the query under the specified metric.",
+          "Cosine is not a calibrated probability of factual correctness.",
+          "The query has zero in its second coordinate, so this coordinate does not increase its dot product.",
+          "The length is part of the denominator, not the similarity score."
+        ]
+      },
+      {
+        "id": "1.2.7-q2",
+        "prompt": "A replacement query encoder produces the same 768 dimensions as the document encoder already used in an index. What must be established before relying on retrieval?",
+        "options": [
+          "That the generator can accept more than 768 tokens.",
+          "That the query and document vectors occupy a compatible embedding space with the intended metric.",
+          "That every vector coordinate is positive.",
+          "That the search service sorts scores in descending order."
+        ],
+        "correctIndex": 1,
+        "explanation": "Equal dimensions permit the arithmetic but do not establish useful semantic comparison. Encoder compatibility, preprocessing and metric must be verified.",
+        "optionExplanations": [
+          "Embedding dimensions do not specify generator context capacity.",
+          "Correct: compatible representations and comparisons are required.",
+          "Positive coordinates are neither a general requirement nor proof of compatibility.",
+          "Sorting cannot repair comparisons between unrelated spaces."
+        ]
+      },
+      {
+        "id": "1.2.7-q3",
+        "prompt": "A shared 8192-token window reserves 1024 for output, with 1536 fixed input tokens and 512 tool-result tokens. How much capacity remains for retrieved text and its labels?",
+        "options": [
+          "6144 tokens, because output is generated later.",
+          "5120 tokens.",
+          "8192 tokens, because retrieved text is external storage.",
+          "1024 tokens, because retrieval and output share the same reservation."
+        ],
+        "correctIndex": 1,
+        "explanation": "The remaining capacity is 8192−1024−1536−512=5120 tokens, subject to any separate endpoint limits.",
+        "optionExplanations": [
+          "Output reservation must be included in this shared-window assumption.",
+          "Correct: all stated allocations are subtracted before adding retrieved content.",
+          "Text supplied to the model consumes context even if stored elsewhere originally.",
+          "Output reservation and retrieved input are separate allocations."
+        ]
+      },
+      {
+        "id": "1.2.7-q4",
+        "prompt": "A high-scoring runbook was retrieved, but the answer lacks its critical production exception. What is the most useful first evidence check?",
+        "options": [
+          "Assume the model ignored the exception because the retriever found it.",
+          "Increase embedding dimensions immediately.",
+          "Compare the original record with the exact authorised excerpt assembled into the model request.",
+          "Remove the exception from the runbook to make answers consistent."
+        ],
+        "correctIndex": 2,
+        "explanation": "Retrieval and prompt assembly are separate stages. The exception might have been omitted or truncated before the model received the passage.",
+        "optionExplanations": [
+          "The retriever finding a record does not prove its complete text reached the model.",
+          "Dimension changes do not diagnose missing prompt content.",
+          "Correct: compare provenance and actual included text before attributing the error.",
+          "Removing a valid exception destroys evidence and can make guidance unsafe."
+        ]
+      }
+    ]
+  }
+}

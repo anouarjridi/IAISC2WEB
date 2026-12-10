@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="600" viewBox="0 0 1020 600" role="img" aria-labelledby="title desc"><title id="title">Where does the information enter the system?</title><desc id="desc">Prompt context provides request-time instructions and demonstrations. Retrieval adds a permitted lookup and current evidence. Fine-tuning uses a training process to adapt learned weights or adapters. The three mechanisms can be combined in one application.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#17786f"/></marker></defs><rect width="1020" height="600" rx="12" fill="#f5f8f6"/>
+<text x="34" y="42" font-family="Arial,sans-serif" font-size="25" font-weight="bold" fill="#17333f">Where does the information enter the system?</text>
+<text x="34" y="73" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Name each mechanism present. A specialized answer alone does not identify the method.</text>
+<rect x="35" y="115" width="300" height="355" rx="10" fill="#ffffff" stroke="#c9d8d3"/>
+<text x="53" y="147" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">Prompt context</text>
+<text x="53" y="179" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Instructions + examples</text>
+<text x="53" y="204" font-family="Arial,sans-serif" font-size="17" fill="#526b77">↓</text>
+<text x="53" y="229" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Request-time context</text>
+<text x="53" y="254" font-family="Arial,sans-serif" font-size="17" fill="#526b77">↓</text>
+<text x="53" y="279" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Deployed model</text>
+<text x="53" y="304" font-family="Arial,sans-serif" font-size="17" fill="#526b77">↓</text>
+<text x="53" y="329" font-family="Arial,sans-serif" font-size="17" fill="#526b77">No training update implied</text>
+<rect x="360" y="115" width="300" height="355" rx="10" fill="#e5f1ed" stroke="#c9d8d3"/>
+<text x="378" y="147" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">Retrieval (RAG)</text>
+<text x="378" y="179" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Query + caller permissions</text>
+<text x="378" y="204" font-family="Arial,sans-serif" font-size="17" fill="#526b77">↓</text>
+<text x="378" y="229" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Look up eligible evidence</text>
+<text x="378" y="254" font-family="Arial,sans-serif" font-size="17" fill="#526b77">↓</text>
+<text x="378" y="279" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Add evidence to context</text>
+<text x="378" y="304" font-family="Arial,sans-serif" font-size="17" fill="#526b77">↓</text>
+<text x="378" y="329" font-family="Arial,sans-serif" font-size="17" fill="#526b77">Validate grounded claims</text>
+<rect x="685" y="115" width="300" height="355" rx="10" fill="#ffffff" stroke="#c9d8d3"/>
+<text x="703" y="147" font-family="Arial,sans-serif" font-size="19" fill="#17333f" font-weight="bold">Fine-tuning</text>
+<text x="703" y="179" font-family="Arial,sans-serif" font-size="16" fill="#526b77">Training examples + objective</text>
+<text x="703" y="204" font-family="Arial,sans-serif" font-size="16" fill="#526b77">↓</text>
+<text x="703" y="229" font-family="Arial,sans-serif" font-size="16" fill="#526b77">Training optimization</text>
+<text x="703" y="254" font-family="Arial,sans-serif" font-size="16" fill="#526b77">↓</text>
+<text x="703" y="279" font-family="Arial,sans-serif" font-size="16" fill="#526b77">Adapt weights or adapters</text>
+<text x="703" y="304" font-family="Arial,sans-serif" font-size="16" fill="#526b77">↓</text>
+<text x="703" y="329" font-family="Arial,sans-serif" font-size="16" fill="#526b77">Evaluate before deployment</text>
+<rect x="35" y="510" width="950" height="55" rx="8" fill="#fff3d4"/>
+<text x="53" y="543" font-family="Arial,sans-serif" font-size="18" fill="#17333f">A fine-tuned model can also receive few-shot examples and retrieved evidence.</text>
+</svg>

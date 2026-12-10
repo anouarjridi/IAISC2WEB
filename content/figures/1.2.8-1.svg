@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc"><title id="title">Admit the complete request, not the user text alone</title><desc id="desc">Scope and authorise evidence, assemble and count all input, reserve useful output, then check window and endpoint caps. Recount whenever content changes.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#527580"/></marker></defs><rect width="1200" height="720" fill="#f5f8f6"/><g font-family="Arial, sans-serif">
+<text x="48" y="58" font-size="31" fill="#17333f" font-weight="bold" text-anchor="start">Admit the complete request, not the user text alone</text>
+<text x="48" y="99" font-size="19" fill="#526b77" font-weight="normal" text-anchor="start">Original conceptual illustration</text>
+<rect x="45" y="170" width="240" height="240" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="45" y="170" width="8" height="240" rx="4" fill="#17786f"/>
+<text x="69" y="210" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">1. Select</text>
+<text x="69" y="254" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Authorised scope</text>
+<text x="69" y="290" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Sensitive fields</text>
+<text x="69" y="326" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Source references</text>
+<rect x="335" y="170" width="240" height="240" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="335" y="170" width="8" height="240" rx="4" fill="#17786f"/>
+<text x="359" y="210" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">2. Count</text>
+<text x="359" y="254" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Instructions +</text>
+<text x="359" y="283" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">history</text>
+<text x="359" y="319" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Tools + evidence</text>
+<text x="359" y="355" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Message framing</text>
+<rect x="625" y="170" width="240" height="240" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="625" y="170" width="8" height="240" rx="4" fill="#a87d24"/>
+<text x="649" y="210" font-size="24" fill="#a87d24" font-weight="bold" text-anchor="start">3. Reserve</text>
+<text x="649" y="254" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Useful reply</text>
+<text x="649" y="290" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Required fields</text>
+<text x="649" y="326" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Model accounting</text>
+<rect x="915" y="170" width="240" height="240" rx="16" fill="#ffffff" stroke="#c9d9d4" stroke-width="2"/>
+<rect x="915" y="170" width="8" height="240" rx="4" fill="#17786f"/>
+<text x="939" y="210" font-size="24" fill="#17786f" font-weight="bold" text-anchor="start">4. Check</text>
+<text x="939" y="254" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Input + reserve ≤</text>
+<text x="939" y="283" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">W</text>
+<text x="939" y="319" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Separate caps</text>
+<text x="939" y="355" font-size="21" fill="#17333f" font-weight="normal" text-anchor="start">Recount changes</text>
+<path d="M 287 290 L 327 290" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 577 290 L 617 290" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 867 290 L 907 290" stroke="#527580" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="65" y="480" width="1070" height="155" rx="16" fill="#e6f4ee" stroke="#96c6b5" stroke-width="2"/>
+<text x="95" y="525" font-size="28" fill="#17333f" font-weight="bold" text-anchor="start">Example: 4,096 shared tokens</text>
+<text x="95" y="572" font-size="24" fill="#17333f" font-weight="normal" text-anchor="start">− 1,184 fixed input − 512 output reservation = 2,400 for evidence</text>
+<text x="95" y="612" font-size="22" fill="#17333f" font-weight="normal" text-anchor="start">If the task cannot fit usefully, reduce, split or reject it explicitly.</text>
+</g></svg>

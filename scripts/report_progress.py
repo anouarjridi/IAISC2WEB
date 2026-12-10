@@ -7,9 +7,17 @@ from validate_course import validate
 ROOT = Path(__file__).resolve().parents[1]
 checks = validate()
 catalog = json.loads((ROOT / 'content/catalog.json').read_text())
+deployment_path = ROOT / 'deploy/production.json'
+deployment = json.loads(deployment_path.read_text()) if deployment_path.exists() else {}
+hosting = (f"Production course: {deployment['courseUrl']}" if deployment.get('deployed') else
+           'The site has not been deployed.')
 rows = []
+outline = catalog.get('officialOutline', {})
+alignment = (f"Mapped to the ISC2 pilot exam outline effective {outline['effectiveDate']}; see [alignment evidence](OFFICIAL_ALIGNMENT.md)."
+             if catalog.get('officialAlignment') == 'pilot-outline-mapped' else
+             'Official ISC2 certification alignment and exam weights have not been verified.')
 index = ['# Course index', '', 'English course outline adapted from the existing book.',
-         'Official ISC2 certification alignment and exam weights have not been verified.',
+         alignment,
          'This is an independent course project, not official ISC2 training.', '',
          f"Source: `{catalog['sourceRepository']}` at `{catalog['sourceCommit']}`.", '']
 
@@ -34,11 +42,14 @@ for domain in catalog['domains']:
     all_topics.extend(topics)
     rows.append(f"| **{domain['id']}. {domain['title']}** | {metrics(topics)} |")
     index += [f"## {domain['id']}. {domain['title']}", '']
+    if domain.get('pilotExamWeightPercent') is not None:
+        index += [f"Pilot exam weight: **{domain['pilotExamWeightPercent']}%**. This is separate from course availability and learner progress.", '']
     for objective in domain['objectives']:
         rows.append(f"| {objective['id']} {objective['title']} | {metrics(objective['topics'])} |")
         index += [f"### {objective['id']} {objective['title']}", '']
         for topic in objective['topics']:
-            source = 'LaTeX source available' if topic['sourceAvailable'] else 'outline only'
+            source = ('LaTeX source available' if topic['sourceAvailable'] else
+                      'original web lesson; no LaTeX source' if topic.get('lessonPath') else 'outline only')
             available = 'available locally for review' if topic.get('lessonPath') else 'not available yet'
             index.append(f"- **{topic['id']}** — {topic['title']} ({source}; web: {topic['webStatus']}, {available}; quiz: {topic['quizStatus']})")
         if objective.get('quizPath'):
@@ -50,7 +61,7 @@ report = ['# Editorial progress', '',
           'Generated from `content/catalog.json`; regenerate with `python3 scripts/report_progress.py`.', '',
           'These percentages measure course production, not learner completion or official exam weights.',
           'Available web lessons have complete local content and assets. Review status means they still await editorial publication.',
-          'Published columns record editorial release, not Azure hosting. The site has not been deployed.',
+          'Published columns record editorial release, not Azure hosting. ' + hosting,
           'Topic quiz coverage counts topics with authored knowledge checks, not the number of questions. Scores remain temporary in this course preview.', '',
           '| Domain / objective | Topics | Source available | Web available | Web published | Quiz available | Quiz published |',
           '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',

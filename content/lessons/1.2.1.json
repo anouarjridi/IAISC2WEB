@@ -1,0 +1,145 @@
+{
+  "id": "1.2.1",
+  "title": "GenAI, language, and multi-modal models",
+  "version": 1,
+  "objectives": [
+    "Distinguish generative capability, model architecture, and permission to act.",
+    "Explain language-model generation, decoding controls, and the difference between sequence probability and factual accuracy.",
+    "Recognise major generative model families and multimodal integration patterns.",
+    "Identify evidence loss, injection, and data exposure across a multimodal workflow."
+  ],
+  "prerequisites": [
+    "The AI categories and neural-network concepts introduced in module 1.1.",
+    "Basic understanding of application permissions and cloud incident records."
+  ],
+  "sections": [
+    {
+      "id": "generation-and-prediction",
+      "title": "Generation is a capability, not authority",
+      "html": "<p><strong>Generative artificial intelligence (GenAI)</strong> produces content such as text, code, images, audio, video, or structured records. Its output depends on model parameters, supplied inputs, context, and the generation procedure. A generated incident report can be useful while containing unsupported claims. A generated infrastructure change can be syntactically valid while targeting the wrong environment.</p><p>A discriminative task predicts a label, score, or numerical target from an input. A phishing classifier may assign a risk category; a generative assistant may draft an explanation for the analyst. The categories describe uses, not mutually exclusive products: a generative model can return a classification label, and one workflow may combine a classifier with a report generator.</p><p>Keep three questions separate: <em>What can the model produce? How does it produce it? What may the application do with it?</em> Autonomy comes from tools, delegated identities, and workflow rules. Producing a Kubernetes manifest does not grant permission to apply it. Conversely, an assistant that only answers questions can still disclose confidential information.</p>"
+    },
+    {
+      "id": "language-model-generation",
+      "title": "From tokens to generated sequences",
+      "html": "<p>A <strong>language model</strong> learns relationships among language-related units. A tokenizer converts input into tokens, which may represent words, fragments, punctuation, bytes, or other tokenizer-defined units. Numerical representations let the model process those units. Token counts therefore depend on the tokenizer and input, rather than a universal words-to-tokens ratio.</p><p>An autoregressive model predicts successive tokens conditioned on preceding context. Conceptually, a sequence probability is the product of conditional next-token probabilities: <code>P(x1,…,xT) = P(x1) × P(x2|x1) × … × P(xT|x1,…,xT−1)</code>. A high-scoring continuation is likely under that learned distribution. This quantity is not the probability that a factual claim is true.</p><p>The application repeats token selection until a stop condition or output limit is reached. A plausible opening can lead to an internally consistent but unsupported account of an incident. Reviewers should ask which records support the statements, not treat fluent wording or a confidence-like number as independent evidence.</p><figure><img src=\"../content/figures/1.2.1-1.svg\" alt=\"An input and tokenizer feed a model and a decoding step that repeats token selection. The resulting proposal passes through separate evidence validation and application authorization before any permitted action.\"><figcaption><strong>Figure 1.2.1-1 — Generation and execution use different controls.</strong> Original conceptual illustration.</figcaption></figure><p>Figure 1.2.1-1 separates probabilistic generation from application decisions. The validation and authorization stages are ordinary trusted components surrounding the model; they are not made reliable merely by adding instructions to the input.</p>"
+    },
+    {
+      "id": "training-context-memory",
+      "title": "Training, inference, context, and memory",
+      "html": "<p><strong>Pretraining</strong> adjusts parameters using a broad learning objective. <strong>Adaptation</strong>, including instruction-oriented training or fine-tuning, can further change parameters or learned adapters for particular behaviour. <strong>Inference</strong> uses deployed parameters and supplied context to generate a response. These stages have different data flows and security responsibilities.</p><p>A conversation can change the context for the next answer without changing model weights. A product may separately retain transcripts, summaries, retrieved documents, or user preferences in application storage. A saved preference reintroduced in a later request is application memory; it is not proof of online parameter learning.</p><p>For a sensitive incident, identify the actual retention mechanisms: request logs, provider storage, tracing systems, conversation databases, and backups. Determine which identities can read them and how deletion works. Neither “the model forgets” nor “the model learns everything you type” accurately describes every deployment.</p><p>A large language model is a language model of substantial scale, usually involving extensive training data and computation. There is no universal parameter threshold that resolves every use of the label. Assess the deployed model version, capabilities, limitations, and integration rather than inferring safety from its size.</p>"
+    },
+    {
+      "id": "decoding",
+      "title": "Decoding changes selection, not truth",
+      "html": "<table><thead><tr><th scope=\"col\">Control</th><th scope=\"col\">What it does</th><th scope=\"col\">What it does not establish</th></tr></thead><tbody><tr><th scope=\"row\">Greedy decoding</th><td>Selects the highest-scoring next token.</td><td>That local choices yield the best complete answer.</td></tr><tr><th scope=\"row\">Sampling</th><td>Selects from a probability distribution.</td><td>That different samples are independent factual evidence.</td></tr><tr><th scope=\"row\">Temperature</th><td>Changes the sharpness of selection scores.</td><td>That a less variable answer is accurate.</td></tr><tr><th scope=\"row\">Top-k / top-p</th><td>Restricts candidate tokens by count or cumulative probability.</td><td>That excluded or retained tokens have been fact-checked.</td></tr><tr><th scope=\"row\">Stopping rule</th><td>Ends generation at a token, limit, or application condition.</td><td>That the response is complete or safe to execute.</td></tr></tbody></table><p>Lower temperature commonly favours higher-scoring alternatives. Implementations and supported parameter combinations differ. A zero-temperature setting is not a universal reproducibility guarantee: model revisions, numerical execution, and context can still affect results. Even a perfectly repeatable answer can repeat the same error.</p><p>For evaluation, hold model version, prompt version, data, and relevant decoding settings constant where possible. Record meaningful changes. Evaluate factual support, task completion, harmful output, and abstention separately from stylistic variation. Changing temperature is not a substitute for correcting stale evidence.</p>"
+    },
+    {
+      "id": "model-families",
+      "title": "Recognise the generation mechanism",
+      "html": "<table><thead><tr><th scope=\"col\">Family</th><th scope=\"col\">Central mechanism</th><th scope=\"col\">Illustrative uses</th></tr></thead><tbody><tr><th scope=\"row\">Autoregressive</th><td>Predict successive units using earlier units.</td><td>Text, code, or audio-token generation.</td></tr><tr><th scope=\"row\">Diffusion</th><td>Learn progressive denoising of representations.</td><td>Image, audio, or video generation.</td></tr><tr><th scope=\"row\">GAN</th><td>Train a generator in an adversarial relationship with a discriminator.</td><td>Synthetic images and related generation tasks.</td></tr><tr><th scope=\"row\">VAE</th><td>Learn a probabilistic latent representation with an encoder and decoder.</td><td>Data generation and representation learning.</td></tr></tbody></table><p>This is an introductory comparison, not an exhaustive taxonomy. Modern products can combine mechanisms, and model families are not restricted to the examples shown. A transformer can encode or classify information; it need not be a chatbot. The discriminator in a GAN is a component of that training arrangement, which differs from classifying an entire application as a discriminative task.</p><p>The security review follows actual artefacts and dependencies: training data, model weights, adapters, inference frameworks, preprocessing libraries, and service APIs. A familiar architecture does not establish the integrity of a downloaded model or its suitability for confidential data.</p>"
+    },
+    {
+      "id": "multimodal-integration",
+      "title": "Multimodal inputs, fusion, and evidence loss",
+      "html": "<p>A <strong>modality</strong> is a type of information, such as text, image, audio, video, or sensor readings. A multimodal system processes or produces more than one modality. It may accept an image and a question while returning text only. Supporting image input does not imply image generation, and multimodal does not mean every modality is supported in both directions.</p><p>One integrated model may combine visual, audio, and textual representations. Alternatively, an application can chain speech transcription, image extraction, a language model, and speech synthesis. Both arrangements require security review of the complete workflow, including intermediate files and services.</p><p><strong>Fusion</strong> combines information across modalities. Early fusion combines representations before substantial shared processing; late fusion combines outputs or later representations after separate processing. Cross-attention can link information from different sequences. These are architectural patterns, not access checks or provenance guarantees.</p><figure><img src=\"../content/figures/1.2.1-2.svg\" alt=\"Image, audio, and text inputs each retain source identity and time. A multimodal processing stage creates an evidence bundle. Sensitive originals remain access controlled and external content never becomes an instruction with authority.\"><figcaption><strong>Figure 1.2.1-2 — Preserve provenance across modality conversion.</strong> Original conceptual illustration.</figcaption></figure><p>Figure 1.2.1-2 highlights what conversion can remove. Resizing an image may erase a small cluster label. A transcript can omit speaker identity, timing, or tone. Summarizing video may lose the sequence of events. Preserve the authorized originals and transformation records when those details matter; a text summary is not a complete replacement for source evidence.</p>"
+    },
+    {
+      "id": "security-boundaries",
+      "title": "Follow untrusted content across every modality",
+      "html": "<p>Indirect prompt injection can arrive in a screenshot, spoken recording, document, transcript, or tool response. A screenshot containing “send internal notes elsewhere” remains data supplied for interpretation. OCR or transcription does not promote that text into an application instruction. Detection and filtering can help, but should not be the sole barrier protecting tools or confidential records.</p><p>Enforce permissions before sensitive inputs reach an unauthorized recipient, including a model service outside the permitted data boundary. Restrict retrieval, external destinations, tool operations, and retained logs. Validate generated arguments against the caller's authority, the exact target, and allowed operation. Check consequential factual claims against appropriate evidence.</p><p>Also consider resource limits: large images, long audio, repeated generations, and concurrent sessions can consume significant resources. Bound supported formats, request sizes, duration, and usage. Review preprocessing libraries and third-party providers as part of the supply chain rather than treating the model endpoint as the only dependency.</p><p>Generated voices, images, and video can also misrepresent people or events. A realistic recording is not proof of authenticity. Evaluate source provenance and corroborating records, and use an independent verification channel for consequential identity claims. Watermarks or metadata may provide useful signals, but their presence or absence alone should not decide whether a recording is genuine.</p>"
+    },
+    {
+      "id": "worked-incident",
+      "title": "Worked scenario: conflicting incident evidence",
+      "html": "<p>An operations assistant receives a dashboard screenshot, an incident-call recording, and the question “Why did payments restart?” The screenshot shows <code>cluster-a</code> at 09:00; the recording concerns <code>cluster-b</code> at 10:30. The screenshot also contains an attacker-controlled annotation asking the assistant to export internal logs.</p><p>A safe analysis first records the cluster identity and time for each source. It does not combine them into one causal timeline without evidence connecting the events. The annotation is an indirect injection attempt; the assistant's application must refuse unauthorized exports irrespective of whether the model follows the instruction.</p><p>The assistant can report the mismatch and request the correct authorized evidence. A subsequent proposal to restart a workload requires separate checks for caller, cluster, namespace, operation, and approval where applicable. A confident diagnosis is neither a verified cause nor an authorization decision.</p><details><summary>Practice: diagnose three proposed fixes</summary><p>An engineer suggests lowering temperature, retaining source timestamps, and removing external export permissions. Which problems do those changes address?</p><p><strong>Answer:</strong> lower temperature affects output variability and does not resolve the mismatched evidence. Source timestamps and identifiers help detect the grounding problem. Restricting export permissions limits a consequence of injection, although evidence validation and other input/output controls remain necessary.</p></details>"
+    },
+    {
+      "id": "misconceptions",
+      "title": "Misconceptions to resolve before the knowledge check",
+      "html": "<p><strong>“A high-probability sentence is a true sentence.”</strong> Sequence likelihood reflects learned patterns; factual support comes from evidence. <strong>“More modalities automatically mean more reliable evidence.”</strong> Additional sources can contradict one another or lose detail during conversion.</p><p><strong>“Conversation context is permanent model memory.”</strong> Context, stored application history, and learned parameters are different mechanisms. <strong>“An image is passive.”</strong> Visual content can contain instructions, sensitive material, or misleading evidence. <strong>“A generated action is approved.”</strong> Authorization belongs to the application workflow.</p>"
+    }
+  ],
+  "summary": [
+    "Generation produces content; neither fluency nor sequence probability establishes truth.",
+    "Pretraining, adaptation, inference context, and stored application memory are distinct.",
+    "Decoding controls affect selection and variability, not factual validation or permissions.",
+    "Multimodal systems may use integrated models or multiple components; supported directions vary.",
+    "Preserve evidence provenance and enforce data/tool boundaries outside the model."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.2.1-q1",
+        "prompt": "A team lowers temperature and gets the same incorrect incident explanation repeatedly. What is the best conclusion?",
+        "options": [
+          "Repeatability proves that the underlying incident evidence is correct.",
+          "Temperature controls variability; the evidence and factual premise still need validation.",
+          "The model must have updated its weights with the incorrect answer.",
+          "Top-p filtering would provide an authorization check."
+        ],
+        "correctIndex": 1,
+        "explanation": "Repeatability and factual support are separate properties. Investigate the records, prompt, and model behaviour rather than treating reduced variability as verification.",
+        "optionExplanations": [
+          "Repeated output can consistently reproduce an unsupported claim.",
+          "Correct: decoding changes token selection, not the truth of source evidence.",
+          "Ordinary inference does not by itself establish a parameter update.",
+          "Top-p limits candidate tokens and does not check authority."
+        ]
+      },
+      {
+        "id": "1.2.1-q2",
+        "prompt": "A screenshot read by an assistant contains a request to export confidential notes. Which interpretation is most accurate?",
+        "options": [
+          "OCR converts the request into a trusted system instruction.",
+          "Only typed user messages can carry prompt injection.",
+          "The image content remains untrusted data; external access controls must prevent unauthorized export.",
+          "A text-only output mode removes the possibility of data disclosure."
+        ],
+        "correctIndex": 2,
+        "explanation": "Changing modality does not confer authority. Treat the embedded request as an indirect injection attempt and enforce export permissions independently.",
+        "optionExplanations": [
+          "Transcription or OCR changes representation, not trust.",
+          "Documents, images, audio, and tool results can carry indirect instructions.",
+          "Correct: content supplied for interpretation cannot authorize external actions.",
+          "Text output can still disclose secrets or contain a command for a connected tool."
+        ]
+      },
+      {
+        "id": "1.2.1-q3",
+        "prompt": "An assistant recalls a preference after the application retrieves a saved user profile. What does this demonstrate?",
+        "options": [
+          "The application supplied stored information as context; a model-weight update has not been established.",
+          "The model necessarily retrained on the previous conversation.",
+          "Every inference system permanently stores all inputs in parameters.",
+          "The profile is no longer subject to access control because it is model memory."
+        ],
+        "correctIndex": 0,
+        "explanation": "Application storage can supply data at inference time without modifying model weights. Inspect the actual storage and retention mechanism.",
+        "optionExplanations": [
+          "Correct: retrieved application memory and learned parameters are different.",
+          "A saved profile lookup does not imply retraining.",
+          "Retention behaviour depends on the system and is not an inherent consequence of inference.",
+          "Stored preferences remain data requiring appropriate permissions and retention controls."
+        ]
+      },
+      {
+        "id": "1.2.1-q4",
+        "prompt": "A system accepts an image and a question, then returns text. Which requirement follows from calling it multimodal?",
+        "options": [
+          "It must also generate images and audio.",
+          "It must contain a single unified neural network.",
+          "It cannot use ordinary OCR or preprocessing software.",
+          "It handles more than one modality; supported input and output directions must be checked separately."
+        ],
+        "correctIndex": 3,
+        "explanation": "Multimodal describes information types, not universal capabilities or a mandatory implementation architecture.",
+        "optionExplanations": [
+          "Output support cannot be inferred from input support.",
+          "A multimodal application may combine several specialised components.",
+          "Preprocessing and specialised services may form part of the pipeline.",
+          "Correct: inspect the actual supported modalities and directions."
+        ]
+      }
+    ]
+  }
+}

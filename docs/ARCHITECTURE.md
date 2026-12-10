@@ -1,8 +1,8 @@
 # IAISC2WEB architecture proposal
 
-Status: production architecture proposal. The local course preview and module 1.1 content are implemented; the Azure platform, authentication, and synchronized progress are not. All proposed Azure resources remain unprovisioned. MCT benefit eligibility, current pricing, plan features, and official certification alignment still require verification. Documentation retrieval was blocked during initial planning; the current environment has unrestricted networking.
+Status: evolving implementation and architecture plan. Modules 1.1 and 1.2 are deployed to [Azure Static Web Apps](https://white-beach-07a250e0f.3.azurestaticapps.net/prototype/) with tenant-specific Entra authentication. Live anonymous-access and identity-redirect checks passed. On 2026-12-10, the owner confirmed successful sign-in and course display with `helpme@jridi.org`; unassigned-user and external-tenant rejection tests remain unperformed. Detailed evidence is in [the project status](../PROJECT_STATUS.md). Synchronized learner progress and server scoring are not implemented.
 
-Historical environment evidence: Azure sign-in was verified on the previous cloud machine for `helpme@jridi.org`, with the subscription displayed as `VS Enter MCT`. This observation does not establish that the current machine is authenticated, that deployment permissions are available, or that the proposed services are covered by MCT benefits. Recheck the intended tenant, subscription, access, and available credit before any provisioning.
+Current Azure evidence: sign-in was verified on this Cloud machine for `helpme@jridi.org`, subscription `VS Enter MCT`, tenant `951ccdc4-80f8-4326-886e-678171aa9cf6`. Resource group `rg-iaisc2web-prod` was created in West Europe. The initial Static Web Apps creation in that region was refused with `RequestDisallowedByAzure` because the region was not accepting new customers. `iaisc2web-prod` Standard was subsequently created in East US 2, along with a user-assigned managed identity and single-tenant application for authentication. The resource group remains in West Europe; its location is metadata, not the site location. Course content upload succeeded. The enterprise application requires assignment, and `helpme@jridi.org` is the initial assigned Learner with verified member user type. Managed-identity federation avoids an application client secret. The owner confirmed real-user sign-in and course display on 2026-12-10; denial tests for unassigned and external-tenant identities remain unperformed. Successful deployment does not establish that all usage is covered by MCT benefits.
 
 ## Product and audience
 
@@ -10,9 +10,11 @@ Build an English, self-paced AI security course for users of the owner's Microso
 
 Use familiar learning patterns—an outline sidebar, lesson reading area, previous/next navigation, knowledge checks, explanations, bookmarks, and a domain dashboard. Create original content and visual design. Do not copy proprietary ISC2 training screens, question banks, or branding, and do not imply official ISC2 endorsement.
 
-The current source outline contains 6 domains, 41 objectives, and 197 topics, with 13 English LaTeX lesson sources. Module 1.1 now has five complete web lessons, ten editable SVG figures, four questions per lesson, and eight module review questions: 28 questions in total. Web availability is 5/5 (100%) for module 1.1, 5/35 (14.3%) for domain 1, and 5/197 (2.5%) overall. All five lessons and quizzes have status `review`; editorially published coverage is still zero. This inventory is not a verified official examination blueprint or weighting.
+The catalog has 6 domains, 41 objectives, and 197 topics, mapped to the official ISC2 Artificial Intelligence Security Pilot Exam Outline effective October 26, 2026. Its examination weights are 10%, 17%, 19%, 18%, 19%, and 17% for domains 1–6; these are unrelated to production or learner-progress percentages. See [verified sources and mapping limits](OFFICIAL_ALIGNMENT.md). The final credential name remains unannounced, and this course is not official ISC2 training.
 
-The preview loads versioned JSON lessons and practice quizzes from the catalog. Its plain HTML/CSS/JavaScript interface supports lesson navigation, search, responsive figures, explained scoring and retry. Scores exist only in memory and clear on reload; answer keys are downloadable. Production identity, persistence, and server scoring remain separate implementation work.
+Modules 1.1 and 1.2 now contain fourteen complete lessons, 28 editable SVG figures, 56 lesson questions, and twenty module review questions: 76 questions in total. Thirteen lessons adapt existing English LaTeX sources; lesson 1.2.9 is newly authored. Availability is 100% in each module, 14/35 (40.0%) in domain 1, and 14/197 (7.1%) overall. All fourteen lessons and quizzes have status `review`; editorially published coverage is still zero.
+
+The preview loads versioned JSON lessons and practice quizzes from the catalog. Its plain HTML/CSS/JavaScript interface supports lesson navigation, search, responsive figures, explained scoring and retry. Scores exist only in memory and clear on reload; answer keys are downloadable. The production deployment redirects anonymous requests for these files to Azure authentication; persistence and server scoring remain separate implementation work. The owner separately confirmed interactive sign-in and course display on 2026-12-10; this does not establish unassigned-user or external-tenant rejection behavior.
 
 ## Recommended Azure design
 
@@ -25,7 +27,7 @@ The preview loads versioned JSON lessons and practice quizzes from the catalog. 
 | Content | Reviewed versioned lesson files and a structured curriculum manifest in Git | Add and revise lessons without redesigning the application; current files are JSON with HTML sections |
 | Deployment | GitHub Actions to a staging environment, followed by controlled production promotion | Repeatable builds and review before release |
 
-Static Web Apps Standard is the expected starting plan for custom authentication and linked APIs; confirm the current feature matrix, regional availability, and subscription support. The choice of a separately managed Function App allows explicit identity, configuration, and operational control. It does not imply that its cost is included in Static Web Apps.
+Static Web Apps Standard is the selected plan for custom authentication. The production bundle uses the tenant-specific issuer and managed-identity federation described in [the deployment guide](../deploy/README.md). Regional provisioning and subscription support must be verified against actual deployment results. The choice of a separately managed Function App allows explicit identity, configuration, and operational control. It does not imply that its cost is included in Static Web Apps.
 
 Choose a supported Functions hosting plan and Cosmos DB capacity mode after checking regional support, expected users, request volume, and budget. A small serverless database is a candidate, not an assumption that all usage is free. Establish Azure budget alerts and monitor Functions, database, logging, and bandwidth usage. Budget alerts do not impose a hard spending cap. Confirm the exact MCT subscription offer and remaining credit in Azure before provisioning.
 
@@ -51,8 +53,9 @@ If the course must be private, do not embed all lesson text in a publicly downlo
 
 Keep stable IDs such as `1`, `1.2`, and `1.2.3`, independent of filenames or titles. The curriculum manifest describes each domain, objective, and topic, its display order, source reference, editorial status, content version, and lesson/quiz paths. Current JSON lessons contain objectives, prerequisites, titled HTML sections, a summary, and practice questions; see [the content schema](../content/README.md). Their HTML is trusted, reviewed repository content, not learner input. No estimated durations have been invented. A future authoring format can compile to the same content model. Move correct answers and scoring rules to the server for production assessments.
 
-The preview currently uses hash routes such as `/prototype/#/topic/1.1.1`,
-`/prototype/#/quiz/1.1`, and `/prototype/#/curriculum`. Suggested production routes:
+The preview and initial production bundle use hash routes such as
+`/prototype/#/topic/1.1.1`, `/prototype/#/quiz/1.2`, and
+`/prototype/#/curriculum`. Possible future application routes:
 
 - `/dashboard`: resume learning and see domain progress.
 - `/course`: complete outline with available and planned lessons clearly distinguished.
@@ -61,7 +64,7 @@ The preview currently uses hash routes such as `/prototype/#/topic/1.1.1`,
 - `/review`: bookmarks and topics needing revision.
 - `/admin/content`: authorized editorial progress and release status.
 
-Each lesson should have learning objectives, explanations, a worked security scenario, diagrams and figures, key distinctions, and a revision summary. Module 1.1 provides four explained questions after each lesson and eight after the module. Add domain review assessments as domain content becomes available. These counts are course design choices, not ISC2 requirements. No pass threshold or mastery rule is implemented.
+Each lesson should have learning objectives, explanations, a worked security scenario, diagrams and figures, key distinctions, and a revision summary. Each available lesson provides four explained questions. Module 1.1 has eight review questions and module 1.2 has twelve. Add domain review assessments as domain content becomes available. These counts are course design choices, not ISC2 requirements. No pass threshold or mastery rule is implemented.
 
 ## Progress, assessment, and versioning
 
@@ -85,21 +88,21 @@ Pin a learner's enrollment to a published curriculum release. Cosmetic edits can
 
 ## Editorial workflow and delivery stages
 
-1. **Foundation:** the course shell, content manifest, index, search, and editorial reporting are implemented. Official-outline alignment, tenant configuration, Azure entitlement, and progress rules remain to be confirmed.
-2. **Module and platform:** objective `1.1` has five complete English web lessons and original quizzes awaiting editorial publication. Implement Entra sign-in and server-persisted progress, then validate the complete authenticated journey with at least two distinct learner identities and one administrator before deployment.
-3. **Content expansion:** migrate the remaining eight available source lessons in `1.2`, then author missing topics, with a quiz and editorial review for each completed objective.
+1. **Foundation:** the course shell, content manifest, index, search, editorial reporting, and pilot-outline mapping are implemented. Azure tenant and subscription access are verified; learner assignments and progress rules remain to be established.
+2. **Module and platform:** objectives `1.1` and `1.2` have fourteen complete English lessons and original quizzes awaiting editorial publication. Verify the production Entra login and access rules, then implement server-persisted progress and validate the cross-device journey with at least two learners and one administrator.
+3. **Content expansion:** continue with objective `1.3` and the remaining outline. All thirteen existing source lessons have been adapted; lesson `1.2.9` demonstrates original authoring for topics without book sources.
 4. **Learning features:** expand the existing topic search and add bookmarks, domain reviews, and instructor reporting when the core workflow is proven. Introduce labs, spaced repetition, or AI tutoring only after their content, privacy, and cost implications are assessed.
 
-Every content change follows draft → review → publication. Current Python validation checks content paths, hierarchy, lesson structure, HTML restrictions, SVG metadata, and quiz answer/rationale consistency. Browser tests cover all 245 current routes, the five lessons and 28 questions, mobile layout, and asynchronous loading/retry. These technical checks do not establish pedagogical accuracy or official alignment. A future production release should update the manifest atomically with its lessons and assessment versions and retain the prior release for rollback.
+Every content change follows draft → review → publication. Current Python validation checks content paths, hierarchy, lesson structure, HTML restrictions, SVG metadata, and quiz answer/rationale consistency. The browser suite passed 246 hierarchy/review routes, fourteen lessons, 28 figures, and 76 questions, including quiz isolation, mobile layout, and asynchronous loading/retry with no browser errors. Seven offline production-build checks also passed; these do not verify live Azure authentication. These technical checks do not establish pedagogical accuracy or official alignment. A future production release should update the manifest atomically with its lessons and assessment versions and retain the prior release for rollback.
 
 Before production, verify organization-only sign-in, guest policy, learner-to-learner data isolation, admin authorization, server scoring, refresh and cross-device persistence, protected content delivery, keyboard accessibility, and responsive layouts. Define learner-data retention and deletion, database recovery, operational alerts, and an export path appropriate to the organization's needs.
 
 ## Decisions still to confirm
 
-- Exact ISC2 certification title, current official outline version, and domain weights.
+- Monitor the ISC2 pilot for the final credential name and any future operational-outline changes; current pilot mapping and weights are verified.
 - Azure/MCT subscription offer, supported services, region, and monthly budget.
-- Entra tenant, learner/admin group assignments, and whether guest accounts are prohibited.
+- Learner/admin group assignments and enforcement of the organization-only access rule in the verified Entra tenant.
 - Quiz sizes, pass rules, retakes, and how major content revisions affect completion.
-- Whether lesson content is private to the organization or intentionally public while learner data remains private.
+- Retention and deletion rules for learner data before adding persistent progress; course delivery is intended to remain private to the organization.
 
-Reference pages for later verification: [Azure Static Web Apps](https://learn.microsoft.com/azure/static-web-apps/overview), [custom authentication](https://learn.microsoft.com/azure/static-web-apps/authentication-custom), [Azure App Service](https://learn.microsoft.com/azure/app-service/overview), and [ISC2 certifications](https://www.isc2.org/certifications). These links are reference destinations, not evidence that their current contents were verified during this task.
+Reference pages: [Azure Static Web Apps](https://learn.microsoft.com/azure/static-web-apps/overview), [custom authentication](https://learn.microsoft.com/azure/static-web-apps/authentication-custom), and [Azure App Service](https://learn.microsoft.com/azure/app-service/overview). Deployment-specific checked sources are recorded in the deployment guide; official ISC2 verification is recorded separately in the alignment report.
