@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="650" viewBox="0 0 920 650" role="img" aria-labelledby="title1122 desc1122">
+  <title id="title1122">Figure 1.1.2-2: learning and execution authority are distinct</title>
+  <desc id="desc1122">During training, a policy selects actions for a simulator. The simulator returns a new observation and reward. In a separate deployment path, a proposed action goes through independent authorization, scope and safety checks before Kubernetes execution. A successful reward score does not grant execution rights.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#236c68"/></marker></defs>
+  <rect width="920" height="650" rx="20" fill="#f5faf8"/>
+  <g font-family="Arial, sans-serif" fill="#12333d">
+    <text x="36" y="46" font-size="27" font-weight="700">Learning is not authorisation</text>
+    <text x="36" y="88" font-size="21" font-weight="700">1. TRAINING IN A SIMULATOR</text>
+    <rect x="50" y="140" width="240" height="100" rx="12" fill="#dcefe9" stroke="#236c68"/>
+    <text x="170" y="180" font-size="23" text-anchor="middle" font-weight="700">Agent / policy</text><text x="170" y="214" font-size="18" text-anchor="middle">Select a scaling action</text>
+    <path d="M302 188H594" stroke="#236c68" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="447" y="169" font-size="20" text-anchor="middle">Action</text>
+    <rect x="610" y="140" width="260" height="100" rx="12" fill="#fff" stroke="#236c68"/>
+    <text x="740" y="180" font-size="23" text-anchor="middle" font-weight="700">Environment</text><text x="740" y="214" font-size="18" text-anchor="middle">Simulated service + workload</text>
+    <path d="M740 252V316H170V253" fill="none" stroke="#236c68" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="285" y="294" width="344" height="42" fill="#f5faf8"/>
+    <text x="457" y="321" font-size="20" text-anchor="middle">Next observation + reward</text>
+    <text x="50" y="364" font-size="18">Review reward design, telemetry integrity and simulator assumptions.</text>
+    <path d="M36 391H884" stroke="#a0b7b2" stroke-width="2" stroke-dasharray="7 6"/>
+    <text x="36" y="432" font-size="21" font-weight="700">2. DEPLOYMENT: A SEPARATE EXECUTION PATH</text>
+    <rect x="50" y="465" width="220" height="105" rx="12" fill="#fff" stroke="#236c68"/>
+    <text x="160" y="507" font-size="22" text-anchor="middle">Proposed action</text><text x="160" y="540" font-size="17" text-anchor="middle">Output from a trained policy</text>
+    <path d="M282 517H332" stroke="#236c68" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="350" y="465" width="220" height="105" rx="12" fill="#fff0cf" stroke="#956218" stroke-width="2"/>
+    <text x="460" y="495" font-size="20" text-anchor="middle" font-weight="700">Independent controls</text><text x="460" y="525" font-size="18" text-anchor="middle">Authorisation + scope</text><text x="460" y="552" font-size="18" text-anchor="middle">Limits + approval</text>
+    <path d="M582 517H632" stroke="#236c68" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="650" y="465" width="220" height="105" rx="12" fill="#fff" stroke="#236c68"/>
+    <text x="760" y="507" font-size="22" text-anchor="middle">Kubernetes</text><text x="760" y="540" font-size="17" text-anchor="middle">Only permitted changes</text>
+    <text x="36" y="615" font-size="19" font-weight="700">A high measured return is not proof of safe behaviour or permission to act.</text>
+  </g>
+</svg>

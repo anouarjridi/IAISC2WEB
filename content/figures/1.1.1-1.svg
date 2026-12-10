@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 730" role="img" aria-labelledby="title desc">
+  <title id="title">One AI assistant, four different questions</title>
+  <desc id="desc">Capability, method, function, and autonomy are independent dimensions. The same operations-assistant model can supply advice or participate in an approved execution workflow. Execution permissions and controls belong to the deployment.</desc>
+  <style>text{font-family:Arial,sans-serif;fill:#143440}.heading{font-size:25px;font-weight:700}.label{font-size:21px;font-weight:700}.body{font-size:18px}.small{font-size:16px}.box{fill:#fff;stroke:#9db8bb;stroke-width:2}.teal{fill:#087c76}.white{fill:#fff}</style>
+  <rect width="680" height="730" rx="18" fill="#f1f7f5"/>
+  <text class="heading" x="24" y="46">One assistant. Four different questions.</text>
+  <text class="body" x="24" y="78">Describe each dimension before selecting controls.</text>
+  <rect class="box" x="24" y="110" width="300" height="140" rx="12"/>
+  <text class="label" x="44" y="146">1. Capability — breadth</text>
+  <text class="body" x="44" y="181">Bounded operations support</text>
+  <text class="body" x="44" y="211">Not a claim of generality</text>
+  <rect class="box" x="356" y="110" width="300" height="140" rx="12"/>
+  <text class="label" x="376" y="146">2. Method — mechanism</text>
+  <text class="body" x="376" y="181">Learned language model</text>
+  <text class="body" x="376" y="211">+ explicit policy + code</text>
+  <rect class="box" x="24" y="274" width="300" height="140" rx="12"/>
+  <text class="label" x="44" y="310">3. Function — task</text>
+  <text class="body" x="44" y="345">Explain an incident</text>
+  <text class="body" x="44" y="375">Recommend and draft a change</text>
+  <rect class="box" x="356" y="274" width="300" height="140" rx="12"/>
+  <text class="label" x="376" y="310">4. Autonomy — action</text>
+  <text class="body" x="376" y="345">Depends on granted tools</text>
+  <text class="body" x="376" y="375">and enforced workflow</text>
+  <text class="label" x="24" y="461">Same model, different operational authority</text>
+  <rect class="teal" x="24" y="485" width="300" height="153" rx="12"/>
+  <text class="label white" x="44" y="520">Advisory deployment</text>
+  <text class="body white" x="44" y="555">Model proposes a change.</text>
+  <text class="body white" x="44" y="584">Engineer acts separately.</text>
+  <text class="small white" x="44" y="614">Data and output controls still matter.</text>
+  <rect fill="#183a49" x="356" y="485" width="300" height="153" rx="12"/>
+  <text class="label white" x="376" y="520">Execution-enabled</text>
+  <text class="body white" x="376" y="555">Tool can apply a change.</text>
+  <text class="body white" x="376" y="584">Identity + target + approval</text>
+  <text class="small white" x="376" y="614">must be enforced at execution.</text>
+  <text class="body" x="24" y="679">Generating an action does not authorise that action.</text>
+  <text class="small" x="24" y="706">Conceptual illustration · not a capability ranking or risk score</text>
+</svg>

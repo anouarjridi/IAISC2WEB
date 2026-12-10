@@ -1,0 +1,146 @@
+{
+  "id": "1.1.2",
+  "title": "ML paradigms (e.g., supervised, unsupervised, reinforcement)",
+  "version": 1,
+  "objectives": [
+    "Identify supervised, unsupervised and reinforcement learning from the training evidence.",
+    "Distinguish classification, regression, clustering and anomaly-detection formulations.",
+    "Explain observations, actions, rewards, policies, return and exploration in RL.",
+    "Separate learning signals from architecture, update schedules and deployment permissions.",
+    "Evaluate the security risks of labels, learned baselines and reward objectives."
+  ],
+  "prerequisites": [
+    "1.1.1 — AI types, evolution, and the broader AI ecosystem"
+  ],
+  "sections": [
+    {
+      "id": "learning-signals",
+      "title": "Start with the learning signal",
+      "html": "<p>A <strong>learning paradigm</strong> describes how a machine-learning process obtains evidence that guides learning. Ask what tells the process that it is making progress. In supervised learning, examples have target answers. In unsupervised learning, the process discovers structure without supplied target labels for that task. In reinforcement learning, actions and their consequences produce rewards that guide a policy.</p><p>Keep this separate from <strong>architecture</strong>, which describes a model's computations, and <strong>deployment authority</strong>, which describes what the application may do. A neural network can participate in all three paradigms. A training method does not grant permission to modify a production service.</p><figure><a href=\"../content/figures/1.1.2-1.svg\" target=\"_blank\" rel=\"noopener\"><img src=\"../content/figures/1.1.2-1.svg\" alt=\"Three learning paths: inputs with targets produce predictions; inputs without task labels produce discovered structure; observations, actions and rewards produce an action policy.\"></a><figcaption><strong>Figure 1.1.2-1 — Follow the evidence.</strong> The learning signal, rather than a user interface or algorithm name, distinguishes these formulations. Original conceptual diagram; open the figure for a larger view.</figcaption></figure><p>Figure 1.1.2-1 is a classification aid, not a rule that an entire product must belong to only one row. Different stages of the same product can use different learning signals.</p>"
+    },
+    {
+      "id": "supervised",
+      "title": "Supervised learning: targets, prediction and evaluation",
+      "html": "<p>A supervised model learns a relationship between <strong>features</strong> and a <strong>target</strong>. For an authentication-event detector, features might include failed-attempt counts, device characteristics and access time. A target might be the outcome of an investigation: legitimate activity or compromise. Targets can come from measurements, records or annotation; supervision does not require someone to type every label.</p><table><thead><tr><th scope=\"col\">Task</th><th scope=\"col\">Meaning of the target</th><th scope=\"col\">Security or operations example</th></tr></thead><tbody><tr><th scope=\"row\">Classification</th><td>A class or category</td><td>Benign versus malicious file; incident category</td></tr><tr><th scope=\"row\">Regression</th><td>A numerical quantity</td><td>Next-hour demand; expected service latency</td></tr></tbody></table><p>A classifier may output numeric class identifiers, scores or estimated probabilities. A value such as 0.9 representing a class probability does not make the task regression. Logistic regression commonly performs classification despite its name. Trees and neural networks can support either task, depending on their objective and output design.</p><p>Many supervised methods fit parameters by reducing a loss that measures disagreement with targets. The goal is <strong>generalisation</strong>: useful performance on relevant new examples. Training data fits the model; validation data supports model selection and tuning; an independent test set assesses the selected system. At inference, the answer may be unknown even though historical training examples had targets.</p><p>Protect features and labels. Incorrectly labelling attacks as normal can distort a detector. Including the final incident resolution as an input to a model intended to predict that resolution creates <strong>data leakage</strong>: evidence unavailable at prediction time makes evaluation look better than real operation.</p>"
+    },
+    {
+      "id": "unsupervised",
+      "title": "Unsupervised learning: structure is evidence to interpret",
+      "html": "<p>Unsupervised learning does not receive the desired task label for every training example. It can reveal groups, relationships or compact representations. <strong>Unlabelled</strong> is not the same as <strong>unstructured</strong>: a neatly formatted table of network flows may lack target answers, while free-form text paired with verified categories can support supervised learning.</p><p><strong>Clustering</strong> groups observations using a chosen notion of similarity. K-means partitions data into a selected number of groups; DBSCAN uses density and may leave observations as noise. Features, scaling, distance measures and algorithm assumptions affect the result. A cluster identifier is an output, not proof that predefined labels were supplied. Analysts still need to interpret the groups.</p><p><strong>Dimensionality reduction</strong> expresses data with fewer dimensions. Principal component analysis (PCA) forms directions that capture variation and can help visualisation or downstream modelling. However, low-variance details can matter to rare attacks. A compact representation is not automatically anonymous, and sensitive information may remain recoverable.</p><p>Anomaly detection is a task, not a single paradigm. Labelled normal and anomalous events can train a supervised detector. Unlabelled observations can support an unsupervised outlier method. A normal-only training baseline supports novelty detection, sometimes described as semi-supervised anomaly detection. Terminology varies; state which evidence and assumptions are present.</p><p><strong>Security implication:</strong> unusual does not mean malicious, and common does not mean safe. Maintenance can be an outlier; repeated attacks can contaminate a baseline. Clusters may reflect writing style rather than root cause. Treat discovered structure as a lead to investigate with independent evidence.</p>"
+    },
+    {
+      "id": "reinforcement",
+      "title": "Reinforcement learning: actions, consequences and return",
+      "html": "<p><strong>Reinforcement learning (RL)</strong> concerns learning how to act to maximise expected cumulative reward. Consider a controller learning to scale a service in a simulator. More replicas may cost money immediately but reduce later queueing. Fewer replicas may save money now and create an outage later. This requires evaluating sequences of consequences, not merely the next measurement.</p><table><thead><tr><th scope=\"col\">Term</th><th scope=\"col\">Meaning in the scaling scenario</th></tr></thead><tbody><tr><th scope=\"row\">Agent</th><td>The component learning or selecting scaling actions</td></tr><tr><th scope=\"row\">Environment</th><td>The simulated service and workload</td></tr><tr><th scope=\"row\">State / observation</th><td>The underlying situation / the measurements available to the agent, potentially only a partial view</td></tr><tr><th scope=\"row\">Action</th><td>Increase, decrease or maintain replica count</td></tr><tr><th scope=\"row\">Reward</th><td>Numerical feedback representing the chosen objective</td></tr><tr><th scope=\"row\">Policy</th><td>An action-selection strategy, not an access-control policy</td></tr><tr><th scope=\"row\">Return</th><td>Reward accumulated over time, possibly discounted</td></tr></tbody></table><p>The policy selects an action from an observation. The environment changes and produces a reward and another observation. A learning algorithm uses this experience to improve behaviour; updates may occur in batches. Delayed rewards create a <strong>credit-assignment problem</strong>: which earlier choices contributed to the eventual outcome?</p><p>A common discounted return is <code>G(t) = R(t+1) + γR(t+2) + γ²R(t+3) + …</code>, with a discount factor between zero and one for this continuing formulation. Finite episodes may instead use an undiscounted sum. The important distinction is between immediate feedback and the longer-term objective.</p><p><strong>Exploration</strong> tries uncertain actions to gain information; <strong>exploitation</strong> uses current knowledge. Here, exploitation does not mean exploiting a software vulnerability. Uncontrolled exploration in production can cause harm. Simulation and constrained action spaces reduce certain risks, but simulator success does not establish production safety.</p>"
+    },
+    {
+      "id": "reward-and-authority",
+      "title": "Reward design and the execution boundary",
+      "html": "<p>A reward captures a chosen measurable objective, not every requirement. Rewarding low infrastructure cost alone may favour removing essential capacity. Rewarding fewer visible alerts may favour suppressing alerts instead of resolving incidents. These are examples of <strong>reward misspecification</strong>; an attacker may also manipulate observations or reward measurements.</p><figure><a href=\"../content/figures/1.1.2-2.svg\" target=\"_blank\" rel=\"noopener\"><img src=\"../content/figures/1.1.2-2.svg\" alt=\"An RL training loop exchanges observations, actions and rewards with a simulator. A separate deployment path passes the learned policy's proposal through independent authorization and safety checks before Kubernetes execution.\"></a><figcaption><strong>Figure 1.1.2-2 — Learning is separate from permission to act.</strong> Protect the learning signal and enforce deployment controls independently. This is an illustrative design, not an observed production architecture; open for a larger view.</figcaption></figure><p>Figure 1.1.2-2 places the training loop above a distinct execution path. Even a well-trained policy must operate within authorised resource scopes, allowed actions and operational limits. Human review, least-privilege identities, admission checks and rollback mechanisms address different failure modes; a reward value cannot replace them.</p><p><strong>Online learning</strong> means incremental updates as data arrives. A supervised classifier updated with new labels is online, not necessarily RL. Offline RL learns from previously collected interaction records. A trained RL policy can run with fixed parameters. Likewise, a tool-calling “AI agent” may use a language model and fixed rules without having been trained through RL.</p>"
+    },
+    {
+      "id": "combined-methods",
+      "title": "Related approaches and combined training",
+      "html": "<p><strong>Semi-supervised learning</strong> commonly uses labelled and unlabelled examples together for a predictive task. Pseudo-labelling assigns model-generated targets to selected unlabelled examples. Incorrect pseudo-labels can reinforce mistakes, so more unlabelled data does not guarantee improvement. Normal-only anomaly-detection terminology is a specialised use of “semi-supervised,” not an identical dataset arrangement.</p><p><strong>Self-supervised learning</strong> derives targets from the data itself: predicting a masked token or the next token uses the original sequence as the source of targets. Human annotation of every example is unnecessary, but an objective still exists. This differs from simply mixing externally labelled and unlabelled examples.</p><p>A language-model pipeline may combine self-supervised pretraining, supervised demonstrations and preference-based training. In a conventional RLHF pipeline, preferences train a reward model and an RL procedure improves the policy using that signal. Human feedback alone does not establish RL: it may supply supervised labels, and some preference-optimisation methods operate directly on preference pairs. Identify the stage and its evidence.</p>"
+    },
+    {
+      "id": "worked-scenario",
+      "title": "Worked scenario: a Kubernetes operations assistant",
+      "html": "<p>A team has incident reports, cluster telemetry, verified outcomes for some incidents and a capacity simulator. They want one assistant to support triage and capacity planning. The following capabilities require different formulations.</p><table><thead><tr><th scope=\"col\">Capability</th><th scope=\"col\">Training evidence</th><th scope=\"col\">Formulation</th><th scope=\"col\">Review focus</th></tr></thead><tbody><tr><th scope=\"row\">Categorise incidents</th><td>Reports with verified categories</td><td>Supervised classification</td><td>Label quality and representative cases</td></tr><tr><th scope=\"row\">Forecast demand</th><td>Past telemetry with later observed demand</td><td>Supervised regression</td><td>Time-aware evaluation and leakage</td></tr><tr><th scope=\"row\">Find recurring patterns</th><td>Report similarities without categories</td><td>Unsupervised clustering</td><td>Features, interpretation and stability</td></tr><tr><th scope=\"row\">Learn scaling decisions</th><td>Actions and subsequent simulator rewards</td><td>Reinforcement learning</td><td>Reward integrity, realism and constraints</td></tr></tbody></table><p>Investigate failures at the appropriate boundary. A mislabeled incident corrupts supervision. Future measurements in forecasting features leak answers. Grouping by writing style produces unhelpful clusters. A simulator that omits a dependency bottleneck can reward unsafe scaling. “The AI is wrong” does not locate the problem.</p><p>The application can recommend a replica count, require an operator's approval, or execute an allowed change. That authority is separate. A regression forecast followed by a fixed scaling rule is supervised prediction plus automation; it is not evidence of RL. An RL-trained policy may still operate only in advisory mode.</p>"
+    },
+    {
+      "id": "exercise",
+      "title": "Practice: inspect the evidence before choosing a label",
+      "html": "<p><strong>Exercise.</strong> A system groups log messages without supplied categories. A second model is trained on investigated outcomes and outputs a compromise probability. A third controller is retrained each night using next-day demand targets and automatically requests replica changes through a fixed rule. Name each learning formulation and one control you would examine.</p><details><summary>Reveal the worked answer</summary><p>The first component uses unsupervised clustering: inspect feature selection, contaminated input and the meaning assigned to clusters. The second uses supervised classification: its numeric probability does not make it regression; inspect labels and independent evaluation. The third uses supervised regression with periodic retraining and automated integration. Neither repeated updates nor action-taking proves RL. Examine temporal leakage, forecast validation and the identity and safeguards used for replica changes.</p><p>If a description omits the training evidence, state that the paradigm cannot be identified confidently from the output alone.</p></details>"
+    },
+    {
+      "id": "misconceptions",
+      "title": "Misconceptions to resolve before moving on",
+      "html": "<ul><li><strong>“Supervised means every prediction is approved by a person.”</strong> Supervision refers to training targets; approval is a deployment control.</li><li><strong>“Unsupervised means no human choices or objectives.”</strong> People still select data, representations, algorithms and interpretations.</li><li><strong>“An anomaly score proves an attack.”</strong> The score reflects a model and its assumptions; investigate with other evidence.</li><li><strong>“RL always chooses the greatest immediate reward.”</strong> Its objective commonly concerns expected return over time.</li><li><strong>“A high reward proves security.”</strong> Important requirements may be omitted and measurements may be manipulated.</li></ul><p>Use this reasoning sequence: identify <strong>training evidence</strong>, then <strong>objective</strong>, then <strong>operational authority</strong>. Keep architecture, update timing and human oversight as separate questions.</p>"
+    }
+  ],
+  "summary": [
+    "Supervised learning uses supplied target answers; the target meaning distinguishes classification from regression.",
+    "Unsupervised methods reveal structure that needs interpretation; unusual is not synonymous with malicious.",
+    "RL learns behaviour from action consequences and reward, commonly valuing cumulative return.",
+    "Semi-supervised learning combines labelled/unlabelled evidence; self-supervised learning constructs targets from the data.",
+    "One pipeline can use multiple paradigms, and human feedback does not necessarily mean RL.",
+    "Training evidence, objective design and permission to act require separate security checks."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.1.2-q1",
+        "prompt": "A detector learns from events paired with investigated benign/malicious outcomes and outputs 0.92 as the estimated probability of compromise. Which description is best?",
+        "options": [
+          "Unsupervised learning because the new event has no verified outcome yet.",
+          "Supervised regression because the output is a number.",
+          "Supervised classification because the target represents a class.",
+          "Reinforcement learning because analysts later act on the output."
+        ],
+        "correctIndex": 2,
+        "explanation": "The training examples supply class targets. A class probability is a numeric representation of classification, and inference can occur before the true outcome is known.",
+        "optionExplanations": [
+          "Unknown answers at inference do not remove the targets used in training.",
+          "A numeric class probability is not a continuous-quantity regression target.",
+          "Correct: the target meaning and training evidence establish supervised classification.",
+          "Analyst action after a prediction does not establish action/reward-based training."
+        ]
+      },
+      {
+        "id": "1.1.2-q2",
+        "prompt": "A clustering tool groups incident reports mostly by the author’s writing style. An analyst labels the largest group “safe activity.” What is the strongest concern?",
+        "options": [
+          "Cluster membership does not establish safety; the features may capture an irrelevant similarity.",
+          "The assigned cluster IDs prove supervised training was used.",
+          "Unsupervised learning requires entirely unstructured data.",
+          "The largest cluster is necessarily the least anomalous and therefore safe."
+        ],
+        "correctIndex": 0,
+        "explanation": "A cluster reflects the selected representation and similarity assumptions. The group’s size or an analyst-assigned label does not prove a security conclusion.",
+        "optionExplanations": [
+          "Correct: validate the grouping against independent operational evidence.",
+          "Cluster IDs can be outputs produced without supplied task labels.",
+          "Structured numeric tables can be used without target labels.",
+          "Common or large groups can include repeated malicious activity."
+        ]
+      },
+      {
+        "id": "1.1.2-q3",
+        "prompt": "A simulated scaling controller learns from action consequences. Its reward increases as compute cost falls, and its highest-scoring policy removes essential service capacity. What should the team investigate first?",
+        "options": [
+          "Whether a neural-network architecture can ever be used in RL.",
+          "Whether the controller has memorised supervised class labels.",
+          "Whether all exploration should be moved directly into production.",
+          "Whether the reward omits service requirements and independent constraints."
+        ],
+        "correctIndex": 3,
+        "explanation": "The policy is exploiting an incomplete objective. Service availability, workload realism, telemetry integrity and enforced constraints must be reviewed before deployment.",
+        "optionExplanations": [
+          "Neural networks can be used in RL; this does not explain the omitted requirement.",
+          "The scenario describes reward-based learning, not supplied category labels.",
+          "Live exploration could damage service and does not repair objective design.",
+          "Correct: high measured reward is not evidence of operational safety."
+        ]
+      },
+      {
+        "id": "1.1.2-q4",
+        "prompt": "An engineer calls a tool “reinforcement learning” because it refreshes a demand model daily and automatically applies a fixed scaling rule. Training uses past inputs paired with subsequently measured demand. Which evidence would support that claim?",
+        "options": [
+          "The daily update schedule alone.",
+          "A policy trained using actions, consequences and reward feedback; this is not established by the description.",
+          "The presence of an automated action after a numerical forecast.",
+          "The use of a neural network instead of a linear model."
+        ],
+        "correctIndex": 1,
+        "explanation": "The given training is supervised regression followed by automation. Establishing RL requires evidence about how behaviour is learned, not how often a model updates or whether an application acts.",
+        "optionExplanations": [
+          "An update schedule does not determine the learning paradigm.",
+          "Correct: the current description does not establish reward-based policy learning.",
+          "A fixed rule can automate supervised predictions without RL.",
+          "Neural architecture can support several paradigms."
+        ]
+      }
+    ]
+  }
+}

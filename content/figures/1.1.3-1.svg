@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="720" viewBox="0 0 440 720" role="img" aria-labelledby="title desc">
+<title id="title">The gradient-based training loop</title>
+<desc id="desc">Four steps repeat: a forward pass computes predictions using current parameters; loss compares predictions with targets; backpropagation calculates gradients; the optimizer changes parameters. A return arrow sends the updated parameters into the next forward pass.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#08776e"/></marker></defs>
+<rect width="440" height="720" rx="20" fill="#f2f7f5"/>
+<text x="24" y="38" fill="#153642" font-family="sans-serif" font-size="22" font-weight="700">Learning changes parameters</text>
+<text x="24" y="66" fill="#42616c" font-family="sans-serif" font-size="16">A common supervised training workflow</text>
+<g font-family="sans-serif">
+<rect x="24" y="92" width="340" height="108" rx="14" fill="#ffffff" stroke="#b6d2cc" stroke-width="2"/>
+<text x="42" y="122" fill="#08776e" font-size="16" font-weight="700">01 · FORWARD PASS</text>
+<text x="42" y="152" fill="#153642" font-size="20">Inputs → model → predictions</text>
+<text x="42" y="180" fill="#42616c" font-size="16">Uses the current weights and biases</text>
+<path d="M194 204V236" stroke="#08776e" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="24" y="244" width="340" height="100" rx="14" fill="#ffffff" stroke="#b6d2cc" stroke-width="2"/>
+<text x="42" y="274" fill="#08776e" font-size="16" font-weight="700">02 · LOSS CALCULATION</text>
+<text x="42" y="304" fill="#153642" font-size="20">Compare with training targets</text>
+<text x="42" y="328" fill="#42616c" font-size="16">Quantifies the specified objective</text>
+<path d="M194 348V380" stroke="#08776e" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="24" y="388" width="340" height="100" rx="14" fill="#e2f0eb" stroke="#08776e" stroke-width="2"/>
+<text x="42" y="418" fill="#08776e" font-size="16" font-weight="700">03 · BACKPROPAGATION</text>
+<text x="42" y="448" fill="#153642" font-size="20">Calculate loss gradients</text>
+<text x="42" y="472" fill="#42616c" font-size="16">Chain rule through the computation</text>
+<path d="M194 492V524" stroke="#08776e" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="24" y="532" width="340" height="100" rx="14" fill="#153642"/>
+<text x="42" y="562" fill="#a3e6d6" font-size="16" font-weight="700">04 · OPTIMIZER UPDATE</text>
+<text x="42" y="592" fill="#ffffff" font-size="20">Adjust trainable parameters</text>
+<text x="42" y="616" fill="#d5e8e4" font-size="16">For example, SGD or Adam</text>
+<path d="M368 582H398V146H370" stroke="#08776e" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<text x="418" y="420" fill="#08776e" font-size="15" text-anchor="middle" transform="rotate(-90 418 420)">Updated parameters · next iteration</text>
+<text x="24" y="672" fill="#153642" font-size="17" font-weight="700">Compute gradients ≠ apply an update</text>
+<text x="24" y="698" fill="#42616c" font-size="15">Conceptual diagram; no measured values.</text>
+</g></svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 800" role="img" aria-labelledby="title desc">
+<title id="title">Three ways neural networks combine context</title>
+<desc id="desc">A CNN applies shared local filters across positions. An RNN carries state between ordered steps with one shared update rule. Transformer attention combines selected permitted positions. This is a conceptual comparison, not a performance benchmark.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#167a74"/></marker></defs>
+<rect width="920" height="800" rx="18" fill="#f5f8f6"/>
+<g font-family="Arial, sans-serif" fill="#183744">
+<text x="34" y="42" font-size="25" font-weight="700">Three mechanisms for combining context</text>
+<text x="34" y="70" font-size="17">Architecture shapes information flow. It does not grant authority to act.</text>
+<rect x="26" y="92" width="868" height="180" rx="12" fill="#fff" stroke="#c5d7d4"/>
+<text x="46" y="123" font-size="21" font-weight="700">CNN · reuse a local filter</text>
+<text x="76" y="150" font-size="16">Input positions</text>
+<g fill="#e2f0ec" stroke="#53978e"><rect x="76" y="166" width="40" height="40"/><rect x="124" y="166" width="40" height="40"/><rect x="172" y="166" width="40" height="40"/><rect x="220" y="166" width="40" height="40"/><rect x="268" y="166" width="40" height="40"/><rect x="316" y="166" width="40" height="40"/><rect x="364" y="166" width="40" height="40"/><rect x="412" y="166" width="40" height="40"/></g>
+<rect x="69" y="159" width="150" height="54" rx="5" fill="none" stroke="#a65d1d" stroke-width="3"/>
+<path d="M231 225H433" stroke="#a65d1d" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="77" y="246" font-size="16">One set of filter weights moves across local windows</text>
+<path d="M473 186H562" stroke="#167a74" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="598" y="150" font-size="16">Feature map</text>
+<g fill="#b9ded5" stroke="#53978e"><rect x="593" y="166" width="34" height="40"/><rect x="635" y="166" width="34" height="40"/><rect x="677" y="166" width="34" height="40"/><rect x="719" y="166" width="34" height="40"/><rect x="761" y="166" width="34" height="40"/><rect x="803" y="166" width="34" height="40"/></g>
+<text x="596" y="239" font-size="16">Responses at different positions</text>
+<rect x="26" y="289" width="868" height="208" rx="12" fill="#fff" stroke="#c5d7d4"/>
+<text x="46" y="321" font-size="21" font-weight="700">RNN · update a state along the sequence</text>
+<g fill="#e2f0ec" stroke="#53978e" stroke-width="2"><rect x="136" y="353" width="166" height="56" rx="8"/><rect x="377" y="353" width="166" height="56" rx="8"/><rect x="618" y="353" width="166" height="56" rx="8"/></g>
+<g font-size="20" text-anchor="middle"><text x="219" y="387">State h₁</text><text x="460" y="387">State h₂</text><text x="701" y="387">State h₃</text></g>
+<text x="65" y="387" font-size="19">h₀</text>
+<g stroke="#167a74" stroke-width="3" fill="none" marker-end="url(#arrow)"><path d="M91 381H130"/><path d="M306 381H369"/><path d="M548 381H610"/><path d="M219 446V416"/><path d="M460 446V416"/><path d="M701 446V416"/></g>
+<g font-size="18" text-anchor="middle"><text x="219" y="468">Input x₁</text><text x="460" y="468">Input x₂</text><text x="701" y="468">Input x₃</text></g>
+<rect x="26" y="514" width="868" height="259" rx="12" fill="#fff" stroke="#c5d7d4"/>
+<text x="46" y="547" font-size="21" font-weight="700">Transformer · combine permitted positions</text>
+<g fill="#e2f0ec" stroke="#53978e" stroke-width="2"><rect x="78" y="577" width="150" height="48" rx="8"/><rect x="282" y="577" width="150" height="48" rx="8"/><rect x="486" y="577" width="150" height="48" rx="8"/><rect x="690" y="577" width="150" height="48" rx="8"/></g>
+<g font-size="18" text-anchor="middle"><text x="153" y="607">Position 1</text><text x="357" y="607">Position 2</text><text x="561" y="607">Position 3</text><text x="765" y="607">Position 4</text></g>
+<g stroke="#167a74" stroke-width="2.5" fill="none" marker-end="url(#arrow)"><path d="M153 629L399 688"/><path d="M357 629L440 688"/><path d="M561 629L480 688"/><path d="M765 629L520 688"/></g>
+<rect x="335" y="692" width="250" height="48" rx="8" fill="#173f4a"/>
+<text x="460" y="722" font-size="18" text-anchor="middle" fill="#fff">Contextual representation</text>
+<text x="460" y="761" font-size="16" text-anchor="middle">Shown with four permitted positions; masks can restrict these connections.</text>
+</g></svg>

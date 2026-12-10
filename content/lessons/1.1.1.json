@@ -1,0 +1,146 @@
+{
+  "id": "1.1.1",
+  "title": "AI types, evolution, and the broader AI ecosystem",
+  "version": 1,
+  "objectives": [
+    "Classify an AI system by capability, method, function, and autonomy without conflating them.",
+    "Explain how symbolic AI, ML, deep learning, foundation models, and operational integrations coexist.",
+    "Map data, models, infrastructure, identities, suppliers, people, and control boundaries in an AI ecosystem.",
+    "Locate a scenario’s failure in the appropriate component and choose a relevant security response."
+  ],
+  "prerequisites": [
+    "Basic familiarity with applications, data, identities, and access permissions.",
+    "No machine-learning mathematics is required for this introductory topic."
+  ],
+  "sections": [
+    {
+      "id": "ai-and-automation",
+      "title": "AI and automation: begin with the actual task",
+      "html": "<p>An artificial intelligence system processes inputs to produce outputs such as predictions, recommendations, generated content, or decisions. Those outputs can influence a digital or physical environment. The useful starting point for a security assessment is the task, the inputs, and the consequences—not the product's marketing label.</p>\n<p>AI includes both learning-based and knowledge-based approaches. An expert diagnostic system can reason over explicit facts and rules. A fraud classifier can learn patterns from transaction examples. A code assistant can generate a proposed implementation. These systems derive their behaviour differently, but each can support a task associated with intelligent behaviour.</p>\n<p><strong>Automation means executing a process with reduced human intervention.</strong> A scheduled script that restarts a service every Sunday automates a fixed action; the schedule alone does not establish AI. A model that predicts service failure performs a different task. Connecting that prediction to an automatic restart combines AI with automation.</p>\n<p>This distinction matters because an advisory system can still disclose sensitive data or mislead a decision-maker, while an automated system can directly change infrastructure. Neither an AI label nor the absence of one determines the correct controls. Identify the sensitive information and the actions available in the actual deployment.</p>"
+    },
+    {
+      "id": "capability",
+      "title": "Capability: how broadly can it perform?",
+      "html": "<p><strong>Artificial Narrow Intelligence (ANI)</strong> describes specialised or bounded capabilities: classifying transactions, recognising objects, detecting suspicious logins, or forecasting equipment failure. Narrow does not mean simple, inaccurate, or harmless. A specialised system may outperform people on one task and still fail outside its intended operating conditions.</p>\n<p><strong>Artificial General Intelligence (AGI)</strong> refers to broadly adaptable capabilities across domains and tasks. Definitions and evaluation criteria vary. Claims should specify breadth, performance, transfer to unfamiliar situations, and the evidence used. Conversational fluency or a long list of supported tasks does not by itself establish AGI.</p>\n<p><strong>Artificial Superintelligence (ASI)</strong> is the concept of broadly exceeding human capabilities. It is not a synonym for winning one benchmark or making one calculation faster than a person. This course uses the term as a conceptual category, without claiming that a particular product has achieved it.</p>\n<table><thead><tr><th scope=\"col\">Category</th><th scope=\"col\">Central question</th><th scope=\"col\">Security interpretation</th></tr></thead><tbody><tr><th scope=\"row\">ANI</th><td>Which bounded tasks can it perform?</td><td>Assess impact and deployment limits even when the task is narrow.</td></tr><tr><th scope=\"row\">AGI</th><td>What breadth and adaptability are demonstrated?</td><td>Inspect evaluation evidence instead of treating a product label as proof.</td></tr><tr><th scope=\"row\">ASI</th><td>What does broadly beyond-human capability mean in the claim?</td><td>Do not infer broad superiority from one exceptional result.</td></tr></tbody></table>"
+    },
+    {
+      "id": "methods",
+      "title": "Method: where does behaviour come from?",
+      "html": "<p><strong>Symbolic or knowledge-based AI</strong> represents facts, relationships, rules, or logical expressions explicitly. A diagnostic rule might associate failed hostname resolution and DNS errors with a possible configuration fault. Protect the knowledge base, authorise rule changes, and test whether the rules remain appropriate. Inspectable rules can still be wrong, incomplete, outdated, biased, or maliciously changed.</p>\n<p><strong>Machine learning (ML)</strong> derives useful patterns or parameters from data. A fraud model's behaviour depends on its examples, learning objective, method, and training procedure. Correctly executing application code does not guarantee useful predictions when the training data or evaluation process is defective.</p>\n<p><strong>Deep learning (DL)</strong> is a family of ML methods using neural networks with multiple layers. The nesting is <strong>deep learning within machine learning within AI</strong>. It is a method category, not a declaration that the model understands like a person or can operate independently.</p>\n<p><strong>Hybrid systems</strong> combine approaches. An ML model may calculate a transaction risk score while explicit business rules determine when human approval is required. Protect both the learned artefact and the policy configuration. Changing either can change the system's decisions.</p>\n<p>The surrounding application may also contain ordinary parsing, database queries, access checks, and user-interface code. Including a neural network does not turn every component into one. This separation helps an investigator locate failures and assign ownership to the team that can actually correct them.</p>"
+    },
+    {
+      "id": "function-and-autonomy",
+      "title": "Function and autonomy: output is not authority",
+      "html": "<p><strong>Function</strong> describes what a component produces or accomplishes. Classification assigns a category, regression estimates a value, recommendation proposes choices, optimisation searches for a solution under objectives and constraints, and generation creates content. A single application may combine several functions. A generative model may even produce a classification label as its output.</p>\n<p><strong>Autonomy</strong> describes what the deployed system may do without intervention. An assistant can explain a Terraform change, prepare it for human approval, or execute it through a connected tool. The same underlying generative model could be used in all three arrangements. Operational authority comes from the surrounding workflow and delegated permissions, not from the fact that the model generates text.</p>\n<figure><img src=\"../content/figures/1.1.1-1.svg\" alt=\"Four independent questions describe one operations assistant: bounded capability, a hybrid method, explanation and proposal functions, and deployment-specific autonomy. An advisory deployment and an approved-execution deployment use the same model but different action controls.\"><figcaption><strong>Figure 1.1.1-1 — Classify one system along four dimensions.</strong> Original conceptual illustration. A change in execution permissions changes the autonomy assessment without requiring a change in model capability.</figcaption><a href=\"../content/figures/1.1.1-1.svg\" target=\"_blank\" rel=\"noopener\">Open figure at full size</a></figure>\n<p>Use Figure 1.1.1-1 to resist category confusion. “Narrow,” “deep learning,” “generative,” and “human-approved” can all describe the same system because they answer different questions. For an execution-enabled assistant, inspect tool permissions, target selection, approval binding, and audit records. Human approval must refer to the specific action and target that will actually execute; a generic approval screen alone does not establish that relationship.</p>"
+    },
+    {
+      "id": "evolution",
+      "title": "Evolution: new dependencies, overlapping approaches",
+      "html": "<p>AI developed through overlapping approaches rather than a sequence in which each new method eliminated its predecessors. The 1956 Dartmouth research project is a historical milestone. Symbolic systems and expert systems emphasised the representation and maintenance of explicit knowledge.</p>\n<p>Statistical machine learning expanded the use of examples to derive behaviour. Engineering effort shifted toward selecting data, features, objectives, and evaluation procedures. This made dataset provenance and training integrity important parts of the security boundary, alongside ordinary software controls.</p>\n<p>Deep learning increased the use of learned representations. The 2012 ImageNet work associated with AlexNet illustrated the combination of convolutional networks, data, and GPU computation. The 2017 transformer work introduced an influential attention-based architecture. These milestones explain why model artefacts, supporting libraries, accelerators, and data preparation now matter throughout deployment.</p>\n<p>A <strong>foundation model</strong> is trained on broad data and can be adapted to multiple downstream tasks. “Foundation,” “generative,” and “language” describe different properties: training and adaptability, content generation, and modelling language. They overlap but are not synonyms. A shared model can also propagate weaknesses or changes to many downstream applications.</p>\n<p>Operational integration extends the assessment from model output to consequences. Output may be shown to a person, used by another application, or passed as a tool parameter. Assess the complete chain and maintain change control for reused models, rules, data, libraries, and integrations.</p>"
+    },
+    {
+      "id": "ecosystem",
+      "title": "Map the model, system, and wider ecosystem",
+      "html": "<p>A <strong>model</strong> is a computational component. An <strong>AI system</strong> combines it with applications, data flows, infrastructure, interfaces, and controls. The <strong>ecosystem</strong> additionally includes suppliers, users, affected people, owners, and operating processes. A model may correctly summarise a document that the application should never have retrieved for that user: the disclosure is still a system failure.</p>\n<figure><img src=\"../content/figures/1.1.1-2.svg\" alt=\"An illustrative deployment has data preparation and training feeding model artefacts, or a provider supplying a model. An inference service connects to an application used by authorised users. The application accesses authorised reference data and can submit approved actions through an execution gate. Monitoring spans the workflow.\"><figcaption><strong>Figure 1.1.1-2 — The deployment is larger than the model.</strong> Original conceptual architecture. The data-access boundary and action-execution boundary are separate controls; a model response does not grant either permission.</figcaption><a href=\"../content/figures/1.1.1-2.svg\" target=\"_blank\" rel=\"noopener\">Open figure at full size</a></figure>\n<p>In Figure 1.1.1-2, ask who controls each data source; whether preparation and labels can change undetected; which model version is deployed; who can read storage; and who may invoke inference. Then inspect application routing, retrieval permissions, connected tools, monitoring, and evaluation. An organisation can train a model, obtain one from a supplier, or combine both paths.</p>\n<table><thead><tr><th scope=\"col\">Participant</th><th scope=\"col\">Typical responsibility</th></tr></thead><tbody><tr><th scope=\"row\">Use-case owner</th><td>Intended purpose, acceptable outcomes, and accountability.</td></tr><tr><th scope=\"row\">Data owners and engineers</th><td>Data authorisation, provenance, preparation, and access.</td></tr><tr><th scope=\"row\">Model developers</th><td>Selection, adaptation, evaluation, and model change management.</td></tr><tr><th scope=\"row\">Platform and operations teams</th><td>Deployment, resource isolation, availability, and operational changes.</td></tr><tr><th scope=\"row\">Security, privacy, and assurance teams</th><td>Risk assessment, control design, and appropriate independent review.</td></tr><tr><th scope=\"row\">Providers, users, and affected people</th><td>External dependencies, actual use, feedback, and experienced consequences.</td></tr></tbody></table>\n<p>Responsibilities must connect across these boundaries. A supplier update can invalidate prior evaluations; a tool permission change can expand impact without changing the model. Record dependencies, versions, assumptions, and who approves changes. Outsourcing a component does not remove responsibility for the way the organisation uses it.</p>"
+    },
+    {
+      "id": "kubernetes-scenario",
+      "title": "Worked scenario: an operations assistant changes its role",
+      "html": "<p>Consider a hypothetical assistant that reads selected Kubernetes events and runbooks, explains likely causes, and proposes deployment changes. Its capability is bounded to operational assistance; its method combines a learned language model, conventional code, and explicit policies. Its functions include analysis, recommendation, and generation.</p>\n<p><strong>Deployment A is advisory.</strong> An engineer reads the proposal and performs any change separately. The assistant still needs controls over which clusters and runbooks it can read, sensitive information in its answers, and how uncertainty is communicated. Read-only does not mean risk-free.</p>\n<p><strong>Deployment B can execute approved changes.</strong> It now has an execution integration and an operational identity. Restrict verbs and resources, bind approval to the proposed change and exact cluster/namespace, validate structured tool arguments, and record the actor, target, request, approval, and result. Keep untrusted event text separate from authority to invoke tools.</p>\n<p>Suppose the answer is based on events from the wrong cluster. Investigate cluster identity, data selection, routing, and application context before assuming the model needs retraining. Suppose the proposal is correct for a test namespace but the deployment integration applies it to production. Investigate the execution identity, target binding, and enforcement boundary.</p>\n<p>These are different failures with different owners. The first is principally an input/context problem; the second is an authorisation or execution-routing problem. Model evaluation remains useful, but it cannot substitute for either control. Trace the entire route from source event to operational consequence, and check the boundary at which the intended invariant was lost.</p>"
+    },
+    {
+      "id": "practice",
+      "title": "Practice: classify first, then choose controls",
+      "html": "<p>A procurement team describes its product as “a generative AI agent.” It uses a language model to draft firewall rules, a policy engine to reject forbidden ports, and a service account to apply accepted rules. A human can disable the service but does not approve each action.</p>\n<ol><li>Describe capability, method, function, and autonomy separately.</li><li>Name two security checks that cannot be established merely by testing generated text quality.</li><li>Identify an owner for model updates and an owner for execution permissions.</li></ol>\n<details><summary>Compare your reasoning with a worked answer</summary><p>The described capability is bounded to firewall-rule assistance. The method is hybrid: a learned model plus explicit policies and ordinary integration code. Generation proposes rules; policy evaluation checks them; the integration performs changes. Actions are automated within granted permissions; an emergency stop is not per-action approval.</p><p>Check whether the service account can modify only authorised firewalls and whether policy enforcement covers the exact rule that executes. Validate targets, inputs and audit trails. Model or application owners manage evaluated model changes; the platform/security owners responsible for identity and access manage execution permissions. The accountable use-case owner must ensure these responsibilities connect.</p></details>"
+    },
+    {
+      "id": "misconceptions",
+      "title": "Misconceptions to resolve before the knowledge check",
+      "html": "<ul><li><strong>“All AI learns from examples.”</strong> Explicit knowledge-based approaches also belong in the landscape.</li><li><strong>“Narrow means low impact.”</strong> A bounded task can authorise payments, expose confidential data, or affect production availability.</li><li><strong>“Generative means autonomous.”</strong> Producing a proposed action and having authority to execute it are separate properties.</li><li><strong>“A capable model is a secure application.”</strong> Retrieval, routing, identities, interfaces and connected tools can fail independently.</li><li><strong>“A foundation model is the whole service.”</strong> It still depends on integration, infrastructure, data and operational governance.</li><li><strong>“Newer methods make older methods obsolete.”</strong> Rules, statistical models, neural networks and human decisions often coexist.</li></ul>\n<p>For revision, use five prompts: <strong>capability = breadth; method = mechanism; function = task; autonomy = freedom to act; ecosystem = dependencies and responsibilities.</strong> Apply them to an unfamiliar scenario before deciding which control addresses its actual failure.</p>"
+    }
+  ],
+  "summary": [
+    "AI and automation overlap but are not synonyms; knowledge-based AI need not learn from examples.",
+    "ANI describes bounded capability, not low security impact. AGI and ASI claims need careful definitions and evidence.",
+    "Deep learning is within ML, which is within AI; hybrid systems combine different methods.",
+    "Generation is a function. Execution authority comes from permissions and workflow controls.",
+    "A model is one component of an AI system, and the ecosystem adds people, providers, responsibilities, and change dependencies.",
+    "Trace failures from source data through the application to consequences; model retraining is not a universal control."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.1.1-q1",
+        "prompt": "A team replaces a fixed Sunday restart script with a model that forecasts outages, but engineers still approve every restart. Which description best separates the changes?",
+        "options": [
+          "The forecast introduces an AI function; restart execution remains human-approved.",
+          "The forecast makes the system fully autonomous even without restart permissions.",
+          "The original schedule was already machine learning because it ran automatically.",
+          "The engineer’s approval prevents the forecasting component from being AI."
+        ],
+        "correctIndex": 0,
+        "explanation": "The forecasting method and function changed, while the authority to perform a restart remains behind a human approval step.",
+        "optionExplanations": [
+          "Correct: prediction and execution authority are different dimensions.",
+          "A model output does not grant the application execution permissions.",
+          "A fixed schedule is automation, not evidence that patterns were learned from data.",
+          "An AI component can support a decision that remains under human control."
+        ]
+      },
+      {
+        "id": "1.1.1-q2",
+        "prompt": "A fraud service combines an ML risk score with explicit rules that require review above a transaction limit. What should the security review include?",
+        "options": [
+          "Only the model artefact, because the rules cannot learn malicious behaviour.",
+          "Only the rule editor, because explicit policy cancels model risk.",
+          "Both the learned model/data dependencies and the integrity and authorisation of policy changes.",
+          "Only encryption of stored artefacts, without reviewing how the model and policy produce decisions."
+        ],
+        "correctIndex": 2,
+        "explanation": "This is a hybrid system. Changes to model behaviour or to explicit policy can change its decisions, and the integration also needs normal application controls.",
+        "optionExplanations": [
+          "Rules can be changed maliciously or become incorrect even though they do not learn.",
+          "Policy does not remove risks in model inputs, training, or outputs.",
+          "Correct: both kinds of behaviour and their integration are security dependencies.",
+          "Storage encryption can protect confidentiality, but it does not establish correct model behaviour or authorised policy changes."
+        ]
+      },
+      {
+        "id": "1.1.1-q3",
+        "prompt": "An assistant gives a correct recommendation for a test cluster, but its connected deployment tool applies it to production. Which investigation is most directly indicated?",
+        "options": [
+          "Retrain the model until it avoids the word production.",
+          "Inspect target binding, the execution identity, and authorisation enforcement in the integration.",
+          "Classify the model as AGI because it can affect more than one cluster.",
+          "Increase the context window regardless of the execution request."
+        ],
+        "correctIndex": 1,
+        "explanation": "The observed failure is between the intended target and the executed action. Inspect the integration and its permissions before attributing it to model quality.",
+        "optionExplanations": [
+          "Text changes do not enforce which cluster a tool actually targets.",
+          "Correct: these controls bind the approved action to its authorised operational target.",
+          "Access to multiple clusters is a permission scope, not evidence of general intelligence.",
+          "More input capacity does not repair an incorrect or unauthorised execution target."
+        ]
+      },
+      {
+        "id": "1.1.1-q4",
+        "prompt": "A supplier calls its fluent chatbot “general intelligence.” What is the strongest assessment response?",
+        "options": [
+          "Accept the claim because generating language demonstrates every kind of intelligence.",
+          "Reject all useful applications because category definitions vary.",
+          "Treat any model outperforming a human on one benchmark as superintelligent.",
+          "Ask for the definition, breadth, adaptability, and evaluation evidence, and assess deployment risks separately."
+        ],
+        "correctIndex": 3,
+        "explanation": "Capability claims require explicit criteria and evidence. Deployment permissions and risks still need assessment regardless of the category label.",
+        "optionExplanations": [
+          "Fluency is not evidence that broad, adaptable competence has been demonstrated.",
+          "Uncertain category labels do not prevent evaluating a specific useful task and its risks.",
+          "Exceptional narrow performance does not establish broad beyond-human capability.",
+          "Correct: evaluate the claim against defined criteria and still inspect the actual system."
+        ]
+      }
+    ]
+  }
+}

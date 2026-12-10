@@ -1,0 +1,142 @@
+{
+  "id": "1.1.4",
+  "title": "Neural networks (e.g., Convolutional Neural Networks (CNN), Recurrent Neural Networks (RNN), transformers)",
+  "version": 1,
+  "objectives": [
+    "Explain how CNNs, RNNs and transformers combine context without confusing architecture with learning paradigm.",
+    "Calculate a standard convolution’s output shape and parameter count under stated assumptions.",
+    "Distinguish recurrent state, learned weights, sequence direction, and LSTM/GRU gates.",
+    "Explain queries, keys, values, attention masks and common transformer arrangements.",
+    "Assess information availability, resource limits and application security boundaries in a Kubernetes scenario."
+  ],
+  "prerequisites": [
+    "Topic 1.1.2: learning paradigms and evaluation.",
+    "Topic 1.1.3: layers, weights, activations and optimisation."
+  ],
+  "sections": [
+    {
+      "id": "architecture-and-context",
+      "title": "Architecture determines how context is combined",
+      "html": "<p>A neural-network architecture specifies how layers and computations connect. It introduces an <strong>inductive bias</strong>: assumptions that make some relationships convenient to learn. Convolution emphasises local patterns; recurrence carries a state along a sequence; attention combines information from permitted positions. Choose those assumptions to suit the input and decision, then evaluate them with representative data.</p><p>Architecture, learning paradigm, task and autonomy are separate dimensions. A CNN can use labelled or self-supervised training. An RNN can predict a number or generate a sequence. A transformer can classify an input without behaving as a chatbot. Hybrid networks can combine these mechanisms. None of the three families is universally fastest, most accurate or most secure.</p><figure><img src=\"../content/figures/1.1.4-1.svg\" alt=\"Three conceptual information paths: a CNN reuses one local filter; an RNN carries state between ordered steps; a transformer combines permitted positions through attention.\"><figcaption><strong>Figure 1.1.4-1 — Three ways to combine context.</strong> Original conceptual diagram. The arrows describe information flow, not measured performance or security guarantees.</figcaption></figure><p>In Figure 1.1.4-1, a wider contextual relationship is reached differently by each family. Stacked CNN layers expand a receptive field; an RNN passes information through successive state updates; attention can connect distant permitted positions directly. Useful connections still require suitable representations, training and evaluation.</p>"
+    },
+    {
+      "id": "cnn-building-blocks",
+      "title": "CNNs: shared local filters and feature maps",
+      "html": "<p>A convolutional neural network applies learned <strong>kernels</strong>, or filters, to local regions. The same filter weights are reused across positions. Responses form a <strong>feature map</strong>; later layers combine earlier responses into more complex representations. Filters can be interpreted intuitively as pattern detectors, but every filter need not have one clear human-readable meaning. Convolution also works on one-dimensional telemetry and signals.</p><table><thead><tr><th scope=\"col\">Term</th><th scope=\"col\">Meaning and consequence</th></tr></thead><tbody><tr><th scope=\"row\">Kernel size</th><td>Size of the local window, such as 3 × 3 image positions.</td></tr><tr><th scope=\"row\">Stride</th><td>Distance between successive positions; larger strides usually reduce output resolution.</td></tr><tr><th scope=\"row\">Padding</th><td>Boundary values, often zeros, used to control edge handling and output dimensions.</td></tr><tr><th scope=\"row\">Channels</th><td>Features at each position. RGB supplies three input channels; later channels are learned features.</td></tr><tr><th scope=\"row\">Receptive field</th><td>Region of the original input that can influence an activation; it can grow through layers.</td></tr><tr><th scope=\"row\">Pooling</th><td>Local aggregation, such as maximum or average, often used to downsample.</td></tr></tbody></table><p>A standard convolution combines input channels into each output channel using its own filter. Sharing weights across positions does not mean all channels use identical weights. Ordinary max and average pooling have no learned filter weights; convolution does. Pooling is optional, because strided convolutions can also downsample.</p><p>Under suitable boundaries and strides, shifting an input pattern shifts its convolutional response: <strong>translation equivariance</strong>. Invariance would mean the relevant output stays unchanged. Pooling may improve tolerance to small shifts, but it does not automatically make a network invariant to rotation, scale or adversarial perturbations. Resizing, cropping, channel order and normalisation remain part of the input contract.</p>"
+    },
+    {
+      "id": "cnn-calculation",
+      "title": "Worked calculation: parameters are not activations",
+      "html": "<p>Consider a 32 × 32 RGB input and 16 filters, each 3 × 3, with stride 1 and one padding position on each side. Assume standard convolution, no grouping, dilation 1, and one bias per output channel. For either spatial dimension:</p><p><code>output size = floor((N + 2P − K) / S) + 1 = 32</code></p><p>The output is therefore <strong>32 × 32 × 16</strong>. Each filter spans three channels, so it has 3 × 3 × 3 = 27 weights plus one bias. The layer learns <strong>16 × (27 + 1) = 448 parameters</strong>. It produces <strong>16,384 activations</strong> for this input. Those are different quantities: weights are reused, while activation values depend on the input and position.</p><p>A following 2 × 2 max-pooling operation with stride 2 and no padding produces 16 × 16 × 16 values. It reduces spatial resolution here without changing the channel count. Sixteen feature channels do not necessarily mean sixteen output classes. For forecasting, also inspect padding and receptive fields: a calculation must not use measurements unavailable at the prediction time.</p>"
+    },
+    {
+      "id": "recurrent-state",
+      "title": "RNNs, LSTM and GRU: state with boundaries",
+      "html": "<p>An RNN applies a shared update rule across an ordered sequence: <code>h_t = f(x_t, h_(t−1); parameters)</code>. The current input and previous hidden state determine the new state. A position might be an event index, timestamp or token; consecutive indices do not necessarily represent equal elapsed time. The network can produce an output at every step or classify the sequence using its final state.</p><p>The state is a limited learned representation, not a complete event archive. Updating it during inference does not update the learned weights. Training commonly uses <strong>backpropagation through time</strong>. Across long chains, gradients can vanish or explode, making long-range dependencies difficult to learn. Gradient clipping limits excessive magnitudes; it does not by itself solve vanishing gradients.</p><p><strong>LSTM</strong> networks maintain cell and hidden states, with input, forget and output gates. A standard <strong>GRU</strong> uses reset and update gates without a separate LSTM-style cell state. These gated RNN variants regulate information flow and can improve learning; they do not guarantee unlimited memory. Their gates are numerical operations, not access checks or secure-erasure mechanisms.</p><p>A unidirectional RNN proceeds in one direction. A bidirectional RNN uses both forward and backward views of the supplied sequence. That is valid for an already observed historical window, but not when an online decision would require events that have not occurred. Evaluate what information existed at the actual decision time.</p><p>Specify whether the application resets state between independent sequences or carries it across chunks of the same stream. Preserve ordering, identity and reset rules. Reusing one cluster's or customer's state for another can contaminate predictions and cross a data-isolation boundary. Treat hidden and cell states as application data.</p>"
+    },
+    {
+      "id": "attention-mechanism",
+      "title": "Transformers: vectors, attention and positions",
+      "html": "<p>Transformers use attention to combine information across positions. Blocks also include feedforward computation, residual connections and normalisation. Residual connections add a block input to a transformed result; normalisation regulates intermediate scales. Attention is central, but it is not the whole architecture.</p><p>Text tokens are converted into numerical embeddings; a token need not be a whole word. Image patches and structured events can also be represented as vectors. Positional encodings or other position-sensitive mechanisms represent order. “Permission granted, then resource deleted” differs from the reversed sequence. Position describes order, not proof of causality.</p><p>Learned projections create <strong>queries</strong> to select information, <strong>keys</strong> to compare with queries, and <strong>values</strong> to combine. These keys are not cryptographic keys. Scaled dot-product attention computes <code>softmax(QKᵀ / √d_k + mask) V</code>, where <code>d_k</code> is the key-vector dimension. Query–key scores are scaled, disallowed connections are masked, and softmax produces nonnegative weights summing to one over the permitted positions. Those weights combine the values.</p><p>For an invented arithmetic example, weights 0.6, 0.3 and 0.1 applied to value vectors (2,0), (0,2) and (1,1) produce <strong>(1.3,0.7)</strong>. This is information mixing, not a probability that a source is truthful. An attention visualisation alone is not a validated causal explanation.</p><p>In <strong>self-attention</strong>, queries, keys and values come from the same sequence. In <strong>cross-attention</strong>, queries come from one sequence while keys and values come from another, such as a decoder consulting encoded input. Multiple heads use different learned projections and combine their outputs; they are not independent agents and need not have fixed interpretable roles.</p>"
+    },
+    {
+      "id": "masking-and-limits",
+      "title": "Transformer arrangements, masks and resource limits",
+      "html": "<table><thead><tr><th scope=\"col\">Common arrangement</th><th scope=\"col\">Information flow</th><th scope=\"col\">Example use</th></tr></thead><tbody><tr><th scope=\"row\">Encoder-only</th><td>Self-attention over available input, commonly in both directions.</td><td>Classification or representations.</td></tr><tr><th scope=\"row\">Decoder-only</th><td>Causally masked self-attention in conventional autoregressive models.</td><td>Next-token prediction.</td></tr><tr><th scope=\"row\">Encoder–decoder</th><td>Input encoding, causal decoder self-attention and cross-attention.</td><td>Translation or conditional summarisation.</td></tr></tbody></table><p>These are common arrangements, not exclusive task assignments. A decoder-only model can also summarise or classify. A causal mask prevents a position from attending to later positions; a representation at input position i can normally use positions through i to predict the next token. A padding mask separately excludes filler positions.</p><figure><img src=\"../content/figures/1.1.4-2.svg\" alt=\"A four-position causal attention grid permits each query to use its own and earlier positions, while blocking later positions. A separate application boundary enforces document permissions and action approval.\"><figcaption><strong>Figure 1.1.4-2 — Attention permission is not application authorisation.</strong> Original conceptual diagram of a causal mask, with separate security checks around the application.</figcaption></figure><p>Figure 1.1.4-2 separates computational connections from security controls. A causal mask does not reject prompt injection, verify facts or enforce tenant-specific document access. Apply retrieval permissions before presenting context and authorise actions outside the model.</p><p>Known training positions can often be processed together with appropriate masks. Conventional autoregressive generation still makes successive token decisions based on earlier outputs. For standard dense self-attention, pairwise comparisons grow as n²: doubling sequence length quadruples the pairs, with other dimensions fixed. This is not a universal runtime or memory law; optimised implementations and restricted attention change resource use. Context remains finite, and including a detail does not ensure correct use or ordinarily retrain weights.</p>"
+    },
+    {
+      "id": "kubernetes-scenario",
+      "title": "Worked scenario: an incident window in Kubernetes",
+      "html": "<p>A hypothetical service classifies whether the last 30 minutes of telemetry require investigation. It decides at the end of the window. Three alternatives illustrate architectural choices, not measured performance claims.</p><ul><li><strong>1D CNN:</strong> regularly sampled CPU, latency, error rate and queue depth form channels. Filters can detect local changes. Control units, sampling and missing-value handling.</li><li><strong>RNN or LSTM:</strong> ordered event representations update state. Include time gaps where elapsed time matters; define state-reset and service-identity boundaries.</li><li><strong>Transformer encoder:</strong> attention connects related observed events, such as a rollout and readiness failure. Include position/time and relevant identifiers. Association alone does not establish root cause.</li></ul><p>All three can be supervised classifiers if historical windows have labels. Predicting the next event instead changes the learning objective; the architecture name does not determine it.</p><p>Only evidence available by the decision time belongs in the input. A resolution note written an hour later leaks future information. A bidirectional encoder over the completed window is compatible with the deadline. Evaluate held-out periods and relevant services, accounting for overlapping windows and repeated incidents rather than randomly mixing near-duplicates across splits.</p><p>Compare missed incidents, unnecessary alerts, decision latency and resource use. Check attacker-influenced inputs, preprocessing integrity, state/cache isolation and context provenance. A score should trigger investigation, not prove an attack. If the application later changes Kubernetes resources, explicit permissions and approval govern execution; no learned filter, gate or attention weight grants authority.</p>"
+    },
+    {
+      "id": "exercise-and-misconceptions",
+      "title": "Apply the distinctions and check your reasoning",
+      "html": "<p><strong>Exercise.</strong> An engineer proposes a bidirectional model for completed incident windows, keeps one LSTM state shared across all customers, and adds a causal mask to “secure” document retrieval. Identify which proposal can be valid and which boundaries still need controls. Explain your answer before opening the solution.</p><details><summary>Show the worked solution</summary><p>Bidirectional processing can be valid if every input was observed before the decision deadline. Customer-independent sequences need appropriately isolated and reset state; sharing it risks contamination or disclosure. A causal mask only limits attention connections. The retrieval layer must enforce document authorisation, and any operational action must pass separate permission and approval checks. Evaluate the complete system with representative temporal splits.</p></details><p>Remember the common traps: CNNs are not image-only; pooling is not learned convolution; equivariance is not invariance or robustness. LSTM and GRU belong to the recurrent family, and inference-state updates are not weight training. Transformers are not necessarily chatbots. Attention neither authenticates evidence nor establishes causes, and parallel training does not make an unknown autoregressive answer a single independent computation.</p><p>When comparing designs, ask: <strong>what structure does the input have, how is context combined, what evidence exists at decision time, and what component may act on the output?</strong> These questions connect architecture to a realistic security assessment.</p>"
+    }
+  ],
+  "summary": [
+    "CNNs reuse learned local filters; stride, padding and channels determine output shape.",
+    "Parameter count differs from the input-dependent activation count; pooling is a separate aggregation operation.",
+    "RNNs reuse a state-update rule. LSTM/GRU gates help regulate information but do not guarantee memory or security.",
+    "Bidirectional processing is valid only when supplied observations are available at the real decision time.",
+    "Attention combines value vectors using query–key compatibility; its weights are not trust or causal proof.",
+    "Masks restrict computational connections, while retrieval permissions, data isolation and operational authority remain application responsibilities."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.1.4-q1",
+        "prompt": "A standard convolution receives a 32 × 32 RGB image and uses 16 filters of size 3 × 3, stride 1, padding 1, dilation 1, no grouping, and one bias per output channel. Which pair is correct?",
+        "options": [
+          "Output 32 × 32 × 16; 448 learned parameters.",
+          "Output 32 × 32 × 16; 16,384 learned parameters.",
+          "Output 30 × 30 × 16; 448 learned parameters.",
+          "Output 32 × 32 × 3; 144 learned parameters."
+        ],
+        "correctIndex": 0,
+        "explanation": "Padding preserves each spatial dimension. Each of the 16 filters has 27 weights across RGB plus one bias: 16 × 28 = 448.",
+        "optionExplanations": [
+          "Correct: output shape and parameter count follow the stated standard-convolution assumptions.",
+          "16,384 is the number of output activations, not the number of learned parameters.",
+          "A 30 × 30 result would fit the unpadded stride-one case, not padding 1.",
+          "The 16 filters determine 16 output channels; the calculation also omits input-channel weights and biases."
+        ]
+      },
+      {
+        "id": "1.1.4-q2",
+        "prompt": "A streaming event detector carries an LSTM state between requests. A shared worker accidentally reuses that state for another customer. What is the most direct concern?",
+        "options": [
+          "The weights are automatically retrained on every request.",
+          "The second customer gains access to the operating-system kernel.",
+          "Runtime state crosses the intended customer boundary and can contaminate predictions.",
+          "The forget gate guarantees that previous customer information was erased."
+        ],
+        "correctIndex": 2,
+        "explanation": "Recurrent state is application data. Sequence identity, isolation and reset rules must prevent unrelated customers from sharing it.",
+        "optionExplanations": [
+          "Inference-state updates do not necessarily update learned weights.",
+          "The scenario establishes state mixing, not an operating-system privilege escalation.",
+          "Correct: reuse mixes information across customer boundaries and may affect confidentiality and prediction integrity.",
+          "A numerical forget gate is not proof of secure erasure or tenant isolation."
+        ]
+      },
+      {
+        "id": "1.1.4-q3",
+        "prompt": "A classifier decides at 12:30 using an already observed 12:00–12:30 incident window. Which evaluation input is compatible with that decision deadline?",
+        "options": [
+          "A resolution note written at 13:15 because it concerns the same incident.",
+          "A bidirectional representation using only events already observed within the completed window.",
+          "The following hour of telemetry, provided the model uses a causal mask.",
+          "Investigation labels copied into the input to increase measured accuracy."
+        ],
+        "correctIndex": 1,
+        "explanation": "Bidirectional processing is compatible with a completed historical window. Leakage concerns information unavailable at the decision time or target information entering the input.",
+        "optionExplanations": [
+          "That note was unavailable at 12:30 and leaks future information.",
+          "Correct: both directions can be used within evidence already observed by the decision deadline.",
+          "A causal mask does not make later observations available at an earlier real-world decision time.",
+          "Labels belong in the supervised evaluation target, not as leaked answers in the input."
+        ]
+      },
+      {
+        "id": "1.1.4-q4",
+        "prompt": "A generative assistant attends strongly to an attacker-controlled retrieved document. The developer claims its causal attention mask makes the document safe to use. What should the security reviewer conclude?",
+        "options": [
+          "A high attention weight authenticates the document.",
+          "The mask prevents cross-tenant retrieval and malicious instructions automatically.",
+          "Attention keys are cryptographic credentials and can establish trust.",
+          "The mask limits position-to-position connections; retrieval access and action authority need separate controls."
+        ],
+        "correctIndex": 3,
+        "explanation": "Computational masking does not authenticate content, enforce document permissions or grant authority to act. Treat untrusted content as data and control the surrounding system.",
+        "optionExplanations": [
+          "Attention weights describe information mixing, not source authenticity.",
+          "Causal masks control computational connections, not application-level authorisation or prompt-injection handling.",
+          "Attention keys are numerical representations, not cryptographic keys.",
+          "Correct: apply access checks before retrieval and enforce permissions and approvals outside the model."
+        ]
+      }
+    ]
+  }
+}

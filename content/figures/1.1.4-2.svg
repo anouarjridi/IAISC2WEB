@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 710" role="img" aria-labelledby="title desc">
+<title id="title">Causal attention and application authorisation are different boundaries</title>
+<desc id="desc">In a four-position causal attention grid, query one sees position one; query two sees one and two; query three sees one through three; query four sees all four. Later positions are masked. Separate document-access checks and action approvals are needed around the model.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#167a74"/></marker><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f6e8d8"/><path d="M0 8L8 0" stroke="#d5b58c" stroke-width="1"/></pattern></defs>
+<rect width="880" height="710" rx="18" fill="#f5f8f6"/>
+<g font-family="Arial, sans-serif" fill="#183744">
+<text x="32" y="43" font-size="24" font-weight="700">A causal mask limits attention connections</text>
+<text x="32" y="73" font-size="17">It does not decide which documents a user may access.</text>
+<rect x="28" y="98" width="824" height="376" rx="12" fill="#fff" stroke="#c5d7d4"/>
+<text x="336" y="130" font-size="18" text-anchor="middle">Key / value position</text>
+<g font-size="18" text-anchor="middle"><text x="207" y="162">1</text><text x="293" y="162">2</text><text x="379" y="162">3</text><text x="465" y="162">4</text></g>
+<text x="48" y="210" font-size="18">Query 1</text><text x="48" y="269" font-size="18">Query 2</text><text x="48" y="328" font-size="18">Query 3</text><text x="48" y="387" font-size="18">Query 4</text>
+<g stroke="#fff" stroke-width="3">
+<rect x="164" y="176" width="86" height="59" fill="#167a74"/><rect x="250" y="176" width="86" height="59" fill="url(#hatch)"/><rect x="336" y="176" width="86" height="59" fill="url(#hatch)"/><rect x="422" y="176" width="86" height="59" fill="url(#hatch)"/>
+<rect x="164" y="235" width="86" height="59" fill="#167a74"/><rect x="250" y="235" width="86" height="59" fill="#167a74"/><rect x="336" y="235" width="86" height="59" fill="url(#hatch)"/><rect x="422" y="235" width="86" height="59" fill="url(#hatch)"/>
+<rect x="164" y="294" width="86" height="59" fill="#167a74"/><rect x="250" y="294" width="86" height="59" fill="#167a74"/><rect x="336" y="294" width="86" height="59" fill="#167a74"/><rect x="422" y="294" width="86" height="59" fill="url(#hatch)"/>
+<rect x="164" y="353" width="86" height="59" fill="#167a74"/><rect x="250" y="353" width="86" height="59" fill="#167a74"/><rect x="336" y="353" width="86" height="59" fill="#167a74"/><rect x="422" y="353" width="86" height="59" fill="#167a74"/>
+</g>
+<g fill="#fff" font-size="22" text-anchor="middle"><text x="207" y="213">✓</text><text x="207" y="272">✓</text><text x="293" y="272">✓</text><text x="207" y="331">✓</text><text x="293" y="331">✓</text><text x="379" y="331">✓</text><text x="207" y="390">✓</text><text x="293" y="390">✓</text><text x="379" y="390">✓</text><text x="465" y="390">✓</text></g>
+<rect x="551" y="194" width="24" height="24" fill="#167a74"/><text x="587" y="213" font-size="17">Permitted connection</text>
+<rect x="551" y="238" width="24" height="24" fill="url(#hatch)" stroke="#a47743"/><text x="587" y="257" font-size="17">Later position masked</text>
+<text x="550" y="311" font-size="17">Query 3 can use</text><text x="550" y="338" font-size="17">positions 1, 2 and 3.</text><text x="550" y="376" font-size="17">Permission to attend</text><text x="550" y="403" font-size="17">does not establish trust.</text>
+<text x="440" y="451" text-anchor="middle" font-size="16">Conceptual allowed-pair grid, not learned attention weights or measurements.</text>
+<text x="32" y="515" font-size="22" font-weight="700">Application security still needs its own controls</text>
+<g fill="#e2f0ec" stroke="#53978e" stroke-width="2"><rect x="38" y="546" width="222" height="96" rx="10"/><rect x="328" y="546" width="222" height="96" rx="10"/><rect x="618" y="546" width="222" height="96" rx="10"/></g>
+<g text-anchor="middle" font-size="17"><text x="149" y="577" font-weight="700">Before retrieval</text><text x="149" y="607">Check user / document</text><text x="149" y="630">access permissions</text><text x="439" y="577" font-weight="700">During model use</text><text x="439" y="607">Treat untrusted content</text><text x="439" y="630">as evidence, not authority</text><text x="729" y="577" font-weight="700">Before action</text><text x="729" y="607">Enforce permissions</text><text x="729" y="630">and approval rules</text></g>
+<g stroke="#167a74" stroke-width="3" marker-end="url(#arrow)"><path d="M269 593H319"/><path d="M559 593H609"/></g>
+<text x="440" y="682" font-size="17" text-anchor="middle">A model’s computational mask cannot replace these application boundaries.</text>
+</g></svg>

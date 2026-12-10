@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="610" viewBox="0 0 920 610" role="img" aria-labelledby="title1121 desc1121">
+  <title id="title1121">Figure 1.1.2-1: distinguish learning paradigms by their evidence</title>
+  <desc id="desc1121">Three conceptual learning paths. Supervised learning receives input examples with target answers and produces predictions. Unsupervised learning receives observations without supplied task labels and produces groups or representations. Reinforcement learning receives observations, actions and reward feedback and learns an action-selection policy. A product can combine all three.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#236c68"/></marker></defs>
+  <rect width="920" height="610" rx="20" fill="#f5faf8"/>
+  <g font-family="Arial, sans-serif" fill="#12333d">
+    <text x="36" y="46" font-size="27" font-weight="700">Follow the training evidence</text>
+    <text x="36" y="78" font-size="18">Conceptual paths — not mutually exclusive product categories</text>
+    <text x="36" y="123" font-size="22" font-weight="700">Supervised learning</text>
+    <rect x="36" y="140" width="230" height="92" rx="12" fill="#dcefe9" stroke="#236c68"/>
+    <text x="151" y="177" text-anchor="middle" font-size="21">Inputs + targets</text><text x="151" y="208" text-anchor="middle" font-size="17">Verified class or value</text>
+    <path d="M278 186H332" stroke="#236c68" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="350" y="140" width="230" height="92" rx="12" fill="#fff" stroke="#236c68"/>
+    <text x="465" y="177" text-anchor="middle" font-size="21">Fit a predictor</text><text x="465" y="208" text-anchor="middle" font-size="17">Compare with targets</text>
+    <path d="M592 186H646" stroke="#236c68" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="664" y="140" width="220" height="92" rx="12" fill="#fff" stroke="#236c68"/>
+    <text x="774" y="177" text-anchor="middle" font-size="21">Predictions</text><text x="774" y="208" text-anchor="middle" font-size="17">Class or quantity</text>
+    <text x="36" y="283" font-size="22" font-weight="700">Unsupervised learning</text>
+    <rect x="36" y="300" width="230" height="92" rx="12" fill="#dcefe9" stroke="#236c68"/>
+    <text x="151" y="337" text-anchor="middle" font-size="21">Observations</text><text x="151" y="368" text-anchor="middle" font-size="17">No supplied task labels</text>
+    <path d="M278 346H332" stroke="#236c68" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="350" y="300" width="230" height="92" rx="12" fill="#fff" stroke="#236c68"/>
+    <text x="465" y="337" text-anchor="middle" font-size="21">Discover structure</text><text x="465" y="368" text-anchor="middle" font-size="17">Similarity or variation</text>
+    <path d="M592 346H646" stroke="#236c68" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="664" y="300" width="220" height="92" rx="12" fill="#fff" stroke="#236c68"/>
+    <text x="774" y="337" text-anchor="middle" font-size="21">Groups / features</text><text x="774" y="368" text-anchor="middle" font-size="17">Interpret with evidence</text>
+    <text x="36" y="443" font-size="22" font-weight="700">Reinforcement learning</text>
+    <rect x="36" y="460" width="230" height="92" rx="12" fill="#dcefe9" stroke="#236c68"/>
+    <text x="151" y="492" text-anchor="middle" font-size="19">Observations, actions</text><text x="151" y="522" text-anchor="middle" font-size="19">and reward feedback</text>
+    <path d="M278 506H332" stroke="#236c68" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="350" y="460" width="230" height="92" rx="12" fill="#fff" stroke="#236c68"/>
+    <text x="465" y="497" text-anchor="middle" font-size="21">Improve behaviour</text><text x="465" y="528" text-anchor="middle" font-size="17">Expected return</text>
+    <path d="M592 506H646" stroke="#236c68" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="664" y="460" width="220" height="92" rx="12" fill="#fff" stroke="#236c68"/>
+    <text x="774" y="497" text-anchor="middle" font-size="21">Policy</text><text x="774" y="528" text-anchor="middle" font-size="17">Select actions</text>
+    <text x="36" y="588" font-size="17">Architecture and deployment permissions are separate questions.</text>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="470" viewBox="0 0 840 470" role="img" aria-labelledby="title115a desc115a">
+  <title id="title115a">Compute and data movement in a discrete accelerator system</title>
+  <desc id="desc115a">A CPU dispatches work to accelerator compute units. Persistent storage loads data into host RAM. Host RAM transfers tensors to device memory. The CPU and accelerator each read and write associated memory. This is a conceptual arrangement rather than a platform specification.</desc>
+  <defs>
+    <marker id="arrow115" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#526b77"/></marker>
+  </defs>
+  <rect x="1" y="1" width="838" height="468" rx="16" fill="#f5f8f6" stroke="#d5e2df"/>
+  <g font-family="Arial, sans-serif" fill="#17333f">
+    <text x="30" y="38" font-size="23" font-weight="700">Compute and data follow different paths</text>
+    <text x="30" y="64" font-size="15" fill="#526b77">Conceptual discrete accelerator arrangement</text>
+    <rect x="276" y="100" width="210" height="92" rx="10" fill="#e2f2ed" stroke="#16766e" stroke-width="2"/>
+    <text x="381" y="135" text-anchor="middle" font-size="22" font-weight="700">Host CPU</text>
+    <text x="381" y="164" text-anchor="middle" font-size="16">Application and control</text>
+    <rect x="578" y="100" width="220" height="92" rx="10" fill="#dcebf1" stroke="#426b86" stroke-width="2"/>
+    <text x="688" y="135" text-anchor="middle" font-size="21" font-weight="700">Accelerator</text>
+    <text x="688" y="164" text-anchor="middle" font-size="16">Compute units</text>
+    <rect x="32" y="310" width="190" height="92" rx="10" fill="#fff2d6" stroke="#ac863c" stroke-width="2"/>
+    <text x="127" y="344" text-anchor="middle" font-size="21" font-weight="700">Storage</text>
+    <text x="127" y="371" text-anchor="middle" font-size="15">Datasets · checkpoints</text>
+    <rect x="276" y="310" width="210" height="92" rx="10" fill="#e2f2ed" stroke="#16766e" stroke-width="2"/>
+    <text x="381" y="344" text-anchor="middle" font-size="21" font-weight="700">Host RAM</text>
+    <text x="381" y="371" text-anchor="middle" font-size="16">Inputs and buffers</text>
+    <rect x="578" y="310" width="220" height="92" rx="10" fill="#dcebf1" stroke="#426b86" stroke-width="2"/>
+    <text x="688" y="344" text-anchor="middle" font-size="21" font-weight="700">Device memory</text>
+    <text x="688" y="371" text-anchor="middle" font-size="16">Weights and tensors</text>
+    <g fill="none" stroke="#526b77" stroke-width="2.3" marker-start="url(#arrow115)" marker-end="url(#arrow115)">
+      <path d="M 491 145 H 571"/>
+      <path d="M 381 200 V 301"/>
+      <path d="M 688 200 V 301"/>
+      <path d="M 229 355 H 269"/>
+      <path d="M 493 355 H 571"/>
+    </g>
+    <g fill="#526b77" font-size="13">
+      <text x="531" y="127" text-anchor="middle">dispatch /</text>
+      <text x="531" y="176" text-anchor="middle">results</text>
+      <text x="396" y="246">prepare / read</text>
+      <text x="704" y="246">read / write</text>
+      <text x="249" y="294" text-anchor="middle">load / save</text>
+      <text x="532" y="337" text-anchor="middle">transfer</text>
+    </g>
+    <text x="30" y="442" font-size="15" fill="#526b77">Ask: which bytes must move, across which link, and how often?</text>
+  </g>
+</svg>

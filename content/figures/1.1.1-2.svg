@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 940" role="img" aria-labelledby="title desc">
+  <title id="title">An AI deployment extends beyond its model</title>
+  <desc id="desc">Training data and preparation create a versioned model artefact, or an external provider supplies one. Inference connects to an application used by authorised users. The application separately enforces access to reference data and approval for tool execution. Monitoring observes application and tool activity. People and suppliers remain accountable across the system.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#315d66"/></marker></defs>
+  <style>text{font-family:Arial,sans-serif;fill:#143440}.heading{font-size:26px;font-weight:700}.label{font-size:21px;font-weight:700}.body{font-size:18px}.small{font-size:16px}.box{fill:#fff;stroke:#9db8bb;stroke-width:2}.flow{fill:none;stroke:#315d66;stroke-width:2.5;marker-end:url(#arrow)}.both{marker-start:url(#arrow)}.log{stroke-dasharray:6 5}.white{fill:#fff}</style>
+  <rect width="720" height="940" rx="18" fill="#f1f7f5"/>
+  <text class="heading" x="24" y="44">The deployment is larger than the model.</text>
+  <text class="body" x="24" y="77">Illustrative paths; a deployment may use either model source.</text>
+  <rect class="box" x="24" y="110" width="300" height="75" rx="10"/>
+  <text class="label" x="44" y="141">Training data sources</text>
+  <text class="body" x="44" y="168">Provenance and permitted use</text>
+  <rect class="box" x="396" y="110" width="300" height="75" rx="10"/>
+  <text class="label" x="416" y="141">External model provider</text>
+  <text class="body" x="416" y="168">Supplier and update controls</text>
+  <path class="flow" d="M174 185V225"/>
+  <path class="flow" d="M546 185V225"/>
+  <rect class="box" x="24" y="225" width="300" height="75" rx="10"/>
+  <text class="label" x="44" y="256">Preparation and training</text>
+  <text class="body" x="44" y="283">Integrity and evaluation</text>
+  <rect class="box" x="396" y="225" width="300" height="75" rx="10"/>
+  <text class="label" x="416" y="256">Versioned model artefact</text>
+  <text class="body" x="416" y="283">Origin and release validation</text>
+  <path class="flow" d="M324 262H396"/>
+  <path class="flow" d="M546 300V350"/>
+  <rect class="box" x="24" y="350" width="300" height="75" rx="10"/>
+  <text class="label" x="44" y="381">Authorised users</text>
+  <text class="body" x="44" y="408">Identity and intended purpose</text>
+  <rect class="box" x="396" y="350" width="300" height="75" rx="10"/>
+  <text class="label" x="416" y="381">Inference service</text>
+  <text class="body" x="416" y="408">Model execution and limits</text>
+  <path class="flow both" d="M174 425V485"/>
+  <path class="flow both" d="M546 425V455H360V530H324"/>
+  <rect fill="#183a49" x="24" y="485" width="300" height="95" rx="10"/>
+  <text class="label white" x="44" y="519">Application</text>
+  <text class="body white" x="44" y="546">Context, routing and controls</text>
+  <text class="small white" x="44" y="568">Model output is untrusted input.</text>
+  <rect fill="#fff4d8" stroke="#b68a2b" stroke-width="2" x="396" y="485" width="300" height="95" rx="10"/>
+  <text class="label" x="416" y="519">Reference data access</text>
+  <text class="body" x="416" y="546">Authorise per user and source</text>
+  <text class="small" x="416" y="568">Retrieve only permitted context.</text>
+  <path class="flow both" d="M324 558H396"/>
+  <path class="flow" d="M174 580V645"/>
+  <rect fill="#fff4d8" stroke="#b68a2b" stroke-width="2" x="24" y="645" width="300" height="95" rx="10"/>
+  <text class="label" x="44" y="678">Action execution gate</text>
+  <text class="body" x="44" y="705">Identity + approval + target</text>
+  <text class="small" x="44" y="727">Validate the exact action to run.</text>
+  <rect class="box" x="396" y="645" width="300" height="95" rx="10"/>
+  <text class="label" x="416" y="678">Connected operational tool</text>
+  <text class="body" x="416" y="705">Constrained resource changes</text>
+  <text class="small" x="416" y="727">Capture the actual result.</text>
+  <path class="flow" d="M324 692H396"/>
+  <path class="flow log" d="M546 740V795"/>
+  <path class="flow log" d="M40 580H10V833H24"/>
+  <rect class="box" x="24" y="795" width="672" height="76" rx="10"/>
+  <text class="label" x="44" y="827">Monitoring, evaluation and accountable owners</text>
+  <text class="body" x="44" y="854">Observe behaviour and changes across the system.</text>
+  <text class="body" x="24" y="908">Data access and action execution are separate boundaries.</text>
+</svg>

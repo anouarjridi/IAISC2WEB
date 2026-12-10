@@ -1,0 +1,148 @@
+{
+  "id": "1.1.3",
+  "title": "Deep learning and evolutionary computation",
+  "version": 1,
+  "objectives": [
+    "Distinguish learning paradigms, neural architectures and optimization methods.",
+    "Explain layers, trainable parameters, gradients, optimizer updates and generalization.",
+    "Describe evolutionary candidates, fitness, selection, variation and constraints.",
+    "Compare and combine gradient-based learning and evolutionary search.",
+    "Evaluate a proposed infrastructure configuration without confusing fitness with authorization."
+  ],
+  "prerequisites": [
+    "1.1.1 — AI types, evolution, and the broader AI ecosystem",
+    "1.1.2 — ML paradigms"
+  ],
+  "sections": [
+    {
+      "id": "approaches",
+      "title": "A model and a search method can work together",
+      "html": "<p><strong>Deep learning</strong> learns representations through several layers of computation, usually in a neural network. <strong>Evolutionary computation</strong> searches over candidate solutions using evaluation, selection and variation. They describe different aspects of a system and can be combined.</p><p>Keep three questions separate. The <em>learning paradigm</em> describes the feedback available: target answers, structure in observations, or rewards. The <em>model architecture</em> describes the computation that transforms inputs into outputs. The <em>optimization method</em> describes how parameters or candidate solutions change. A deep network can participate in supervised, self-supervised, unsupervised or reinforcement learning. Evolutionary search can optimize a configuration without training a predictive model.</p><p>For security analysis, add a fourth question: what can the surrounding application actually do? Neither a neural network nor a high-scoring candidate grants permission to change infrastructure.</p>"
+    },
+    {
+      "id": "representations",
+      "title": "Layers, parameters and learned representations",
+      "html": "<p>A feedforward network transforms an input through intermediate, or <strong>hidden</strong>, layers into an output. A latency predictor might receive request rate, queue length and CPU utilization. Its layers learn useful combinations of those measurements; every hidden unit need not have a human-readable meaning.</p><p>Depth concerns successive stages of computation; width concerns the number of units within a layer. Neither more records nor longer training makes a model deeper. Learned representations can reduce manual feature engineering, but consistent units and input contracts still matter: mixing seconds with milliseconds is not repaired simply by adding layers.</p><p>A simplified unit computes <code>z = Σ(wᵢxᵢ) + b</code>, then <code>a = φ(z)</code>. Inputs are <code>x</code>, weights are <code>w</code>, and <code>b</code> is a bias. ReLU is the nonlinear activation <code>max(0, z)</code>. Nonlinearity matters: composing only affine transformations still produces an affine transformation. “Neuron” is a mathematical analogy; “hidden” means intermediate computation, not encryption.</p><table><thead><tr><th scope=\"col\">Concept</th><th scope=\"col\">Meaning</th><th scope=\"col\">Examples</th></tr></thead><tbody><tr><th scope=\"row\">Parameters</th><td>Values fitted by training, although some may be frozen</td><td>Weights and biases</td></tr><tr><th scope=\"row\">Hyperparameters</th><td>Settings governing the model or learning procedure</td><td>Learning rate, batch size, regularization strength</td></tr><tr><th scope=\"row\">Architecture</th><td>Organization of computations and connections</td><td>Layer count, width, operation types</td></tr></tbody></table><p>These descriptions overlap: layer width can be treated as a hyperparameter during model selection. An outer search may choose it while an inner training process fits weights.</p>"
+    },
+    {
+      "id": "training",
+      "title": "Separate computation, gradients and updates",
+      "html": "<p>A common gradient-based training loop performs a <strong>forward pass</strong>, calculates a <strong>loss</strong>, computes gradients through <strong>backpropagation</strong>, and applies an <strong>optimizer update</strong>. In supervised learning, the loss usually compares predictions with supplied targets.</p><p>A gradient describes how a small parameter change affects loss locally. Backpropagation uses the chain rule to calculate gradients; an optimizer such as stochastic gradient descent or Adam uses them to update parameters. Figure 1.1.3-1 makes that separation explicit. An optimization algorithm is not another learning paradigm, and this common loop is not the only way to train a neural network.</p><figure><a href=\"../content/figures/1.1.3-1.svg\" target=\"_blank\" rel=\"noopener\"><img src=\"../content/figures/1.1.3-1.svg\" alt=\"Training loop: inputs pass through a model, loss compares predictions with targets, backpropagation computes gradients, and the optimizer updates parameters for the next pass.\"></a><figcaption><strong>Figure 1.1.3-1 — The gradient-based training loop.</strong> Original conceptual diagram. Computing a gradient and changing a parameter are separate operations.</figcaption></figure><p>A <strong>minibatch</strong> is a subset processed together. An <strong>epoch</strong> conventionally means one pass over a finite training dataset. With 10,000 examples and batches of 100, an epoch has 100 batches. If the optimizer updates after every batch, that means 100 updates, not one. Gradient accumulation or another schedule can change the number of updates.</p><p>The learning rate controls update scale. Too large a rate can destabilize optimization; too small a rate can slow it. Ordinary <strong>inference</strong> computes outputs using existing parameters. Another prediction request does not, by itself, train the model.</p>"
+    },
+    {
+      "id": "generalization",
+      "title": "Good fitting is not sufficient evidence",
+      "html": "<p><strong>Generalization</strong> means useful performance on new examples relevant to the intended application. <strong>Overfitting</strong> means learning characteristics of the training sample that do not transfer adequately. A model may exploit a cluster naming convention accidentally associated with incidents rather than a relationship that remains useful in a new cluster.</p><p>Training data fits parameters. Validation data supports development choices, including early stopping. A held-out test set should remain independent of repeated selection. Weight penalties, dropout and other regularization techniques can help manage overfitting, but none guarantees reliable predictions.</p><p>More epochs can improve training fit while worsening generalization. Protect training data, labels and model artifacts against unauthorized changes; validate deployed input contracts. Strong ordinary test results do not establish resistance to adversarial inputs, model extraction or information disclosure. Application authorization and operational safeguards remain separate controls.</p>"
+    },
+    {
+      "id": "evolution",
+      "title": "Evolutionary search: candidates, fitness and variation",
+      "html": "<p>An evolutionary algorithm maintains a <strong>population</strong> of candidate solutions. A candidate may be a numeric vector, permutation, rule set or program. A genetic algorithm may call its encoding a chromosome; it need not be a binary string. For example, <code>(3, 2, 2)</code> could encode replica counts for three services.</p><p>A <strong>fitness function</strong> evaluates quality. Determine whether each objective is minimized or maximized before reading a score. A typical cycle initializes candidates, evaluates them, selects parents, creates variation, evaluates offspring and selects survivors. It repeats until an evaluation budget, generation limit, target or stagnation rule stops it.</p><ul><li><strong>Mutation</strong> changes a candidate, perhaps increasing one replica count. The change may improve or worsen fitness.</li><li><strong>Recombination or crossover</strong> combines information from parents. The resulting configuration may violate constraints.</li><li><strong>Selection</strong> determines reproduction or survival using a rule that can be probabilistic. It is not necessarily “always keep only the best.”</li><li><strong>Elitism</strong> retains selected high-quality candidates. Excessive loss of diversity can still cause premature convergence.</li></ul><p>Not every evolutionary method requires both mutation and crossover. Fitness-guided search uses randomness in a structured process; it is not simply unrelated random guessing. Useful gradients need not be available, but candidate evaluation may be expensive. The best solution found within a finite run is not proof of a global optimum.</p>"
+    },
+    {
+      "id": "constraints",
+      "title": "Families, constraints and combined approaches",
+      "html": "<table><thead><tr><th scope=\"col\">Family</th><th scope=\"col\">Characteristic idea</th></tr></thead><tbody><tr><th scope=\"row\">Genetic algorithms (GA)</th><td>Evolve encoded solutions using selection and variation</td></tr><tr><th scope=\"row\">Genetic programming (GP)</th><td>Evolve programs or expressions themselves, often as trees</td></tr><tr><th scope=\"row\">Evolution strategies (ES)</th><td>Search numerical parameters, often adapting aspects of a search distribution</td></tr><tr><th scope=\"row\">Differential evolution (DE)</th><td>Create trial vectors using differences between population members</td></tr></tbody></table><p>GP does not merely mean writing a genetic algorithm in a programming language. ES and DE are distinct families with many variants.</p><p>A <strong>constraint</strong> is a condition a candidate must satisfy. A finite score penalty for violating it is not a guarantee of compliance: another reward can outweigh the penalty. Use explicit feasibility checks or suitable representations, and independently enforce mandatory requirements before execution.</p><p>With several objectives, one candidate may be cheaper but slower. A candidate is <strong>Pareto-dominated</strong> when another is at least as good in every objective and better in at least one. Nondominated alternatives expose tradeoffs; they do not choose organizational priorities for you.</p><p><strong>Neuroevolution</strong> applies evolutionary methods to network weights, architectures or related design choices. An outer search can propose architectures, while inner gradient-based training fits their weights. Compare candidates on validation evidence and retain an independent final assessment. Evolution can also search policies scored by return in an environment: reinforcement learning describes the reward-based problem, while evolution describes a possible search mechanism.</p>"
+    },
+    {
+      "id": "scenario",
+      "title": "Worked scenario: Kubernetes resource planning",
+      "html": "<p>A planning tool forecasts demand and proposes replica counts for three services. A deep network predicts next-hour demand from historical telemetry. The later observed demand supplies training targets, so this component performs supervised regression. Its inputs must exclude future information unavailable when a forecast is issued.</p><p>An evolutionary optimizer separately proposes configuration vectors. An evaluator estimates cost and 95th-percentile latency for the forecast workload. These candidates are configurations, not new training records for the predictor. The objective is <strong>minimum cost subject to estimated latency at or below 150 ms</strong>.</p><figure><a href=\"../content/figures/1.1.3-2.svg\" target=\"_blank\" rel=\"noopener\"><img src=\"../content/figures/1.1.3-2.svg\" alt=\"Illustrative configurations: A costs 50 units at 180 milliseconds and fails the 150 millisecond limit; B costs 80 at 130 and is the cheapest feasible shown; C costs 100 at 105 and is feasible but more expensive.\"></a><figcaption><strong>Figure 1.1.3-2 — Feasibility before preference.</strong> Original illustrative decision cards, using invented values rather than measured performance. Cost is in arbitrary relative units.</figcaption></figure><p>Figure 1.1.3-2 shows A = <code>(2,2,1)</code>, B = <code>(3,3,2)</code> and C = <code>(4,3,3)</code>. B is preferred among these candidates. A is cheapest but infeasible; C is faster but the stated objective does not minimize latency regardless of cost. This comparison does not establish a globally optimal configuration.</p><p>Inspect the evaluator before trusting the ranking. A demand underestimate, omitted dependency bottleneck or manipulated latency metric can make a harmful candidate look attractive. A score based only on low CPU usage may reward dropping useful work. Evaluating candidates directly against production can itself consume resources or cause outages.</p><p>Use an appropriate test environment, isolate executable candidates, enforce resource budgets, and check allowed configuration values. Before applying a proposal, independently enforce service requirements and the deployment identity's permissions. <strong>The best measured candidate is a proposal, not authorization.</strong></p>"
+    },
+    {
+      "id": "exercise",
+      "title": "Apply the distinction",
+      "html": "<p>A team says: “We will add hidden layers to protect the model, use one epoch for one update, and automatically deploy the candidate with the highest fitness.” Identify three separate errors and propose a correction for each.</p><details><summary>Reveal the worked answer</summary><ol><li>Hidden layers are intermediate computations, not confidentiality controls. Protect artifacts and interfaces with access control, encryption where appropriate, and exposure limits.</li><li>An epoch is a pass over the dataset and can contain many minibatch updates. State the batch size and update schedule when estimating work.</li><li>Fitness only reflects the evaluator. Check feasibility, test under relevant conditions, and enforce authorization before deployment. An omitted security requirement is not satisfied merely because the score is high.</li></ol></details><p>For a numerical extension, tighten the scenario's estimated latency limit to 120 ms while keeping the minimum-cost objective. Which displayed candidate remains feasible?</p><details><summary>Reveal the numerical answer</summary><p>Only C, at 105 ms. A is 180 ms and B is 130 ms. This chooses among the shown candidates under the new constraint; it neither proves global optimality nor guarantees real production latency.</p></details>"
+    },
+    {
+      "id": "misconceptions",
+      "title": "Misconceptions to resolve before the knowledge check",
+      "html": "<ul><li><strong>“Deep learning replaces supervised learning.”</strong> A deep model can be trained with supervised targets; the terms describe different dimensions.</li><li><strong>“Backpropagation changes weights.”</strong> It computes gradients; the optimizer applies an update rule.</li><li><strong>“All evolution continually improves.”</strong> Mutations can worsen candidates, diversity can collapse, and a run can converge prematurely.</li><li><strong>“High fitness proves security.”</strong> Fitness measures the chosen objective under the evaluator's assumptions. Omitted requirements need independent checks.</li><li><strong>“An inference request is another training step.”</strong> Ordinary inference does not update parameters; adaptation requires an additional process.</li></ul><p>In any scenario, identify what changes, what evaluates quality, how the next change is selected, and who can modify the data, objective, evaluator, artifact and execution authority.</p>"
+    }
+  ],
+  "summary": [
+    "Deep learning learns representations through layers; evolution searches evaluated candidates.",
+    "Backpropagation computes gradients, while an optimizer updates parameters.",
+    "An epoch, a minibatch and a parameter update are different units of work.",
+    "Generalization requires evidence beyond the training sample.",
+    "A fitness function expresses an objective; mandatory constraints need enforcement.",
+    "Neuroevolution can combine outer evolutionary search with inner network training.",
+    "A high-quality proposal still needs validation and authorization before execution."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.1.3-q1",
+        "prompt": "A training job computes loss derivatives through each layer, then Adam changes the weights. Which statement assigns the roles correctly?",
+        "options": [
+          "Adam supplies the target labels and backpropagation authorizes deployment.",
+          "Backpropagation computes gradients; Adam applies the parameter update.",
+          "Backpropagation chooses the architecture; Adam performs inference only.",
+          "Both operations are alternative learning paradigms."
+        ],
+        "correctIndex": 1,
+        "explanation": "The gradient calculation and update rule are distinct parts of a common training loop.",
+        "optionExplanations": [
+          "Target construction and deployment authorization are separate concerns.",
+          "Correct: backpropagation supplies gradients used by the optimizer.",
+          "Architecture selection is not what backpropagation does; Adam is an optimizer.",
+          "Neither operation describes the source of the learning signal."
+        ]
+      },
+      {
+        "id": "1.1.3-q2",
+        "prompt": "A model trains on 10,000 examples with batches of 100, updating after every batch. How many updates occur in one complete epoch?",
+        "options": [
+          "1, because an epoch is an update.",
+          "10, because only one tenth of the records count.",
+          "100, because each of 100 batches triggers an update.",
+          "10,000, because every record must cause a separate update."
+        ],
+        "correctIndex": 2,
+        "explanation": "10,000 divided by 100 gives 100 batches, and the scenario explicitly specifies one update per batch.",
+        "optionExplanations": [
+          "An epoch is a pass over the dataset, not a single update.",
+          "There is no stated rule limiting training to one tenth of the records.",
+          "Correct under the stated batch and update schedule.",
+          "Examples are processed in batches here, not with one update per record."
+        ]
+      },
+      {
+        "id": "1.1.3-q3",
+        "prompt": "A planner minimizes cost with estimated latency at most 150 ms. Its candidates are A: 50 units/180 ms, B: 80/130 ms, and C: 100/105 ms. Which choice follows the stated objective?",
+        "options": [
+          "A, because cost always overrides constraints.",
+          "B, because it is the cheapest feasible displayed candidate.",
+          "C, because any additional speed overrides cost.",
+          "All three, because fitness automatically guarantees feasibility."
+        ],
+        "correctIndex": 1,
+        "explanation": "A violates the latency limit. Both B and C satisfy it, and B costs less. This is a choice among the shown alternatives, not proof of global optimality.",
+        "optionExplanations": [
+          "A fails the explicit constraint, so its lower cost is insufficient.",
+          "Correct: B is feasible and cheaper than C.",
+          "The objective minimizes cost subject to a limit, not latency at any cost.",
+          "Feasibility must be checked; A visibly fails."
+        ]
+      },
+      {
+        "id": "1.1.3-q4",
+        "prompt": "An evolutionary system generates candidate programs and evaluates them in a test environment. The best program receives a high fitness score. What is the strongest next step before production use?",
+        "options": [
+          "Treat the score as authorization and execute with administrator privileges.",
+          "Assume that evolution has proved the program globally optimal.",
+          "Skip isolation because candidate programs are only mathematical representations.",
+          "Independently check requirements and permitted actions, and restrict execution privileges."
+        ],
+        "correctIndex": 3,
+        "explanation": "Fitness is evidence relative to the evaluator, not a proof of safety or permission. Executable candidates require isolation, validation and controlled authority.",
+        "optionExplanations": [
+          "A quality score does not grant privileges or validate omitted requirements.",
+          "A finite search provides no general proof of global optimality.",
+          "Executing a candidate program can have real effects and consume resources.",
+          "Correct: independent checks and bounded authority address risks that fitness alone does not."
+        ]
+      }
+    ]
+  }
+}

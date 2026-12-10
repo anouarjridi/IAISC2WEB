@@ -1,0 +1,151 @@
+{
+  "id": "1.1",
+  "title": "Module 1.1 review",
+  "version": 1,
+  "questions": [
+    {
+      "id": "1.1-r1",
+      "prompt": "A ticket assistant uses a language model and can now close incidents through a privileged API. The model weights are unchanged. What is the most important new assessment?",
+      "options": [
+        "Whether the training set contains longer tickets.",
+        "Whether the interface should label the model as AGI.",
+        "Which actions the integration may perform, on whose behalf, and under what approval and audit controls.",
+        "Whether the API name should be added to the prompt, without reviewing the integration’s permissions."
+      ],
+      "correctIndex": 2,
+      "explanation": "Connecting an action-capable integration changes the system’s autonomy and operational consequences, even without changing its model.",
+      "optionExplanations": [
+        "Training examples may matter, but they do not determine the new API permissions.",
+        "A capability label does not answer the authorisation question.",
+        "Correct: assess the new action boundary, identity, approvals, and accountability.",
+        "Prompt wording does not enforce the authorisation and target boundaries of a privileged integration."
+      ]
+    },
+    {
+      "id": "1.1-r2",
+      "prompt": "An incident classifier is trained on event records paired with analyst-assigned incident categories. Which feature establishes the learning paradigm?",
+      "options": [
+        "The presence of target categories paired with training examples.",
+        "The fact that the model runs on a GPU.",
+        "The fact that analysts later inspect its predictions.",
+        "The presence of a dashboard showing recent events."
+      ],
+      "correctIndex": 0,
+      "explanation": "Paired examples and target answers characterise the stated supervised learning setup. Hardware and deployment interfaces are independent choices.",
+      "optionExplanations": [
+        "Correct: target labels are the relevant training signal.",
+        "A GPU can support many learning paradigms and is not the defining signal.",
+        "Human review at deployment does not by itself describe the training feedback.",
+        "A dashboard says nothing about whether training used labels, structure, or rewards."
+      ]
+    },
+    {
+      "id": "1.1-r3",
+      "prompt": "A reinforcement-learning scheduler receives a reward for throughput and learns actions that exceed a safety limit. Which response addresses the most direct weakness?",
+      "options": [
+        "Increase the reward for throughput again and assume safety will emerge.",
+        "Treat high reward as proof that the action meets every business requirement.",
+        "Switch to self-supervised pretraining without reviewing the action constraints or reward.",
+        "Review the reward and environment, enforce safety constraints independently, and evaluate changes before operational use."
+      ],
+      "correctIndex": 3,
+      "explanation": "A reward is a designed objective, not a complete statement of permitted behaviour. Safety constraints and independent evaluation remain necessary.",
+      "optionExplanations": [
+        "Increasing the same incentive can strengthen the undesired behaviour.",
+        "A high reward measures performance against that reward, not compliance with every constraint.",
+        "A different pretraining technique alone does not align the reward or enforce operational safety constraints.",
+        "Correct: address objective design, operational constraints, and safe evaluation together."
+      ]
+    },
+    {
+      "id": "1.1-r4",
+      "prompt": "During neural-network training, an engineer computes the loss gradients and then applies Adam. Which account of these steps is correct?",
+      "options": [
+        "Adam creates the target labels and backpropagation chooses the architecture.",
+        "Backpropagation computes gradients; the optimizer uses gradients and its update rule to change parameters.",
+        "Both steps only produce inference outputs and never change parameters.",
+        "A hidden layer encrypts the gradients before the optimizer can see them."
+      ],
+      "correctIndex": 1,
+      "explanation": "Backpropagation applies the chain rule to compute derivatives. The optimizer uses them to update trainable parameters; hidden computation is not encryption.",
+      "optionExplanations": [
+        "Neither operation has the stated role; labels and architecture come from other parts of the setup.",
+        "Correct: gradient computation and parameter updates are distinct stages.",
+        "This is a training loop; the optimizer is used to update trainable values.",
+        "Hidden refers to intermediate computation, not a cryptographic protection."
+      ]
+    },
+    {
+      "id": "1.1-r5",
+      "prompt": "An evolutionary search finds a low-cost Kubernetes configuration that violates a required availability constraint. Why is “best fitness” not enough?",
+      "options": [
+        "Evolutionary algorithms cannot represent deployment configurations.",
+        "Mutation automatically guarantees all operational constraints.",
+        "The evaluator and feasibility rules may not express the actual requirements; validate constraints and the selected solution independently.",
+        "Low cost proves the search found the global optimum and a secure deployment."
+      ],
+      "correctIndex": 2,
+      "explanation": "Search optimises what its representation, evaluator, and constraints encode. A favourable fitness score does not establish unencoded requirements or global optimality.",
+      "optionExplanations": [
+        "Candidates can represent configurations such as replica counts or placement choices.",
+        "Mutation generates variation; it does not inherently certify feasibility or safety.",
+        "Correct: the objective and constraint model must reflect the intended requirements and be independently checked.",
+        "A low score on one objective does not establish global optimality or security."
+      ]
+    },
+    {
+      "id": "1.1-r6",
+      "prompt": "A team chooses a CNN to detect local patterns in images. Which explanation most accurately describes that architectural choice?",
+      "options": [
+        "Convolution uses shared filters over local regions; useful representations can be built through successive layers.",
+        "A CNN must visit every image pixel in time order using the same recurrent hidden state.",
+        "Convolution verifies the authenticity of every input pixel.",
+        "A CNN is defined by a reward signal rather than the organisation of its computations."
+      ],
+      "correctIndex": 0,
+      "explanation": "Local receptive fields and shared filters are central convolutional mechanisms. Architecture is separate from the training feedback and from input authenticity.",
+      "optionExplanations": [
+        "Correct: the description captures local processing and parameter sharing.",
+        "That describes a recurrent sequence dependency rather than the defining convolutional mechanism.",
+        "Convolution performs computation; it does not establish provenance or authenticity.",
+        "Reward describes a feedback signal in reinforcement learning, not what makes a network convolutional."
+      ]
+    },
+    {
+      "id": "1.1-r7",
+      "prompt": "An attacker’s document receives a large attention weight in a transformer-based assistant. What can the security team conclude from that weight alone?",
+      "options": [
+        "The source has passed a cryptographic integrity check.",
+        "The document belongs to the correct tenant.",
+        "The final answer is necessarily causally explained by that one document.",
+        "The model weighted that representation during computation; trust, authorisation, and causal explanation require separate evidence."
+      ],
+      "correctIndex": 3,
+      "explanation": "Attention weights govern information mixing. They are not authentication results, tenant checks, or sufficient causal explanations of final behaviour.",
+      "optionExplanations": [
+        "Attention keys and compatibility scores are not cryptographic verification.",
+        "Document access permissions must be enforced by the surrounding application.",
+        "An attention visualisation alone does not validate a causal explanation of the final result.",
+        "Correct: computational relevance and security trust are different properties."
+      ]
+    },
+    {
+      "id": "1.1-r8",
+      "prompt": "A hypothetical service has 24 GiB device memory, 13.04 GiB of weights, 2 GiB shared overhead, and 0.5 GiB per active sequence. What follows at 20 active sequences under this simplified model?",
+      "options": [
+        "Demand is 13.04 GiB because request state is free during inference.",
+        "Demand is 25.04 GiB, so the stated all-resident workload exceeds capacity even though the weights alone fit.",
+        "Demand is 19.04 GiB, proving all future workloads will fit.",
+        "Quantisation or a higher GPU count automatically guarantees secure isolation."
+      ],
+      "correctIndex": 1,
+      "explanation": "The estimate is 13.04 + 2 + (20 × 0.5) = 25.04 GiB. This exceeds 24 GiB; real deployment limits still require measured peak allocations and headroom.",
+      "optionExplanations": [
+        "Inference still needs runtime and per-request state; weights are only part of the working set.",
+        "Correct: the full working-set estimate exceeds capacity by 1.04 GiB.",
+        "19.04 GiB is the eight-sequence example, and even that estimate does not prove every workload fits.",
+        "Representation and resource counts do not by themselves guarantee isolation or a valid capacity budget."
+      ]
+    }
+  ]
+}

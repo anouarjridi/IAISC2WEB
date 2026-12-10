@@ -1,0 +1,147 @@
+{
+  "id": "1.1.5",
+  "title": "AI hardware infrastructure (e.g., Graphics Processing Unit (GPU), Tensor Processing Unit (TPU), memory)",
+  "version": 1,
+  "objectives": [
+    "Compare CPU, GPU and TPU roles without assuming one processor family is always faster or safer.",
+    "Trace weights, inputs and runtime state across storage, host RAM and device memory.",
+    "Calculate ideal weight storage and a complete illustrative inference-memory budget with explicit units.",
+    "Explain the tradeoffs of precision, batching, distribution and offloading, and connect resource controls with security."
+  ],
+  "prerequisites": [
+    "Topic 1.1.3: training, inference, weights and gradients.",
+    "Topic 1.1.4: neural architectures and transformer attention."
+  ],
+  "sections": [
+    {
+      "id": "compute",
+      "title": "1. Start with the workload, not the accelerator label",
+      "html": "<p>AI hardware is a system of processors, memory, storage, interconnects and software. A neural network performs operations on <strong>tensors</strong>: numerical arrays such as vectors, matrices and higher-dimensional collections. Matrix multiplication matters, but the application also reads data, validates inputs, prepares batches, coordinates computation and returns results. An impressive arithmetic specification describes only part of that path.</p>\n<table><caption>Processor roles and qualifications</caption><thead><tr><th scope=\"col\">Processor</th><th scope=\"col\">Typical contribution</th><th scope=\"col\">Qualification</th></tr></thead><tbody><tr><th scope=\"row\">CPU</th><td>Application control, preprocessing, small or irregular workloads.</td><td>Can also train and run models; modern CPUs are not limited to serial execution.</td></tr><tr><th scope=\"row\">GPU</th><td>Many parallel operations, including matrix and tensor arithmetic.</td><td>Benefit depends on useful parallel work, operation support and data movement.</td></tr><tr><th scope=\"row\">TPU</th><td>Google's application-specific accelerator family for machine-learning tensor workloads.</td><td>Requires compatible software and host coordination; capabilities vary by implementation.</td></tr></tbody></table>\n<p>The CPU side is often the <strong>host</strong>; a discrete accelerator is the <strong>device</strong>. They can work concurrently. A CPU might parse Kubernetes events while a GPU processes an already prepared batch. A small model or preprocessing-heavy service may perform well on a CPU. There is no universal fastest, cheapest or most secure processor family.</p>\n<p><strong>Tensor Cores</strong> are specialised arithmetic units in supported NVIDIA GPUs. They are not Google's TPUs. Also distinguish a GPU <em>kernel</em>, a function dispatched on the device, from a convolution kernel's filter weights and the operating-system kernel.</p>\n<p>The framework, numerical libraries, compiler, runtime and driver must support the model's operations and numerical formats. Enough device memory does not guarantee efficient execution. Check compatibility and measure the actual service rather than selecting hardware from one advertised number.</p>"
+    },
+    {
+      "id": "memory-map",
+      "title": "2. Locate the data and follow its movement",
+      "html": "<p><strong>Persistent storage</strong> retains datasets, model artefacts and checkpoints. <strong>Host RAM</strong> holds CPU working data and loading buffers. <strong>Device memory</strong>, often called GPU VRAM, holds accelerator-resident weights, inputs and intermediate tensors. These copies may coexist: a file's size on disk does not describe the complete runtime allocation.</p>\n<p><strong>High Bandwidth Memory (HBM)</strong> is a technology used to implement memory on some accelerators; it is not an extra pool to add to advertised device capacity. Registers and caches are smaller storage close to computation. Unified-memory arrangements can expose shared addressing, but that does not make every access physically local or equally fast.</p>\n<figure><img src=\"../content/figures/1.1.5-1.svg\" alt=\"A host CPU dispatches work to accelerator compute units. Storage exchanges data with host RAM; host RAM exchanges data with device memory. Each processor reads and writes its associated memory.\"><figcaption><strong>Figure 1.1.5-1 — Compute and data are separate paths.</strong> Original conceptual diagram of a discrete accelerator system; real platforms can add direct device or storage transfers.</figcaption></figure>\n<p>In Figure 1.1.5-1, dispatching a task is different from moving its data. Identify which bytes cross which link, and how often. Repeatedly transferring a large model can dominate useful arithmetic. A training checkpoint may contain optimizer state as well as weights; an inference artefact may contain a different subset.</p>\n<p><strong>Capacity</strong> is the amount that fits; <strong>bandwidth</strong> is bytes transferred per unit time; <strong>latency</strong> is an operation's delay. Device-memory bandwidth, the host–device link and the network between machines are different paths. High bandwidth cannot make an oversized allocation fit, and additional capacity does not automatically fix slow transfers.</p>"
+    },
+    {
+      "id": "precision",
+      "title": "3. Calculate weight storage and qualify the estimate",
+      "html": "<p>FP32 uses 32 bits per floating-point value. FP16 and BF16 use 16 bits, but distribute range and precision differently. BF16 has an exponent range comparable to FP32 with fewer significant bits. <strong>Mixed precision</strong> combines formats across operations or stored state; equal byte counts do not imply identical numerical behaviour.</p>\n<p><strong>Quantisation</strong> represents selected values with fewer bits, usually with scales or other metadata. Stored weights, computation and accumulation can use different formats. A model with 4-bit stored weights may execute parts of its computation in BF16. Evaluate quality and speed using the supported implementation. Quantisation neither encrypts data nor anonymises a model.</p>\n<p>For <code>P</code> parameters stored uniformly at <code>b</code> bits, ideal weight storage is <code>M_weights = P × b / 8 bytes</code>. For exactly seven billion parameters:</p>\n<table><caption>Ideal weight storage only, assuming uniform representation</caption><thead><tr><th scope=\"col\">Bits per parameter</th><th scope=\"col\">Decimal GB</th><th scope=\"col\">Binary GiB, rounded</th></tr></thead><tbody><tr><th scope=\"row\">32</th><td>28.0</td><td>26.08</td></tr><tr><th scope=\"row\">16</th><td>14.0</td><td>13.04</td></tr><tr><th scope=\"row\">8</th><td>7.0</td><td>6.52</td></tr><tr><th scope=\"row\">4, packed</th><td>3.5</td><td>3.26</td></tr></tbody></table>\n<p>Here <code>1 GB = 10⁹ bytes</code> and <code>1 GiB = 2³⁰ bytes</code>. Four-bit values are assumed to pack without wasted space. The table excludes quantisation metadata, higher-precision values, request state, workspaces and runtime overhead. A model's name may round its parameter count; deployment sizing needs its actual representation.</p>"
+    },
+    {
+      "id": "working-sets",
+      "title": "4. Training and inference have different working sets",
+      "html": "<p>The <strong>working set</strong> comprises the data needed while computation runs. Peak demand matters. Training commonly retains weights, gradients, optimizer state, saved activations for backward computation, and temporary or communication buffers. Some mixed-precision implementations also retain higher-precision primary weights.</p>\n<p>Consider exactly one billion trainable parameters on one device, with FP16 working weights and gradients, FP32 primary weights, and two FP32 Adam moment arrays. Under those assumptions, parameter-related storage is <code>2 + 2 + 4 + 8 = 16 GB</code>, before saved activations and other overhead. This is an example, not a universal bytes-per-parameter rule. Optimizer choice, gradient format, trainable parameter count and state placement change the result.</p>\n<p>Larger batches, longer sequences or higher-resolution inputs can increase activation memory. <strong>Activation checkpointing</strong> trades recomputation for retaining fewer intermediate values. It differs from saving a training checkpoint to persistent storage.</p>\n<p>Ordinary inference needs neither training gradients nor optimizer state, but still needs weights, inputs, activations, workspaces and active-request state. In autoregressive transformer generation, a <strong>key–value (KV) cache</strong> stores previously computed attention keys and values to reduce repeated computation. It is runtime state, not learned-weight updates or a persistent knowledge database.</p>\n<p>With a basic growing cache and fixed architecture, longer retained sequences and more concurrent sequences increase cache demand. Cache designs and retention rules can alter this relationship. Test the largest permitted request patterns. Also distinguish live tensors from an allocator's reserved blocks: releasing unused cached blocks does not free tensors that the model still needs.</p>"
+    },
+    {
+      "id": "performance",
+      "title": "5. Find the bottleneck and choose the right service metric",
+      "html": "<p>Peak arithmetic throughput assumes particular operations and conditions. Measure the complete application. A device can wait for storage reads, CPU preprocessing, host–device transfers, device-memory traffic or network synchronisation. Small, irregular or dependent operations may expose too little parallel work to use the hardware well.</p>\n<p><strong>Arithmetic intensity</strong> means useful computation per byte transferred on the memory path being analysed. Reusing loaded values can improve it. Moving many bytes for little computation can make a workload bandwidth-limited despite a high advertised compute rate.</p>\n<p><strong>Request latency</strong> is the time to finish one request; <strong>throughput</strong> is work completed per unit time. Include queuing, preprocessing, transfers, computation and output handling in end-to-end latency. Batching may improve utilisation and throughput while increasing waiting time and working memory.</p>\n<p>An interactive incident assistant may prioritise short response delays; overnight analysis may prioritise completed work per hour. The largest batch that fits is not automatically best. If profiling shows the GPU idle while events are parsed on the CPU, a faster GPU does not directly address that bottleneck.</p>"
+    },
+    {
+      "id": "distribution",
+      "title": "6. More devices introduce placement and communication decisions",
+      "html": "<p>In conventional <strong>data parallelism</strong>, workers hold model replicas, process different data partitions and coordinate training updates. <strong>Model parallelism</strong> distributes computation, such as layers or tensor operations. <strong>State sharding</strong> distributes appropriate parameters, gradients or optimizer state instead of retaining every copy everywhere. These techniques can be combined.</p>\n<p>They need compatible frameworks, placement and synchronisation. Two devices do not automatically form one unrestricted memory pool or deliver twice the speed. Communication can become the bottleneck.</p>\n<p><strong>Offloading</strong> moves selected state between device memory, host RAM and sometimes storage. It can reduce device residency, but consumes transfer bandwidth and requires capacity at the receiving location. Treat it as a placement tradeoff with measurable latency and throughput effects, not free extra compute.</p>"
+    },
+    {
+      "id": "security",
+      "title": "7. Connect hardware choices with security boundaries",
+      "html": "<p>Protect the integrity of the host, operating system, drivers, runtimes and device firmware. Components managing accelerator drivers may need host privileges that ordinary model-serving workloads should not receive. Separate administrative capabilities from application execution.</p>\n<p><strong>Sharing is not isolation.</strong> Time-slicing a GPU does not by itself establish dedicated memory or fault boundaries. Supported Multi-Instance GPU (MIG) configurations provide specific partitioning guarantees, but the exact device, configuration and shared host still matter. A logical scheduler allocation is not evidence of every required security boundary.</p>\n<p>Weights, inputs, intermediates, caches and checkpoints can contain sensitive information. Follow every copy and transfer. Encrypting a checkpoint at rest does not protect all runtime memory. Confidential-computing features have a defined scope; they do not prove that generated answers are correct.</p>\n<p>Availability requires bounded jobs, sequence lengths, concurrency, queues and execution time. CPU and host-RAM limits do not describe all accelerator-memory constraints. Admission control should reflect measured peak demand and the resources actually assigned to the workload.</p>"
+    },
+    {
+      "id": "budget-scenario",
+      "title": "8. Worked Kubernetes scenario: weights fit, but the service may not",
+      "html": "<p>A hypothetical Kubernetes service hosts the seven-billion-parameter model with uniformly 16-bit weights on one accelerator. Assume <strong>24 GiB available memory</strong>, approximately <strong>13.04 GiB weights</strong>, <strong>2 GiB shared runtime/workspace allocations</strong>, and <strong>0.5 GiB additional state per active sequence</strong> at the allowed sequence length. These are invented planning figures, not a product benchmark. Per-sequence allocations are assumed to add linearly.</p>\n<p>For concurrency <code>c</code>, the illustrative estimate is <code>M_estimated = 13.04 + 2 + 0.5c GiB</code>.</p>\n<table><caption>Two concurrency choices under the stated assumptions</caption><thead><tr><th scope=\"col\">Active sequences</th><th scope=\"col\">Estimated memory</th><th scope=\"col\">Interpretation</th></tr></thead><tbody><tr><th scope=\"row\">8</th><td>19.04 GiB</td><td>4.96 GiB remains outside these estimated allocations.</td></tr><tr><th scope=\"row\">20</th><td>25.04 GiB</td><td>Exceeds available capacity by 1.04 GiB.</td></tr></tbody></table>\n<figure><img src=\"../content/figures/1.1.5-2.svg\" alt=\"Illustrative stacked bars show 8 active sequences using 19.04 GiB and 20 sequences using 25.04 GiB. Both include 13.04 GiB weights and 2 GiB shared runtime. A 24 GiB capacity line shows the second case exceeds capacity.\"><figcaption><strong>Figure 1.1.5-2 — The complete working set determines whether a request mix fits.</strong> Original illustrative calculation using the assumptions above, not measured hardware performance.</figcaption></figure>\n<p>The weights fit in both cases; the full working set does not. Figure 1.1.5-2 separates fixed allocations from concurrency-dependent state. The eight-sequence case passes this arithmetic check only: peak temporaries, fragmentation, longer sequences and implementation details still require measurement.</p>\n<p>Possible controls include admission limits, bounded sequence length, a smaller model, evaluated quantisation, deliberate distribution or offloading. If Kubernetes grants a shared accelerator, use its actual assigned capacity and isolation guarantees. Investigate latency separately; additional memory does not fix a CPU preprocessing bottleneck.</p>"
+    },
+    {
+      "id": "practice",
+      "title": "9. Apply the reasoning and challenge common misconceptions",
+      "html": "<p><strong>Exercise.</strong> The team proposes 16 active sequences with the same assumptions. Calculate demand and remaining headroom. Then identify two facts that must be checked before accepting this as an operational limit.</p>\n<details><summary>Reveal the worked solution</summary><p><code>13.04 + 2 + 0.5 × 16 = 23.04 GiB</code>, leaving <code>24 − 23.04 = 0.96 GiB</code>. It fits the simplified estimate. That small remainder does not prove reliability. Measure peak allocation at the maximum permitted sequence length and verify the device resources actually assigned to the service. Fragmentation, temporary buffers, cache representation and runtime behaviour can consume additional memory. Load-test latency and enforce admission limits.</p></details>\n<table><caption>Misconceptions to avoid in a hardware scenario</caption><thead><tr><th scope=\"col\">Shortcut</th><th scope=\"col\">Better reasoning</th></tr></thead><tbody><tr><th scope=\"row\">“The GPU replaces the CPU.”</th><td>Host preparation and orchestration remain part of the service.</td></tr><tr><th scope=\"row\">“The weights loaded, so production capacity is proven.”</th><td>Peak request state and runtime allocations also must fit.</td></tr><tr><th scope=\"row\">“Lower-bit storage protects confidentiality.”</th><td>Quantisation is representation, not encryption.</td></tr><tr><th scope=\"row\">“More bandwidth means more capacity.”</th><td>A rate and an amount answer different questions.</td></tr><tr><th scope=\"row\">“Larger batches always reduce latency.”</th><td>Throughput can improve while waiting time and memory demand increase.</td></tr><tr><th scope=\"row\">“A scheduler share is an isolation guarantee.”</th><td>Assess memory, fault and host boundaries independently.</td></tr></tbody></table>\n<p>For every design, ask: <strong>what must compute, what must fit, what must move, and what must remain isolated?</strong> State assumptions before calculating, then validate them against measurements.</p>"
+    }
+  ],
+  "summary": [
+    "CPU, GPU and TPU describe different capabilities, not a universal ranking; software support and the complete workload decide suitability.",
+    "Host RAM, device memory and persistent storage can hold separate copies. HBM describes a memory technology.",
+    "Ideal weight storage is parameter count multiplied by bits per parameter divided by eight; specify GB or GiB.",
+    "Training adds gradients, optimizer state and saved activations. Inference still needs runtime state, including KV caches where applicable.",
+    "Capacity, bandwidth, request latency and throughput are distinct metrics. Profile the actual limiting path.",
+    "Batching, distribution and offloading trade memory, computation and communication against one another.",
+    "Resource scheduling is not proof of isolation; enforce admission limits based on tested working-set demand."
+  ],
+  "quiz": {
+    "questions": [
+      {
+        "id": "1.1.5-q1",
+        "prompt": "A team has exactly seven billion uniformly 16-bit weights. Which starting estimate is correct before runtime overhead?",
+        "options": [
+          "14 GB, approximately 13.04 GiB, for weights alone.",
+          "14 GiB for the entire inference service.",
+          "7 GB because each parameter occupies one byte.",
+          "28 GB because inference requires FP32 gradients."
+        ],
+        "correctIndex": 0,
+        "explanation": "Seven billion × 16 / 8 equals 14 billion bytes: 14 decimal GB, approximately 13.04 binary GiB. Runtime demand must be added.",
+        "optionExplanations": [
+          "Correct: the arithmetic and units refer to weights alone.",
+          "GB and GiB differ, and weight storage excludes runtime allocations.",
+          "Sixteen bits occupy two bytes, not one.",
+          "Ordinary inference does not require training gradients; the stated stored weights are 16-bit."
+        ]
+      },
+      {
+        "id": "1.1.5-q2",
+        "prompt": "Using the lesson’s hypothetical 24 GiB device budget, 13.04 GiB weights, 2 GiB shared runtime and 0.5 GiB per sequence, what should the team conclude about 20 active sequences?",
+        "options": [
+          "They fit because the weights use less than24GiB.",
+          "They exceed the stated capacity: total demand is 25.04 GiB.",
+          "They fit if the GPU has high memory bandwidth.",
+          "They require only10GiB because request state replaces the weights."
+        ],
+        "correctIndex": 1,
+        "explanation": "The estimate is 13.04 + 2 + (0.5 × 20) = 25.04 GiB. That exceeds 24 GiB by 1.04 GiB under the all-resident assumptions.",
+        "optionExplanations": [
+          "Weight residency alone omits runtime and active-request state.",
+          "Correct: add all stated resident allocations, not just the model.",
+          "Bandwidth is a transfer rate and does not increase capacity.",
+          "Active request state is additional to resident weights in this scenario."
+        ]
+      },
+      {
+        "id": "1.1.5-q3",
+        "prompt": "A model-serving GPU spends much of its time idle while CPU preprocessing cannot supply inputs fast enough. What is the most justified next step?",
+        "options": [
+          "Buy a GPU with a higher peak arithmetic rating without changing the pipeline.",
+          "Increase concurrency without measuring memory or queueing.",
+          "Profile and improve the input pipeline, then remeasure end-to-end latency and throughput.",
+          "Quantise the weights because quantisation always fixes CPU bottlenecks."
+        ],
+        "correctIndex": 2,
+        "explanation": "The evidence points to the input pipeline, not insufficient GPU arithmetic. Improve the measured limiting path and remeasure the complete service.",
+        "optionExplanations": [
+          "A faster idle accelerator may leave the observed bottleneck unchanged.",
+          "Higher concurrency may worsen queueing or capacity without fixing preprocessing.",
+          "Correct: the change follows the observed bottleneck and validates the whole service.",
+          "Quantisation can affect memory and arithmetic but is not a universal remedy for CPU input processing."
+        ]
+      },
+      {
+        "id": "1.1.5-q4",
+        "prompt": "Two untrusted teams share a time-sliced accelerator. A developer says each scheduled share proves dedicated memory and fault isolation. Which response is best?",
+        "options": [
+          "Accept the claim because scheduling and isolation are equivalent.",
+          "Accept it if the saved model files are encrypted.",
+          "Assume adding a second device automatically isolates every host component.",
+          "Assess the actual sharing mechanism and its memory, fault and host guarantees before approving the boundary."
+        ],
+        "correctIndex": 3,
+        "explanation": "A resource share describes access to execution resources. Its isolation properties depend on the supported device, partitioning mechanism, configuration and shared host.",
+        "optionExplanations": [
+          "Scheduling a share does not by itself establish dedicated boundaries.",
+          "Encryption of saved artefacts does not establish runtime isolation.",
+          "Multiple devices can still share hosts, management privileges and communication paths.",
+          "Correct: evaluate the specific isolation guarantees rather than infer them from allocation counts."
+        ]
+      }
+    ]
+  }
+}

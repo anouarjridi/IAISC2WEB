@@ -1,0 +1,2072 @@
+{
+  "schemaVersion": 1,
+  "language": "en",
+  "courseTitle": "AI Security Learning Path",
+  "officialAlignment": "unverified",
+  "sourceRepository": "anouarjridi/ISC2IA",
+  "sourceCommit": "617d30a86ef0140279e8c8aa75d496b620e8434a",
+  "domains": [
+    {
+      "id": "1",
+      "title": "Artificial Intelligence (AI) Concepts and Security Fundamentals",
+      "objectives": [
+        {
+          "id": "1.1",
+          "title": "Artificial Intelligence (AI) Concepts and Security Fundamentals",
+          "topics": [
+            {
+              "id": "1.1.1",
+              "title": "AI types, evolution, and the broader AI ecosystem",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.1.1.tex",
+              "webStatus": "review",
+              "quizStatus": "review",
+              "contentVersion": 1,
+              "lessonPath": "content/lessons/1.1.1.json"
+            },
+            {
+              "id": "1.1.2",
+              "title": "ML paradigms (e.g., supervised, unsupervised, reinforcement)",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.1.2.tex",
+              "webStatus": "review",
+              "quizStatus": "review",
+              "contentVersion": 1,
+              "lessonPath": "content/lessons/1.1.2.json"
+            },
+            {
+              "id": "1.1.3",
+              "title": "Deep learning and evolutionary computation",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.1.3.tex",
+              "webStatus": "review",
+              "quizStatus": "review",
+              "contentVersion": 1,
+              "lessonPath": "content/lessons/1.1.3.json"
+            },
+            {
+              "id": "1.1.4",
+              "title": "Neural networks (e.g., Convolutional Neural Networks (CNN), Recurrent Neural Networks (RNN), transformers)",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.1.4.tex",
+              "webStatus": "review",
+              "quizStatus": "review",
+              "contentVersion": 1,
+              "lessonPath": "content/lessons/1.1.4.json"
+            },
+            {
+              "id": "1.1.5",
+              "title": "AI hardware infrastructure (e.g., Graphics Processing Unit (GPU), Tensor Processing Unit (TPU), memory)",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.1.5.tex",
+              "webStatus": "review",
+              "quizStatus": "review",
+              "contentVersion": 1,
+              "lessonPath": "content/lessons/1.1.5.json"
+            }
+          ],
+          "quizPath": "content/quizzes/1.1.json",
+          "quizStatus": "review"
+        },
+        {
+          "id": "1.2",
+          "title": "Analyze Generative Artificial Intelligence (GenAI) and Modern Architectures",
+          "topics": [
+            {
+              "id": "1.2.1",
+              "title": "GenAI, language, and multi-modal models",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.2.1.tex",
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.2.2",
+              "title": "Prompt engineering concepts",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.2.2.tex",
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.2.3",
+              "title": "Retrieval-Augmented Generation (RAG)",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.2.3.tex",
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.2.4",
+              "title": "Model fine-tuning techniques (e.g., Low-Rank Adaptation (LoRA), Parameter-Efficient Fine-Tuning (PEFT))",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.2.4.tex",
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.2.5",
+              "title": "Autonomous systems, agents, and Agentic AI (e.g., agent-to-agent, session persistence, memory)",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.2.5.tex",
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.2.6",
+              "title": "Natural Language Processing (NLP) building blocks",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.2.6.tex",
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.2.7",
+              "title": "Embeddings and context windows",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.2.7.tex",
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.2.8",
+              "title": "Token management",
+              "sourceAvailable": true,
+              "sourcePath": "sections/domains/domain-01/topic-1.2.8.tex",
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.2.9",
+              "title": "Vector databases",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "1.3",
+          "title": "Evaluate AI Limitations and Performance",
+          "topics": [
+            {
+              "id": "1.3.1",
+              "title": "Model reliability limitations (e.g., hallucinations, non-determinism, uncertainty)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.3.2",
+              "title": "Lifecycle degradation (e.g., model, data, and behavioral drift)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.3.3",
+              "title": "Model collapse",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.3.4",
+              "title": "Standard evaluation metrics and benchmarks",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.3.5",
+              "title": "Operational modes (e.g., Human-in-the-Loop (HITL) vs. automated execution)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "1.4",
+          "title": "Apply Data Management and Privacy in AI",
+          "topics": [
+            {
+              "id": "1.4.1",
+              "title": "Data types and collection parameters (e.g., structured vs. unstructured)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.4.2",
+              "title": "Data lifecycle stages (e.g., acquisition, extraction, cleaning, transformation, labeling)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.4.3",
+              "title": "Data quality standards (e.g., accuracy, completeness, relevance)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.4.4",
+              "title": "Data provenance",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.4.5",
+              "title": "Privacy preservation techniques (e.g., tokenization, k-anonymity, masking, synthetic data)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "1.5",
+          "title": "Identify AI Security Fundamentals and Threats",
+          "topics": [
+            {
+              "id": "1.5.1",
+              "title": "Zero Trust (ZT) principles in AI",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.5.2",
+              "title": "Adversarial threats (e.g., prompt injection, jailbreaking, evasion, exfiltration)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.5.3",
+              "title": "Model inversion and data poisoning",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.5.4",
+              "title": "Common AI threat frameworks (e.g., Open Worldwide Application Security Project (OWASP), National Institute of Standards and Technology (NIST), MITRE Adversarial Threat Landscape for Artificial-Intelligence Systems (ATLAS))",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "1.6",
+          "title": "Implement AI Controls, Safeguards, and Principles",
+          "topics": [
+            {
+              "id": "1.6.1",
+              "title": "Large Language Model (LLM) guardrails (e.g., input/output validation, toxicity detection)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.6.2",
+              "title": "Responsible AI principles (e.g., transparency, explainability, fairness, bias awareness)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.6.3",
+              "title": "Model verification techniques",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.6.4",
+              "title": "Isolation techniques for AI environments",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "1.7",
+          "title": "Analyze AI Solutions and Use Cases",
+          "topics": [
+            {
+              "id": "1.7.1",
+              "title": "AI deployments in business workflows and software development",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.7.2",
+              "title": "Industry-specific use cases (e.g., healthcare, finance, law enforcement)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "1.7.3",
+              "title": "AI for security operations (e.g., threat analysis, vulnerability management, security automation)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "title": "AI Governance, Ethics, Risk, and Compliance",
+      "objectives": [
+        {
+          "id": "2.1",
+          "title": "Establish AI Governance, Frameworks, and Policies",
+          "topics": [
+            {
+              "id": "2.1.1",
+              "title": "Core AI regulations and standards (e.g., European Union (EU) AI Act, NIST AI Risk Management Framework (AI RMF), International Organization for Standardization/International Electrotechnical Commission (ISO/IEC) 42001, General Data Protection Regulation (GDPR))",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.1.2",
+              "title": "Differences between AI governance and traditional Information Technology (IT) governance",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.1.3",
+              "title": "AI policies, standards, and procedures",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.1.4",
+              "title": "Centralized AI use-case inventories",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.1.5",
+              "title": "Organizational roles (e.g., Chief AI Officer, AI Champions, AI Ethics Officer)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Apply Responsible AI Principles and Ethics",
+          "topics": [
+            {
+              "id": "2.2.1",
+              "title": "Core Responsible AI principles (e.g., fairness, reliability, safety, privacy, inclusiveness, transparency)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.2.2",
+              "title": "Algorithmic bias mitigation and fairness across protected groups",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.2.3",
+              "title": "AI transparency and explainability",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.2.4",
+              "title": "Systemic impacts, sustainability, and societal tradeoffs of AI deployments",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "2.3",
+          "title": "Implement AI Risk Management and Assessments",
+          "topics": [
+            {
+              "id": "2.3.1",
+              "title": "AI-specific risk quantification and mapping",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.3.2",
+              "title": "Impact assessments (e.g., algorithmic risk, blast radius, autonomous actions)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.3.3",
+              "title": "Use-case risk tiers based on human impact and technical complexity",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.3.4",
+              "title": "Risk treatments for AI components",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.3.5",
+              "title": "Reassessment triggers (e.g., model updates, behavioral drift, vulnerability disclosures)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "2.4",
+          "title": "Ensure Data Privacy, Protection, and Intellectual Property (IP) Rights",
+          "topics": [
+            {
+              "id": "2.4.1",
+              "title": "Regulated and sensitive data types (e.g., Personally Identifiable Information (PII), Protected Health Information (PHI), financial, export-controlled)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.4.2",
+              "title": "IP, copyright compliance, and fair use of training data",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.4.3",
+              "title": "Risks of data derivation and regulatory contamination",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.4.4",
+              "title": "Data retention and deletion management",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.4.5",
+              "title": "Consent mechanisms for data collection and public data usage",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "2.5",
+          "title": "Manage Third-Party and AI Supply Chain Risks",
+          "topics": [
+            {
+              "id": "2.5.1",
+              "title": "Third-party AI due diligence and provider security controls",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.5.2",
+              "title": "Procurement controls, security Service-Level Agreements (SLA), and incident notification rights",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.5.3",
+              "title": "AI component dependency tracking (e.g., Software Bill of Materials (SBOM) and AI Bill of Materials (AIBOM))",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.5.4",
+              "title": "Shared responsibility models",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.5.5",
+              "title": "Data center security considerations (e.g., Trusted Execution Environments, confidential computing)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "2.6",
+          "title": "Enforce Accountability, Human Oversight, and Auditing",
+          "topics": [
+            {
+              "id": "2.6.1",
+              "title": "Human-in-the-Loop (HITL) and Human-on-the-Loop (HOTL) oversight",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.6.2",
+              "title": "Intervention, override, and sign-off authorities",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.6.3",
+              "title": "Shadow AI detection and management",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.6.4",
+              "title": "Governance artifacts (e.g., model documentation, decision logs, exception records)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.6.5",
+              "title": "AI interaction labeling (e.g., synthetic content, deepfake disclosure)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.6.6",
+              "title": "Internal and external audits for compliance, bias, drift, and business outcomes",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "2.7",
+          "title": "Develop AI Security Education and Awareness",
+          "topics": [
+            {
+              "id": "2.7.1",
+              "title": "Skills assessments and gap analyses for AI operator competence",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.7.2",
+              "title": "Role-based AI security and ethics training programs",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "2.7.3",
+              "title": "Metrics for training program effectiveness and risk-aware culture",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "title": "AI Data Management, Privacy, and Model Security",
+      "objectives": [
+        {
+          "id": "3.1",
+          "title": "Establish AI Data Governance, Lineage, and Accountability",
+          "topics": [
+            {
+              "id": "3.1.1",
+              "title": "Data ownership roles (e.g., information owner, steward, controller)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.1.2",
+              "title": "Data sovereignty and cross-border residency requirements",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.1.3",
+              "title": "Data classification, tagging, and sensitive data impact assessments",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.1.4",
+              "title": "Data provenance, lineage, and sourcing (e.g., real vs. synthetic)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.1.5",
+              "title": "Chain-of-custody controls",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.1.6",
+              "title": "AI data lifecycle (e.g., collection, validation, transformation, retention, archiving, deletion)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "Implement Data Privacy and Compliance Controls",
+          "topics": [
+            {
+              "id": "3.2.1",
+              "title": "Privacy by Design principles (e.g., consent, purpose limitation, lawful usage, data minimization)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.2.2",
+              "title": "Data protection techniques (e.g., tokenization, anonymization, differential privacy, masking, noise injection)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.2.3",
+              "title": "Global privacy regulations (e.g., General Data Protection Regulation (GDPR), Health Insurance Portability and Accountability Act (HIPAA), Payment Card Industry Data Security Standard (PCI DSS))",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.2.4",
+              "title": "AI-specific privacy challenges (e.g., unintentional bias, right to erasure)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "3.3",
+          "title": "Secure AI Training Data and Datasets",
+          "topics": [
+            {
+              "id": "3.3.1",
+              "title": "Training data integrity",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.3.2",
+              "title": "Mitigation of data poisoning, backdoors, and extraction threats",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.3.3",
+              "title": "Protection against unauthorized label modification and malicious datasets",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.3.4",
+              "title": "Dataset tampering and versioning",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.3.5",
+              "title": "Recursive training data security and synthetic data trustworthiness",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "3.4",
+          "title": "Apply Cryptographic and Data Protection Solutions",
+          "topics": [
+            {
+              "id": "3.4.1",
+              "title": "Data Security Posture Management (DSPM)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.4.2",
+              "title": "Data Loss Prevention (DLP) and semantic filtering on AI inputs/outputs",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.4.3",
+              "title": "Encryption for data states (e.g., in use, in transit, at rest)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.4.4",
+              "title": "Key management lifecycle (e.g., Key Management Service (KMS), Bring Your Own Keys (BYOK), secret management, key rotation)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.4.5",
+              "title": "Purpose-based and restricted data access controls (e.g., Agentic AI data catalogs)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.4.6",
+              "title": "Media sanitization on high-density AI storage (e.g., cryptographic erasure, micro-shredding)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "3.5",
+          "title": "Manage AI Model Lifecycle and Security Governance",
+          "topics": [
+            {
+              "id": "3.5.1",
+              "title": "Model governance (e.g., ownership, risk classification, approval workflows)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.5.2",
+              "title": "Model documentation and approved model registries (e.g., model cards)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.5.3",
+              "title": "Model deployment pipeline security (e.g., validation, packaging, serving, credential management)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.5.4",
+              "title": "Input/output sanitization, updates, and rollback procedures",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.5.5",
+              "title": "Security lifecycle monitoring (e.g., model drift, bias tracking, anomaly detection)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.5.6",
+              "title": "Privacy-preserving audit trails for AI data events",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "3.6",
+          "title": "Ensure Model Confidentiality, Integrity, and Availability",
+          "topics": [
+            {
+              "id": "3.6.1",
+              "title": "Model confidentiality (e.g., secure model weights, algorithms, IP)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.6.2",
+              "title": "Model extraction prevention",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.6.3",
+              "title": "Model watermarking and fingerprinting",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.6.4",
+              "title": "Model integrity (e.g., model signing, hashing, version control)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.6.5",
+              "title": "Model availability controls (e.g., rate limiting, quota enforcement, graceful degradation)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "3.7",
+          "title": "Assess AI Data and Model Supply Chain Risks",
+          "topics": [
+            {
+              "id": "3.7.1",
+              "title": "Supply chain risk assessments for third-party, open, and public datasets",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.7.2",
+              "title": "Provenance and authenticity verification for third-party vendors",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "3.7.3",
+              "title": "Risks associated with foundation and pre-trained models",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "title": "Secure AI Architecture, Engineering, and Identity and Access Management (IAM)",
+      "objectives": [
+        {
+          "id": "4.1",
+          "title": "Apply AI Architecture and Secure Design Principles",
+          "topics": [
+            {
+              "id": "4.1.1",
+              "title": "AI-specific security strategies (e.g., Zero Trust (ZT), Defense-in-Depth (DiD), Privacy-by-Design, Secure Defaults)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.1.2",
+              "title": "AI threat modeling across architectural components (e.g., Retrieval Augmented Generation (RAG), vector databases, inference)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.1.3",
+              "title": "Architectural trade-offs (e.g., latency vs. explainability vs. cost)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.1.4",
+              "title": "Build vs. buy evaluations (e.g., hosted vs. self-managed)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.1.5",
+              "title": "Secure integration for tools, Application Programming Interfaces (API), and plugins (e.g., Model Context Protocol (MCP), Agent-to-Agent (A2A))",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Architect Secure AI Infrastructure and Platforms",
+          "topics": [
+            {
+              "id": "4.2.1",
+              "title": "Hardening of cloud, on-premises, and hybrid AI deployments",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.2.2",
+              "title": "Isolation and sandboxing for AI training and inference workloads",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.2.3",
+              "title": "Availability controls against resource exhaustion (e.g., rate limiting, compute throttling)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.2.4",
+              "title": "Isolated accelerator capacity",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.2.5",
+              "title": "Physical and environmental security (e.g., data center power, cooling, rack security, fire suppression)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "4.3",
+          "title": "Secure Data and Model Deployment Pipelines (e.g., MLOps/LLMOps)",
+          "topics": [
+            {
+              "id": "4.3.1",
+              "title": "Secure CI/CD and model deployment pipelines (e.g., packaging, containerization)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.3.2",
+              "title": "Integrity and confidentiality controls for data ingestion and transformation",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.3.3",
+              "title": "Lineage tracking for fine-tuning",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.3.4",
+              "title": "Validation checkpoints and pipeline gating patterns",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.3.5",
+              "title": "Data unlearning capabilities for trained artifacts",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "4.4",
+          "title": "Design and Implement AI Guardrails and Controls",
+          "topics": [
+            {
+              "id": "4.4.1",
+              "title": "AI input/output handling (e.g., prompt sanitization, content filtering, context boundary validation)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.4.2",
+              "title": "Architectural guardrails for autonomous AI behavior (e.g., harness, orchestration)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.4.3",
+              "title": "Functional, performance, and load testing",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.4.4",
+              "title": "Stress testing and exception handling validation",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "4.5",
+          "title": "Implement AI Identification and Authentication Strategies",
+          "topics": [
+            {
+              "id": "4.5.1",
+              "title": "Classification of human vs. non-human identities (e.g., workloads, agents, services, tools)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.5.2",
+              "title": "Identity architectures for non-repudiation and verified accountability",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.5.3",
+              "title": "Machine-to-Machine (M2M) authentication protocols and API tokens",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.5.4",
+              "title": "Federated identities, Multi-Factor Authentication (MFA), and Single Sign-On (SSO)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.5.5",
+              "title": "Secrets and key management for AI platforms",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "4.6",
+          "title": "Design and Enforce AI Authorization and Access Controls",
+          "topics": [
+            {
+              "id": "4.6.1",
+              "title": "Principle of Least Privilege (PoLP) and Separation of Duties (SoD) across AI models and agentic workflows",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.6.2",
+              "title": "Authorization methodologies and Just-in-Time (JIT) access (e.g., RBAC, ABAC, PBAC)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.6.3",
+              "title": "Execution boundaries and API scope limitations",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.6.4",
+              "title": "Prevention of excessive agency, over-delegation, and lateral movement by autonomous Agents",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "4.7",
+          "title": "Manage Identity Lifecycle and Auditing",
+          "topics": [
+            {
+              "id": "4.7.1",
+              "title": "AI identity inventories (e.g., human, non-human)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.7.2",
+              "title": "Provisioning and deprovisioning transitions",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.7.3",
+              "title": "Periodic access reviews and Identity Security Posture Management (ISPM)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "4.7.4",
+              "title": "Audit of AI resource utilization (e.g., token accounting, rate limits, session time-outs)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "title": "Secure AI Operations and Incident Response (IR)",
+      "objectives": [
+        {
+          "id": "5.1",
+          "title": "Establish AI SecOps Foundations and Operational Readiness",
+          "topics": [
+            {
+              "id": "5.1.1",
+              "title": "Core security principles in AI operations (e.g., Principle of Least Privilege (PoLP), Separation of Duties (SoD))",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.1.2",
+              "title": "AI operational roles and responsibilities (e.g., model owners, data owners)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.1.3",
+              "title": "Release requirements (e.g., human override baselines, reject rate thresholds)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.1.4",
+              "title": "Operational playbooks, runbooks, and tabletop simulations (e.g., data poisoning, model tampering)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.1.5",
+              "title": "Configuration Management (CM), automated model updates, and configuration drift tracking",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "Monitor, Log, and Collect AI Security Telemetry",
+          "topics": [
+            {
+              "id": "5.2.1",
+              "title": "AI telemetry data (e.g., prompts, completions, embeddings, tool calls, Application Programming Interface (API) traffic)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.2.2",
+              "title": "AI event correlation across Security Information and Event Management (SIEM), Security Orchestration, Automation and Response (SOAR), and threat intelligence pipelines",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.2.3",
+              "title": "Log integrity and evidence documentation",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.2.4",
+              "title": "Privacy-preserving telemetry masking",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.2.5",
+              "title": "Real-time monitoring of AI behavior, performance drift, and agent actions",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "5.3",
+          "title": "Detect Runtime Threats, Misuse, and Compromises",
+          "topics": [
+            {
+              "id": "5.3.1",
+              "title": "Runtime threat detection (e.g., inputs, prompts, retrieval chains, outputs, resource consumption)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.3.2",
+              "title": "AI access and agency misuse (e.g., unauthorized identities, over-privileged agents)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.3.3",
+              "title": "Secret exposure and tool execution anomalies",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.3.4",
+              "title": "AI asset and lifecycle integrity (e.g., data, knowledge bases, models, deployment pipelines)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.3.5",
+              "title": "AI-driven security operations (e.g., User and Entity Behavior Analytics (UEBA), automated alert triage, threat hunting)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "5.4",
+          "title": "Manage AI Vulnerabilities and Asset Posture",
+          "topics": [
+            {
+              "id": "5.4.1",
+              "title": "Model vulnerability and exposure registers",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.4.2",
+              "title": "Context and consequence prioritization",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.4.3",
+              "title": "Patch management for AI pipelines, dependencies, and open-source components",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.4.4",
+              "title": "Compensating controls and strict usage restrictions for legacy models",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.4.5",
+              "title": "Continuous AI security reviews and posture assurance metrics",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "5.5",
+          "title": "Respond to and Contain AI Security Incidents",
+          "topics": [
+            {
+              "id": "5.5.1",
+              "title": "AI-specific triage taxonomy (e.g., prompt injection, jailbreaking, data poisoning, model theft)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.5.2",
+              "title": "Multi-disciplinary escalation paths (e.g., SecOps, MLOps, data science, legal, compliance)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.5.3",
+              "title": "AI-specific containment actions (e.g., model rollback, endpoint isolation, rate limiting)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.5.4",
+              "title": "Pipeline suspension and agent termination",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.5.5",
+              "title": "Preservation of investigative artifacts (e.g., model states, weights, configurations, dataset snapshots)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "5.6",
+          "title": "Investigate, Eradicate, and Perform Forensics on AI Incidents",
+          "topics": [
+            {
+              "id": "5.6.1",
+              "title": "Attack kill chain reconstruction (e.g., data poisoning, untrusted tool outputs)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.6.2",
+              "title": "Root Cause Analysis (RCA), forensics, and timeline tracking",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.6.3",
+              "title": "Threat actor attribution",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.6.4",
+              "title": "Threat eradication (e.g., data sanitization, model retraining, patching vulnerabilities)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.6.5",
+              "title": "Safety regression testing prior to production reintroduction",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "5.7",
+          "title": "Execute Recovery, Business Continuity (BC), and Post-Incident Reviews",
+          "topics": [
+            {
+              "id": "5.7.1",
+              "title": "Recovery strategies (e.g., trusted model rollback, clean checkpoint restoration, vector-store recovery)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.7.2",
+              "title": "AI circuit breakers and kill switches",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.7.3",
+              "title": "Business Continuity and Disaster Recovery (BC/DR) plans and critical AI dependency Mapping",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.7.4",
+              "title": "Post-incident reviews, lessons learned, and Tactics, Techniques, and Procedures (TTP) register updates",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "5.7.5",
+              "title": "Secure decommissioning, disposal, and remediation (e.g., machine unlearning, model termination)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "title": "AI Threats, Testing, and Lifecycle Management",
+      "objectives": [
+        {
+          "id": "6.1",
+          "title": "Conduct AI Threat Modeling and Intelligence",
+          "topics": [
+            {
+              "id": "6.1.1",
+              "title": "Threat modeling methodologies for AI/ML pipelines (e.g., Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege (STRIDE), Process for Attack Simulation and Threat Analysis (PASTA), Multi-Agent Environment, Security, Threat, Risk, & Outcome (MAESTRO))",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.1.2",
+              "title": "AI threat actors, objectives, and insider threats (e.g., human, non-human)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.1.3",
+              "title": "Adversarial ML attacks (e.g., evasion, poisoning, model extraction, model inversion, backdoors)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.1.4",
+              "title": "Threats specific to GenAI, RAG, agentic workflows, and multimodal systems",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.1.5",
+              "title": "Availability attacks (e.g., compute, token exhaustion)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "6.2",
+          "title": "Manage Secure AI Development Lifecycle (AIDLC) and Change Management",
+          "topics": [
+            {
+              "id": "6.2.1",
+              "title": "Security integration across the AI/ML pipeline and CI/CD environments (e.g., MLOps/LLMOps)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.2.2",
+              "title": "Environmental control adaptations (e.g., separation, PoLP, secure API integration)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.2.3",
+              "title": "AI-specific change management (e.g., model, dataset, retrieval versioning)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.2.4",
+              "title": "Staged rollouts and rollback procedures (e.g., canary deployments)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "6.3",
+          "title": "Secure AI Supply Chain, Procurement, and Provenance",
+          "topics": [
+            {
+              "id": "6.3.1",
+              "title": "Third-party vendor risks, certifications, and assessment reports",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.3.2",
+              "title": "AI acquisition practices, data ownership, licensing, and legal/regulatory considerations",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.3.3",
+              "title": "Pedigree and provenance verification (e.g., cryptographic hashing, digital signatures)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.3.4",
+              "title": "AI Bill of Materials (AI-BOM) for hardware, software, and data dependencies",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "6.4",
+          "title": "Design and Execute AI Security Testing and Red Teaming",
+          "topics": [
+            {
+              "id": "6.4.1",
+              "title": "Scope, objectives, and test scenarios for AI security assessments",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.4.2",
+              "title": "Adversarial testing targeting GenAI, RAG, and Agentic AI architectures",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.4.3",
+              "title": "AI red teaming methodologies",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.4.4",
+              "title": "AI-assisted security tools for evaluating AI controls and novel attack paths",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "6.5",
+          "title": "Evaluate, Validate, and Report Assessment Findings",
+          "topics": [
+            {
+              "id": "6.5.1",
+              "title": "Triage of assessment findings (e.g., severity, exploitability, reproducibility, business impact)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.5.2",
+              "title": "Differentiation between security vulnerabilities and model limitations (e.g., hallucinations)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.5.3",
+              "title": "Correlation of findings against industry frameworks (e.g., MITRE ATLAS, OWASP LLM Top 10)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.5.4",
+              "title": "Documentation of evidence and reproducibility steps",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.5.5",
+              "title": "Risk communication strategies for stakeholders (e.g., technical vs. non-technical)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        },
+        {
+          "id": "6.6",
+          "title": "Define, Implement, and Validate Mitigations",
+          "topics": [
+            {
+              "id": "6.6.1",
+              "title": "Targeted mitigations (e.g., adversarial training, provenance tracking, data validation)",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.6.2",
+              "title": "Filtering, sandboxing, rate limiting, and watermarking",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.6.3",
+              "title": "Mitigation prioritization based on risk feasibility and business context",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.6.4",
+              "title": "Mitigation validation via regression testing",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            },
+            {
+              "id": "6.6.5",
+              "title": "Continuous monitoring for residual risks",
+              "sourceAvailable": false,
+              "sourcePath": null,
+              "webStatus": "planned",
+              "quizStatus": "planned",
+              "contentVersion": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

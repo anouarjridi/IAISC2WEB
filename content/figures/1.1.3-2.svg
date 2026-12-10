@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="650" viewBox="0 0 440 650" role="img" aria-labelledby="title desc">
+<title id="title">Choose the cheapest feasible configuration</title>
+<desc id="desc">The objective is minimum cost subject to estimated 95th-percentile latency at most 150 milliseconds. Candidate A, replica vector two two one, costs fifty and has latency one hundred eighty, so it fails. Candidate B, three three two, costs eighty at one hundred thirty milliseconds and is selected. Candidate C, four three three, costs one hundred at one hundred five milliseconds and is feasible but more expensive. All values are invented for learning.</desc>
+<rect width="440" height="650" rx="20" fill="#f2f7f5"/>
+<g font-family="sans-serif">
+<text x="22" y="37" fill="#153642" font-size="22" font-weight="700">Feasibility before preference</text>
+<text x="22" y="69" fill="#42616c" font-size="17">Minimize cost, with estimated p95</text>
+<text x="22" y="94" fill="#42616c" font-size="17">latency ≤ 150 ms.</text>
+<rect x="22" y="122" width="396" height="130" rx="14" fill="#ffffff" stroke="#bd5a43" stroke-width="2"/>
+<rect x="38" y="138" width="42" height="42" rx="9" fill="#f9e5dd"/>
+<text x="59" y="167" text-anchor="middle" fill="#863722" font-size="24" font-weight="700">A</text>
+<text x="96" y="158" fill="#153642" font-size="20" font-weight="700">Replica counts (2, 2, 1)</text>
+<text x="96" y="186" fill="#42616c" font-size="18">Cost: 50 units · p95: 180 ms</text>
+<text x="40" y="229" fill="#863722" font-size="18" font-weight="700">Reject: the latency limit is violated</text>
+<rect x="22" y="272" width="396" height="130" rx="14" fill="#e2f0eb" stroke="#08776e" stroke-width="3"/>
+<rect x="38" y="288" width="42" height="42" rx="9" fill="#08776e"/>
+<text x="59" y="317" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="700">B</text>
+<text x="96" y="308" fill="#153642" font-size="20" font-weight="700">Replica counts (3, 3, 2)</text>
+<text x="96" y="336" fill="#42616c" font-size="18">Cost: 80 units · p95: 130 ms</text>
+<text x="40" y="379" fill="#065e55" font-size="18" font-weight="700">Choose: cheapest feasible shown</text>
+<rect x="22" y="422" width="396" height="130" rx="14" fill="#ffffff" stroke="#b6d2cc" stroke-width="2"/>
+<rect x="38" y="438" width="42" height="42" rx="9" fill="#e2edf0"/>
+<text x="59" y="467" text-anchor="middle" fill="#153642" font-size="24" font-weight="700">C</text>
+<text x="96" y="458" fill="#153642" font-size="20" font-weight="700">Replica counts (4, 3, 3)</text>
+<text x="96" y="486" fill="#42616c" font-size="18">Cost: 100 units · p95: 105 ms</text>
+<text x="40" y="529" fill="#153642" font-size="18" font-weight="700">Feasible: faster, but more expensive</text>
+<text x="22" y="590" fill="#153642" font-size="17" font-weight="700">A proposal still needs authorization.</text>
+<text x="22" y="619" fill="#42616c" font-size="15">Illustrative values; arbitrary relative cost units.</text>
+<text x="22" y="640" fill="#42616c" font-size="15">These candidates do not prove global optimality.</text>
+</g></svg>
